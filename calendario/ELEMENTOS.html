@@ -82,8 +82,6 @@ H1,H2,A{
     50%{ color:deepskyblue; }
     75%{ color: black; }
 }
-
-/* 👇 MENU ESTANDARIZADO - AJUSTADO 2px, BRO 👇 */
 .menu{
   list-style: none;
   padding: 0;
@@ -118,8 +116,6 @@ H1,H2,A{
 .menu li a:active{
   transform: scale(.97);
 }
-
-/* 👇 REGISTRO ELEMENTOS - AJUSTADO 2px, BRO 👇 */
 .titulo-registro{
   color: white;
   font-size: 26px;
@@ -175,7 +171,6 @@ H1,H2,A{
   margin-top: 8px;
   text-shadow: -1px 1px black;
 }
-         
 div.shape {
 position: relative;
 Left:140px;
@@ -232,7 +227,6 @@ overflow-x: auto;
 overflow-y: auto;
 word-break: break-all;
 }
-/* 👇 SI TU CELULAR ES CHAPARRITO, ESTO LO ACOMODA SOLO, BRO 👇 */
 @media (max-height: 750px){
   .card{ transform: scale(0.96); transform-origin: top center; }
 }
@@ -250,21 +244,21 @@ word-break: break-all;
             <h2 class="text-animation"> <br /> </h2>
             <div class="loader">
 
-        <!-- 👇 UN SOLO REGISTRO PARA LOS 3 GRUPOS, BRO 👇 -->
-        <div class="titulo-registro">REGISTRO<br>ELEMENTOS</div>
+        <!-- 👇 REGISTRO SERVICIOS, BRO 👇 -->
+        <div class="titulo-registro">REGISTRO<br>SERVICIOS</div>
 
-        <label class="label-registro">NOMBRE DEL ELEMENTO:</label>
-        <input type="text" id="nombreElemento" class="input-registro" placeholder="Escribe el nombre">
+        <label class="label-registro">NOMBRE DEL SERVICIO:</label>
+        <input type="text" id="nombreServicio" class="input-registro" placeholder="Escribe el servicio">
 
         <label class="label-registro">GRUPO:</label>
-        <select id="grupoElemento" class="input-registro">
+        <select id="grupoServicio" class="input-registro">
           <option value="">SELECCIONA EL GRUPO</option>
           <option value="1">GRUPO 1</option>
           <option value="2">GRUPO 2</option>
           <option value="3">GRUPO 3</option>
         </select>
 
-        <button class="btn-guardar" onclick="guardarElemento()">GUARDAR</button>
+        <button class="btn-guardar" onclick="guardarServicio()">GUARDAR</button>
         <div id="mensaje" class="mensaje-ok">✅ GUARDADO, BRO</div>
 
         <ul class="menu">
@@ -286,34 +280,33 @@ word-break: break-all;
     </div>
 
 <!-- 👇 AQUI VAN TUS 4 AUDIOS, BRO 👇 -->
-<audio id="audioElementoRegistrado" preload="auto"></audio>
+<audio id="audioServicioRegistrado" preload="auto"></audio>
 <audio id="audioGrupo1" preload="auto"></audio>
 <audio id="audioGrupo2" preload="auto"></audio>
 <audio id="audioGrupo3" preload="auto"></audio>
 
 <script>
 // ============================================================
-// 👇 BRO, TUS AUDIOS YA PUESTOS, PERRO 👇
+// 👇 BRO, TU SCRIPT YA CONECTADO, PERRO 👇
 // ============================================================
 
-// 👇 0. AUDIO "ELEMENTO REGISTRADO" - tu alta-elementos.mp3, BRO 👇
-var URL_AUDIO_ELEMENTO_REGISTRADO = "https://dl.dropboxusercontent.com/scl/fi/qhu1p1w1uywv92tewk036/alta-elementos.mp3?rlkey=hha54q3x0bkmkamivjd7srhk7&st=71oboi0h";
+// 👇 TU LINK /exec, BRO - ESTE ES EL BUENO 👇
+var URL_SCRIPT = "https://script.google.com/macros/s/AKfycby_XuUQNX5UHdP9KOS09VJTXbqzMIo77t-gvyeTKRHuVlP4i_mbl0MdynXqyr05PA-r/exec";
 
-// 👇 1. AUDIO GRUPO 1 - "Ingresando a grupo 1" 👇
+// 👇 0. AUDIO "SERVICIO REGISTRADO" - AQUI VA TU LINK, BRO 👇
+var URL_AUDIO_SERVICIO_REGISTRADO = "AQUI VA TU LINK DE SERVICIO REGISTRADO, BRO";
+
+// 👇 1. AUDIO GRUPO 1 👇
 var URL_AUDIO_GRUPO1 = "https://dl.dropboxusercontent.com/scl/fi/4h9tn6hm2imazqcxz8mku/grupo1.mp3?rlkey=2agrg521if0efayurgmatow7v&st=tsambytk";
-
-// 👇 2. AUDIO GRUPO 2 - "Ingresando a grupo 2" 👇
+// 👇 2. AUDIO GRUPO 2 👇
 var URL_AUDIO_GRUPO2 = "https://dl.dropboxusercontent.com/scl/fi/wcqya0zcd6tbtkwf7vvm1/grupo2.mp3?rlkey=te9supakofj6unxwwitt0tara&st=3s2mrqdv";
-
-// 👇 3. AUDIO GRUPO 3 - "Ingresando a grupo 3" 👇
+// 👇 3. AUDIO GRUPO 3 👇
 var URL_AUDIO_GRUPO3 = "https://dl.dropboxusercontent.com/scl/fi/lxr6zjcs30kqpyc6mld4k/grupo3.mp3?rlkey=87y0f7wkmujr0kgn15un5m8qk&st=4ioe8auc";
 
-// 👇 A DONDE VAN CADA UNO 👇
 var URL_GRUPO1 = "grupo1.html";
 var URL_GRUPO2 = "grupo2.html";
 var URL_GRUPO3 = "grupo3.html";
 
-// 👇 FUNCION PARA QUE SUENE Y LUEGO ENTRE, BRO 👇
 var yaCambio = false;
 function sonarYEntrar(idAudio, urlAudio, urlDestino){
   yaCambio = false;
@@ -329,40 +322,57 @@ function sonarYEntrar(idAudio, urlAudio, urlDestino){
   try{ aud.currentTime = 0; aud.play().catch(function(e){}); }catch(e){}
 }
 
-// 👇 BOTONES CON AUDIO, BRO 👇
 function irGrupo1(){ sonarYEntrar("audioGrupo1", URL_AUDIO_GRUPO1, URL_GRUPO1); }
 function irGrupo2(){ sonarYEntrar("audioGrupo2", URL_AUDIO_GRUPO2, URL_GRUPO2); }
 function irGrupo3(){ sonarYEntrar("audioGrupo3", URL_AUDIO_GRUPO3, URL_GRUPO3); }
 
-// 👇 FUNCION PARA SONAR "ELEMENTO REGISTRADO", BRO 👇
-function sonarElementoRegistrado(){
-  var aud = document.getElementById("audioElementoRegistrado");
-  aud.src = URL_AUDIO_ELEMENTO_REGISTRADO;
+function sonarServicioRegistrado(){
+  var aud = document.getElementById("audioServicioRegistrado");
+  aud.src = URL_AUDIO_SERVICIO_REGISTRADO;
   aud.load();
   try{ aud.currentTime = 0; aud.play().catch(function(e){}); }catch(e){}
 }
 
-// 👇 UN SOLO HTML QUE DIRECCIONA A LOS 3 GRUPOS, BRO 👇
-function guardarElemento(){
-  var nombre = document.getElementById("nombreElemento").value.trim();
-  var grupo = document.getElementById("grupoElemento").value;
+// 👇 ESTA ES LA QUE GUARDA EN GOOGLE SHEET, BRO 👇
+function guardarServicio(){
+  var nombre = document.getElementById("nombreServicio").value.trim();
+  var grupo = document.getElementById("grupoServicio").value;
 
-  if(nombre == ""){ alert("Bro, escribe el nombre del elemento"); return; }
+  if(nombre == ""){ alert("Bro, escribe el nombre del servicio"); return; }
   if(grupo == ""){ alert("Bro, selecciona el grupo"); return; }
 
-  var hojaDestino = "elementos" + grupo;
+  // 👇 AQUI ESTA LA MAGIA, BRO 👇
+  // Si elegiste 1 -> se crea / se guarda en servicios1
+  // Si elegiste 2 -> servicios2
+  // Si elegiste 3 -> servicios3
+  var hojaDestino = "servicios" + grupo;
 
-  var datos = JSON.parse(localStorage.getItem(hojaDestino) || "[]");
-  datos.push({ nombre: nombre, grupo: grupo, fecha: new Date().toLocaleString() });
-  localStorage.setItem(hojaDestino, JSON.stringify(datos));
+  // 👇 MANDAMOS AL SCRIPT, BRO 👇
+  fetch(URL_SCRIPT, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify({
+      action: "guardar",
+      tipo: "servicios",
+      grupoRegistro: grupo,
+      nombre: nombre
+    })
+  }).catch(function(e){});
 
-  // 👇 AQUI SUENA "ELEMENTO REGISTRADO", BRO 👇
-  sonarElementoRegistrado();
+  // 👇 RESPALDO EN TU CELULAR, BRO - POR SI NO HAY INTERNET, PAPA 👇
+  try{
+    var datos = JSON.parse(localStorage.getItem(hojaDestino) || "[]");
+    datos.push({ nombre: nombre, grupo: grupo, fecha: new Date().toLocaleString() });
+    localStorage.setItem(hojaDestino, JSON.stringify(datos));
+  }catch(e){}
+
+  sonarServicioRegistrado();
 
   var m = document.getElementById("mensaje");
   m.style.display = "block";
   m.innerText = "✅ GUARDADO EN " + hojaDestino.toUpperCase() + ", BRO";
-  document.getElementById("nombreElemento").value = "";
+  document.getElementById("nombreServicio").value = "";
   setTimeout(function(){ m.style.display = "none"; }, 2500);
 }
 </script>
