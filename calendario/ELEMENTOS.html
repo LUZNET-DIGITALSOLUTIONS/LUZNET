@@ -244,7 +244,7 @@ word-break: break-all;
             <h2 class="text-animation"> <br /> </h2>
             <div class="loader">
 
-        <!-- 👇 REGISTRO SERVICIOS, BRO 👇 -->
+        <!-- 👇 REGISTRO DE ELEMENTOS, BRO 👇 -->
         <div class="titulo-registro">REGISTRO<br>DE <br>ELEMENTOS</div>
 
         <label class="label-registro">NOMBRE:</label>
@@ -259,7 +259,7 @@ word-break: break-all;
         </select>
 
         <button class="btn-guardar" onclick="guardarServicio()">GUARDAR</button>
-        <div id="mensaje" class="mensaje-ok">✅ GUARDADO, BRO</div>
+        <!-- 👇 YA NO SALE LA PALOMITA VERDE, BRO - AHORA ES PURO AUDIO, PAPA 👇 -->
 
         <ul class="menu">
     <li>
@@ -290,11 +290,11 @@ word-break: break-all;
 // 👇 BRO, TU SCRIPT YA CONECTADO, PERRO 👇
 // ============================================================
 
-// 👇 TU LINK /exec NUEVO, BRO - ESTE ES EL BUENO, PAPA 👇
+// 👇 TU LINK /exec, BRO - ESTE ES EL BUENO, PAPA 👇
 var URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwXEwus831p8x_qm1LNbgTxpDoEZMqfeXDrYYdYxpvyFecfT-wWGr-K0-HC6qNgzbFF/exec";
 
-// 👇 0. AUDIO "SERVICIO REGISTRADO" - AQUI VA TU LINK, BRO 👇
-var URL_AUDIO_SERVICIO_REGISTRADO = "AQUI VA TU LINK DE SERVICIO REGISTRADO, BRO";
+// 👇 👇 👇 AUDIO DE GUARDAR - ALTA ELEMENTOS, BRO - YA PEGADO, PAPA 👇 👇 👇
+var URL_AUDIO_SERVICIO_REGISTRADO = "https://dl.dropboxusercontent.com/scl/fi/qhu1p1w1uywv92tewk036/alta-elementos.mp3?rlkey=hha54q3x0bkmkamivjd7srhk7&st=o5ik818y";
 
 // 👇 1. AUDIO GRUPO 1 👇
 var URL_AUDIO_GRUPO1 = "https://dl.dropboxusercontent.com/scl/fi/4h9tn6hm2imazqcxz8mku/grupo1.mp3?rlkey=2agrg521if0efayurgmatow7v&st=tsambytk";
@@ -326,6 +326,7 @@ function irGrupo1(){ sonarYEntrar("audioGrupo1", URL_AUDIO_GRUPO1, URL_GRUPO1); 
 function irGrupo2(){ sonarYEntrar("audioGrupo2", URL_AUDIO_GRUPO2, URL_GRUPO2); }
 function irGrupo3(){ sonarYEntrar("audioGrupo3", URL_AUDIO_GRUPO3, URL_GRUPO3); }
 
+// 👇 ESTA ES LA QUE SUENA CUANDO LE DAS GUARDAR, BRO 👇
 function sonarServicioRegistrado(){
   var aud = document.getElementById("audioServicioRegistrado");
   aud.src = URL_AUDIO_SERVICIO_REGISTRADO;
@@ -341,13 +342,13 @@ function guardarServicio(){
   if(nombre == ""){ alert("Bro, escribe el nombre del servicio"); return; }
   if(grupo == ""){ alert("Bro, selecciona el grupo"); return; }
 
-  // 👇 AQUI ESTA LA MAGIA, BRO - CORREGIDO, PAPA 👇
+  // 👇 AQUI ESTA LA MAGIA, BRO 👇
   // Si elegiste 1 -> se guarda en elementos1
   // Si elegiste 2 -> elementos2
   // Si elegiste 3 -> elementos3
   var hojaDestino = "elementos" + grupo;
 
-  // 👇 MANDAMOS AL SCRIPT NUEVO, BRO 👇
+  // 👇 MANDAMOS AL SCRIPT, BRO 👇
   fetch(URL_SCRIPT, {
     method: "POST",
     mode: "no-cors",
@@ -367,13 +368,10 @@ function guardarServicio(){
     localStorage.setItem(hojaDestino, JSON.stringify(datos));
   }catch(e){}
 
+  // 👇 👇 👇 AQUI SUENA TU AUDIO DE ALTA ELEMENTOS, BRO - YA NO SALE PALOMITA, PAPA 👇 👇 👇
   sonarServicioRegistrado();
 
-  var m = document.getElementById("mensaje");
-  m.style.display = "block";
-  m.innerText = "✅ GUARDADO EN " + hojaDestino.toUpperCase() + ", BRO";
   document.getElementById("nombreServicio").value = "";
-  setTimeout(function(){ m.style.display = "none"; }, 2500);
 }
 </script>
         
