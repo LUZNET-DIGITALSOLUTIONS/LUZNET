@@ -245,10 +245,10 @@ word-break: break-all;
             <div class="loader">
 
         <!-- 👇 REGISTRO SERVICIOS, BRO 👇 -->
-        <div class="titulo-registro">REGISTRO<br>SERVICIOS</div>
+        <div class="titulo-registro">REGISTRO<br>DE <br>ELEMENTOS</div>
 
-        <label class="label-registro">NOMBRE DEL SERVICIO:</label>
-        <input type="text" id="nombreServicio" class="input-registro" placeholder="Escribe el servicio">
+        <label class="label-registro">NOMBRE:</label>
+        <input type="text" id="nombreServicio" class="input-registro" placeholder="Escribe el nombre">
 
         <label class="label-registro">GRUPO:</label>
         <select id="grupoServicio" class="input-registro">
@@ -291,7 +291,7 @@ word-break: break-all;
 // ============================================================
 
 // 👇 TU LINK /exec NUEVO, BRO - ESTE ES EL BUENO, PAPA 👇
-var URL_SCRIPT = "https://script.google.com/macros/s/AKfycbyZw1w3k1DtE4MgxuVe4Ll7mcHp9lU0UtDVGcFdn1JbTRCodL7q_GCf3FstoEZJ3Xy2/exec";
+var URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwXEwus831p8x_qm1LNbgTxpDoEZMqfeXDrYYdYxpvyFecfT-wWGr-K0-HC6qNgzbFF/exec";
 
 // 👇 0. AUDIO "SERVICIO REGISTRADO" - AQUI VA TU LINK, BRO 👇
 var URL_AUDIO_SERVICIO_REGISTRADO = "AQUI VA TU LINK DE SERVICIO REGISTRADO, BRO";
@@ -341,11 +341,11 @@ function guardarServicio(){
   if(nombre == ""){ alert("Bro, escribe el nombre del servicio"); return; }
   if(grupo == ""){ alert("Bro, selecciona el grupo"); return; }
 
-  // 👇 AQUI ESTA LA MAGIA, BRO 👇
-  // Si elegiste 1 -> se crea / se guarda en servicios1
-  // Si elegiste 2 -> servicios2
-  // Si elegiste 3 -> servicios3
-  var hojaDestino = "servicios" + grupo;
+  // 👇 AQUI ESTA LA MAGIA, BRO - CORREGIDO, PAPA 👇
+  // Si elegiste 1 -> se guarda en elementos1
+  // Si elegiste 2 -> elementos2
+  // Si elegiste 3 -> elementos3
+  var hojaDestino = "elementos" + grupo;
 
   // 👇 MANDAMOS AL SCRIPT NUEVO, BRO 👇
   fetch(URL_SCRIPT, {
@@ -354,7 +354,7 @@ function guardarServicio(){
     headers: { "Content-Type": "text/plain" },
     body: JSON.stringify({
       action: "guardar",
-      tipo: "servicios",
+      tipo: "elementos",
       grupoRegistro: grupo,
       nombre: nombre
     })
