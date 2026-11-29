@@ -35,6 +35,8 @@ td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !
 .btn.extra-btn { background-color: rgba(255,255, 255, .1) !important; color:white !important; border:1px red solid !important; box-shadow:red -1px 1px 5px, red 1px -1px 5px !important; font-weight:normal !important; }
 H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
 @keyframes animate { 0%,100%{ color: white; } 25%{ color: deeppink; } 50%{ color:deepskyblue; } 75%{ color: black; } }
+#nombreConsulta { line-height:1.15; }
+#nombreConsulta span { display:block; }
 .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); justify-content:center; align-items:center; z-index:99; }
 .modal-caja { background:white; width:90%; max-width:340px; padding:18px; border-radius:10px; text-align:left; max-height:85vh; overflow-y:auto; }
 .modal-caja h3 { text-align:center; margin-bottom:10px; }
@@ -49,7 +51,8 @@ H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
 <audio id="audioExtra" preload="auto"><source src="https://www.dropbox.com/scl/fi/a9q0604piiaouihnt0pyd/tiempo-extra.mp3?rlkey=9h5cfi1wxogsqfd06nejefoia&st=j87tgdbb&dl=1" type="audio/mpeg"></audio>
 <audio id="audioReporte" preload="auto"><source src="https://www.dropbox.com/scl/fi/wuaot57701cg440zdh475/reporte.mp3?rlkey=iwi58jzszj8ulzh1a6zb4mf08&st=yi4emdve&dl=1" type="audio/mpeg"></audio>
 <div class="card">
-<h1>FELIPE JIMENEZ</br>CARMEN EVELIA</h1>
+<!-- 👇 GRUPO 2, BRO - YA NO FIJO, PAPA - VIENE DE LA CONSULTA, CARNAL 👇 -->
+<h1 id="nombreConsulta"></h1>
   <div class="titulo" id="titulo"></div>
   <div class="calendario" id="calendario"></div>
   <div class="leyenda">
@@ -135,7 +138,8 @@ H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
   </div>
 </div>
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxTLIY8Lp3fbfTwng8xiE5RvpNuFio9yThr0swQbbc2yUUF4ZPbmrxQvtQl59D_hVoI/exec";
+// 👇 GRUPO 2, BRO - EXEC NUEVO, PAPA, EL QUE SÍ TIENE REGISTROS, CARNAL 👇
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxLsYLWV5M8tOv3w1n8f3R6lBbitV-Nksu6gOdZL66zxAC8dqHn1Wn-6G5pdpGuJaKS/exec";
 const GRUPO = "Calendario2";
 const GRUPO_HISTORIAL = "Calendario2_Pagados";
 const ANCLA = new Date(2026, 0, 2);
@@ -146,6 +150,30 @@ let ultimaImagenURL = "";
 let ultimaImagenBlob = null;
 let memoriaExtras = {};
 let ultimoWebViewString = "";
+// 👇 CONSULTA GRUPO 2 AUTOMATICA, BRO - SIN BOTONES, PAPA 👇
+async function cargarElementos(){
+  var caja = document.getElementById("nombreConsulta");
+  try{
+    var url = SCRIPT_URL + "?action=registros&tipo=elementos&grupo=2&t=" + Date.now();
+    var r = await fetch(url);
+    var data = await r.json();
+    var lista = data.registros || data.lista || [];
+    if(!lista || lista.length === 0){ caja.innerHTML = ""; return; }
+    var unicos = [];
+    lista.forEach(function(el){
+      var crudo = (el.nombre || el.name || el[1] || el).toString();
+      var partes = crudo.split(/[,;\/\n\|]+| Y | y | & | \+ /);
+      partes.forEach(function(p){
+        var nom = p.toUpperCase().trim();
+        if(!nom) return;
+        if(nom === "NOMBRE" || nom === "GRUPO" || nom === "FECHA") return;
+        if(unicos.indexOf(nom) === -1) unicos.push(nom);
+      });
+    });
+    // 👇 UNO ABAJO DEL OTRO, BRO 👇
+    caja.innerHTML = unicos.map(function(n){ return "<span>" + n + "</span>"; }).join("");
+  }catch(e){ caja.innerHTML = ""; }
+}
 function getExtras() { return memoriaExtras; }
 function setExtras(obj, guardarEnNube = true) {
   memoriaExtras = obj;
@@ -484,7 +512,7 @@ function compartirImagen() {
     } catch(e) {}
   }, 500);
 }
-window.addEventListener("load", () => { cargarDeCloud(); render(); setTimeout(render, 800); });
+window.addEventListener("load", () => { cargarElementos(); cargarDeCloud(); render(); setTimeout(render, 800); });
 window.cargarDatos = cargarDatos;
 window.cargarDeCloud = cargarDeCloud;
 </script>
