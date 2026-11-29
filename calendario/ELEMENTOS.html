@@ -15,7 +15,7 @@
     </head>
     
     <style>
-        /* COLOR DE FONDO ANIMADO*/
+        /* COLOR DE FONDO ANIMADO - AJUSTADO UNOS PX PARA QUE QUEPA, BRO */
 /*creado por Felipe Jiménez*/
 :root {
   --gradient: linear-gradient(-45deg,white, red,black,red,white );
@@ -35,19 +35,19 @@ body {
     Background-color:BLACK;
     background-size: 10%; 
     flex-wrap: wrap;
-    padding-top: 8px;
+    padding-top: 4px; /* 👇 ANTES 8px, BRO */
 }
 .card {
-padding:  0px 0px 28px ;
+padding:  0px 0px 14px ; /* 👇 ANTES 28px, BRO */
 border: 1px solid #FFFFFF;
     Background-color:BLACK;
 box-shadow: 0 0 10px red, 0 0 20px red, 0 0 90px red, inset 0 0 20px red;
     position: relative;
-    width: 360px;
+    width: 320px; /* 👇 ANTES 360px, BRO - MAS ANGOSTO PARA QUE QUEPA, PAPA */
     border-radius: 5px;
     overflow: hidden;
     transition: .5s;
-    margin: 8px 10px;
+    margin: 4px 6px; /* 👇 ANTES 8px 10px, BRO */
     min-height: 100%;
   background-size: 300%;
   background-image: var(--gradient);
@@ -68,9 +68,9 @@ box-shadow: 0 0 10px red, 0 0 20px red, 0 0 90px red, inset 0 0 20px red;
 width: 100%;
     text-align: center;
 }
-H1{ font-size: 60px; }
-H2{ font-size: 29px; }
-A{ font-size: 20px; }
+H1{ font-size: 48px; } /* 👇 ANTES 60px, BRO */
+H2{ font-size: 24px; } /* 👇 ANTES 29px, BRO */
+A{ font-size: 17px; } /* 👇 ANTES 20px, BRO */
 H1,H2,A{
     animation: animate 20s infinite linear;
     text-shadow: -1px 1px white;
@@ -86,7 +86,7 @@ H1,H2,A{
   list-style: none;
   padding: 0;
   width: 100%;
-  margin-top: 6px;
+  margin-top: 4px; /* 👇 ANTES 6px, BRO */
 }
 .menu li{
   display: block;
@@ -101,14 +101,14 @@ H1,H2,A{
   color: white;
   text-decoration: none;
   width: 85%;
-  padding: 14px;
-  min-height: 54px;
+  padding: 9px; /* 👇 ANTES 14px, BRO */
+  min-height: 42px; /* 👇 ANTES 54px, BRO */
   border-radius: 100px;
-  margin: 8px auto;
+  margin: 5px auto; /* 👇 ANTES 8px, BRO */
   box-sizing: border-box;
-  font-size: 19px;
+  font-size: 16px; /* 👇 ANTES 19px, BRO */
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.1;
   background-color: rgba(255,255,255,.2);
   -webkit-box-shadow: 0 1.8em 3em rgba(1, 17, 39, 0.15);
   box-shadow: 0 1.8em 3em rgba(1, 17, 39, 0.15);
@@ -118,29 +118,29 @@ H1,H2,A{
 }
 .titulo-registro{
   color: white;
-  font-size: 26px;
+  font-size: 22px; /* 👇 ANTES 26px, BRO */
   font-weight: 800;
   text-align: center;
   text-shadow: -1px 1px black;
-  margin: 6px 0 10px;
-  line-height: 1.1;
+  margin: 4px 0 6px; /* 👇 ANTES 6px 0 10px, BRO */
+  line-height: 1.05;
 }
 .label-registro{
   display: block;
   color: white;
-  font-size: 17px;
+  font-size: 15px; /* 👇 ANTES 17px, BRO */
   font-weight: 700;
   text-align: center;
-  margin: 8px 0 4px;
+  margin: 5px 0 3px; /* 👇 ANTES 8px 0 4px, BRO */
   text-shadow: -1px 1px black;
 }
 .input-registro{
   width: 85%;
-  padding: 12px;
+  padding: 8px; /* 👇 ANTES 12px, BRO */
   border-radius: 100px;
   border: 2px solid white;
   outline: none;
-  font-size: 17px;
+  font-size: 15px; /* 👇 ANTES 17px, BRO */
   background: rgba(255,255,255,.95);
   color: black;
   text-align: center;
@@ -149,14 +149,14 @@ H1,H2,A{
 }
 .btn-guardar{
   width: 85%;
-  padding: 14px;
-  margin: 14px auto 4px;
+  padding: 10px; /* 👇 ANTES 14px, BRO */
+  margin: 8px auto 3px; /* 👇 ANTES 14px auto 4px, BRO */
   border: none;
   border-radius: 100px;
   background: rgba(255,255,255,.2);
   box-shadow: 0 1.8em 3em rgba(1,17,39,.15);
   color: white;
-  font-size: 19px;
+  font-size: 16px; /* 👇 ANTES 19px, BRO */
   font-weight: 800;
   display: block;
   cursor: pointer;
@@ -166,48 +166,48 @@ H1,H2,A{
   text-align: center;
   color: #7CFF7C;
   font-weight: 800;
-  font-size: 17px;
+  font-size: 15px;
   display: none;
-  margin-top: 8px;
+  margin-top: 6px;
   text-shadow: -1px 1px black;
 }
 /* 👇 NUEVO - LISTA PARA ELIMINAR, BRO 👇 */
 .lista-eliminar{
   width: 85%;
-  margin: 10px auto;
-  max-height: 220px;
+  margin: 6px auto; /* 👇 ANTES 10px, BRO */
+  max-height: 150px; /* 👇 ANTES 220px, BRO - MAS CHICA PARA QUE QUEPA, PAPA */
   overflow-y: auto;
   background: rgba(255,255,255,.95);
-  border-radius: 18px;
-  padding: 10px;
+  border-radius: 14px;
+  padding: 7px;
   text-align: left;
   display: none;
 }
 .item-eliminar{
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 6px;
+  gap: 8px;
+  padding: 5px 4px; /* 👇 ANTES 8px 6px, BRO */
   border-bottom: 1px solid #ddd;
   color: black;
   font-weight: 700;
-  font-size: 16px;
+  font-size: 14px; /* 👇 ANTES 16px, BRO */
 }
 .item-eliminar input{
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   accent-color: red;
 }
 .btn-eliminar{
   width: 85%;
-  padding: 14px;
-  margin: 10px auto 4px;
+  padding: 10px; /* 👇 ANTES 14px, BRO */
+  margin: 6px auto 3px;
   border: none;
   border-radius: 100px;
   background: #ff1a1a;
   box-shadow: 0 1.8em 3em rgba(1,17,39,.15);
   color: white;
-  font-size: 19px;
+  font-size: 16px; /* 👇 ANTES 19px, BRO */
   font-weight: 800;
   display: none;
   cursor: pointer;
@@ -269,11 +269,15 @@ overflow-x: auto;
 overflow-y: auto;
 word-break: break-all;
 }
+/* 👇 NUEVO - PARA QUE QUEPA EN PANTALLAS CHICAS, BRO 👇 */
 @media (max-height: 750px){
-  .card{ transform: scale(0.96); transform-origin: top center; }
+  .card{ transform: scale(0.94); transform-origin: top center; }
 }
 @media (max-height: 680px){
-  .card{ transform: scale(0.92); transform-origin: top center; }
+  .card{ transform: scale(0.88); transform-origin: top center; }
+}
+@media (max-height: 620px){
+  .card{ transform: scale(0.82); transform-origin: top center; }
 }
     </style>
     <body >
@@ -318,7 +322,7 @@ word-break: break-all;
     </ul>
 
     <!-- 👇👇👇 NUEVO SCROLL - ELIMINAR ELEMENTOS, BRO 👇👇👇 -->
-    <div style="border-top: 2px solid white; margin: 18px auto 0; padding-top: 12px; width: 90%;"></div>
+    <div style="border-top: 2px solid white; margin: 10px auto 0; padding-top: 8px; width: 90%;"></div>
 
     <div class="titulo-registro">ELIMINAR<br>ELEMENTOS</div>
 
@@ -436,11 +440,9 @@ function mostrarListaEliminar(grupo, datos){
 
   datos.forEach(function(item){
     var nombre = item.nombre || item;
-    // 👇 Quitamos duplicados, Bro - por si está en Sheet y en cel, papa 👇
     if(lista.querySelector('input[value="' + nombre.replace(/"/g,'') + '"]')) return;
     var div = document.createElement("label");
     div.className = "item-eliminar";
-    // 👇 Usamos textContent para el nombre, Bro - para que no truene si trae comillas, papa 👇
     var check = document.createElement("input");
     check.type = "checkbox";
     check.value = nombre;
@@ -463,12 +465,10 @@ function cargarParaEliminar(){
   lista.style.display = "block";
   lista.innerHTML = "<div style='text-align:center; padding:10px;'>Cargando Grupo " + grupo + "... Bro</div>";
 
-  // 👇 1. PRIMERO PREGUNTAMOS A GOOGLE SHEET, BRO - ESTE ES EL BUENO, PAPA 👇
   fetch(URL_SCRIPT + "?action=registros&tipo=elementos&grupo=" + grupo)
     .then(function(r){ return r.json(); })
     .then(function(res){
       var datosSheet = res.registros || [];
-      // 👇 2. TAMBIEN JUNTAMOS LOS DEL CEL, BRO - POR SI HAY UNO SIN INTERNET, PAPA 👇
       try{
         var datosCel = JSON.parse(localStorage.getItem("elementos" + grupo) || "[]");
         datosCel.forEach(function(item){
@@ -480,7 +480,6 @@ function cargarParaEliminar(){
       mostrarListaEliminar(grupo, datosSheet);
     })
     .catch(function(){
-      // 👇 3. SI NO HAY INTERNET, JALAMOS SOLO DEL CEL, BRO 👇
       var datos = [];
       try{ datos = JSON.parse(localStorage.getItem("elementos" + grupo) || "[]"); }catch(e){ datos = []; }
       mostrarListaEliminar(grupo, datos);
@@ -502,7 +501,6 @@ function eliminarSeleccionados(){
 
   var hoja = "elementos" + grupo;
 
-  // 👇 MANDAMOS A TU SCRIPT, BRO - PARA QUE LO BORRE DE GOOGLE SHEET, PAPA 👇
   fetch(URL_SCRIPT, {
     method: "POST",
     mode: "no-cors",
@@ -515,7 +513,6 @@ function eliminarSeleccionados(){
     })
   }).catch(function(e){});
 
-  // 👇 BORRAMOS DE TU CELULAR TAMBIEN, BRO 👇
   try{
     var datos = JSON.parse(localStorage.getItem(hoja) || "[]");
     datos = datos.filter(function(item){
