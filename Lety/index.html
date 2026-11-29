@@ -2,13 +2,12 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>COBERTURA ESPOSA PRO</title>
 <style>
-* { margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif; touch-action: manipulation; }
-html, body { overflow-x:hidden; -webkit-text-size-adjust:100%; }
+* { margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif; }
 body { background:#0f172a; display:flex; justify-content:center; padding:12px; min-height:100vh; }
-.card { width:100%; max-width:480px; background:white; border-radius:16px; padding:14px; box-shadow:0 10px 30px rgba(0,0,0,.4); }
+.card { width:100%; max-width:540px; background:white; border-radius:16px; padding:14px; box-shadow:0 10px 30px rgba(0,0,0,.4); }
 .top { display:flex; justify-content:space-between; gap:5px; margin-bottom:8px; }
 .top button { background:#0f172a; color:white; border:none; padding:10px 8px; border-radius:10px; font-weight:bold; cursor:pointer; font-size:13px; flex:1; }
 #hoyBtn { background:#2563eb; }
@@ -16,14 +15,15 @@ h2 { text-align:center; font-size:18px; margin:4px 0; text-transform:uppercase; 
 #rango { text-align:center; font-size:13px; color:#666; margin-bottom:6px; font-weight:bold; }
 #semanaLabel { text-align:center; background:#0f172a; color:white; padding:10px; border-radius:10px; font-weight:bold; font-size:15px; margin-bottom:10px; }
 #semanaLabel span { color:#facc15; font-size:20px; }
-table { width:100%; border-collapse:collapse; text-align:center; }
-th { background:#0f172a; color:white; padding:10px 4px; font-size:13px; }
-td { border:1px solid #ddd; padding:8px 4px; font-size:13px; min-height:52px; vertical-align:top; }
-td.diaCol { width:32%; font-weight:bold; background:#f8fafc; text-align:left; padding-left:10px; }
-td.diaCol small { display:block; font-weight:normal; font-size:11px; color:#666; }
+table { width:100%; border-collapse:collapse; text-align:center; table-layout:fixed; }
+th { background:#0f172a; color:white; padding:10px 2px; font-size:12px; }
+th:first-child { width:28%; }
+td { border:1px solid #ddd; padding:6px 2px; font-size:12px; height:54px; vertical-align:top; }
+td.diaCol { width:28%; font-weight:bold; background:#f8fafc; text-align:left; padding-left:6px; font-size:11px; }
+td.diaCol small { display:block; font-weight:normal; font-size:10px; color:#666; }
 td.hoy { outline:3px solid #2563eb; outline-offset:-3px; }
-textarea { width:100%; border:none; background:transparent; text-align:center; font-size:13px; font-weight:bold; outline:none; text-transform:uppercase; resize:none; overflow:hidden; min-height:22px; line-height:1.4; }
-.estado { font-size:10px; font-weight:bold; display:block; margin-top:3px; padding:2px 4px; border-radius:6px; }
+input { width:100%; border:none; background:transparent; text-align:center; font-size:12px; font-weight:bold; outline:none; text-transform:uppercase; }
+.estado { font-size:9px; font-weight:bold; display:block; margin-top:3px; padding:2px 2px; border-radius:6px; }
 .cubierto { background:#dcfce7 !important; }
 .cubierto .estado { background:#16a34a; color:white; }
 .por-cubrir { background:#fef9c3 !important; }
@@ -48,7 +48,12 @@ textarea { width:100%; border:none; background:transparent; text-align:center; f
 <div id="rango"></div>
 <div id="semanaLabel"></div>
 <table>
-<tr><th>SEMANA</th><th>DÍA ☀️</th><th>NOCHE 🌙</th></tr>
+<tr>
+  <th>SEMANA</th>
+  <th>DÍA ☀️</th>
+  <th>TARDE 🌅</th>
+  <th>NOCHE 🌙</th>
+</tr>
 <tbody id="tbody"></tbody>
 </table>
 <div class="leyenda">
@@ -58,7 +63,7 @@ textarea { width:100%; border:none; background:transparent; text-align:center; f
 </div>
 </div>
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyGVDk6WumoifSol_-zDm0BsgSqlCINyni0TcPW3WaZLktYs0w2HyhIb9ki7__cKTvYJw/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzacyyqQtbOjXxtFDFSl2kHHP5i-WMz1Wdz4ZuWgupmF9jZNsaToqGc_gaBdYtmLiqz2g/exec";
 const GRUPO = "Lety";
 let fechaBase = new Date();
 fechaBase.setHours(0,0,0,0);
@@ -92,17 +97,15 @@ async function cargarDeCloud(){
       for(let k in extras){
         let nk = normalizarFecha(k);
         let v = extras[k];
-        if(typeof v === "object" && v !== null) limpios[nk] = { dia: v.dia || "", noche: v.noche || "" };
+        if(typeof v === "object" && v !== null) {
+          limpios[nk] = { dia: v.dia || "", tarde: v.tarde || "", noche: v.noche || "" };
+        }
       }
       memoriaExtras = limpios;
       try{ localStorage.setItem("extras_pagados_backup_Lety", JSON.stringify(limpios)); }catch(e){}
       render();
-    } else {
-      render();
-    }
-  }catch(e){
-    render();
-  }
+    } else { render(); }
+  }catch(e){ render(); }
 }
 async function syncACloud(){
   if(!SCRIPT_URL) return;
@@ -130,25 +133,16 @@ function cambiarSemana(n){ fechaBase.setDate(fechaBase.getDate() + (n*7)); rende
 function irHoy(){ fechaBase = new Date(); fechaBase.setHours(0,0,0,0); render(); }
 async function guardar(key, turno, valor){
   let extras = getExtras();
-  if(!extras[key]) extras[key] = {};
-  // Aqui es lo de los nombres uno abajo del otro, carnal - guarda cada linea por separado
-  extras[key][turno] = valor.split("\n").map(s=>s.trim().toUpperCase().replace(/\/+$/,"")).filter(s=>s!=="").join("\n");
+  if(!extras[key]) extras[key] = { dia: "", tarde: "", noche: "" };
+  extras[key][turno] = valor.trim().toUpperCase();
   setExtras(extras);
   render();
 }
 function estadoCelda(valor, fechaCelda){
   let hoy = new Date(); hoy.setHours(0,0,0,0);
   if(!valor) return {clase:"sin-cubrir", texto:"SIN CUBRIR"};
-  if(fechaCelda <= hoy) return {clase:"cubierto", texto:"✅ DÍA CUBIERTO"};
+  if(fechaCelda <= hoy) return {clase:"cubierto", texto:"✅ CUBIERTO"};
   return {clase:"por-cubrir", texto:"⏳ POR CUBRIR"};
-}
-function mostrarNombres(v){
-  // Convierte ALMA/CUCA o ALMA,CUCA en ALMA salto de linea CUCA, carnal
-  return String(v||"").replace(/\//g,"\n").replace(/,/g,"\n").replace(/;/g,"\n");
-}
-function ajustarAlto(el){
-  el.style.height='auto';
-  el.style.height=el.scrollHeight+'px';
 }
 function render(){
   let lunes = getLunes(fechaBase);
@@ -165,18 +159,17 @@ function render(){
     let key = fmtKey(f);
     let esHoy = fmtKey(f) === fmtKey(hoy) ? "hoy" : "";
     let vDia = (extras[key] && extras[key].dia) ? extras[key].dia : "";
+    let vTarde = (extras[key] && extras[key].tarde) ? extras[key].tarde : "";
     let vNoche = (extras[key] && extras[key].noche) ? extras[key].noche : "";
     let eDia = estadoCelda(vDia,f);
+    let eTarde = estadoCelda(vTarde,f);
     let eNoche = estadoCelda(vNoche,f);
-    let vDiaShow = mostrarNombres(vDia);
-    let vNocheShow = mostrarNombres(vNoche);
     html += "<tr><td class='diaCol "+esHoy+"'>"+dias[i]+"<small>"+fmtCorto(f)+" "+(esHoy ? "• HOY" : "")+"</small></td>"
-    + "<td class='"+eDia.clase+" "+esHoy+"'><textarea rows='1' placeholder='¿QUIÉN?' oninput=\"ajustarAlto(this)\" onchange=\"guardar('"+key+"','dia',this.value)\">"+vDiaShow+"</textarea><span class='estado'>"+eDia.texto+"</span></td>"
-    + "<td class='"+eNoche.clase+" "+esHoy+"'><textarea rows='1' placeholder='¿QUIÉN?' oninput=\"ajustarAlto(this)\" onchange=\"guardar('"+key+"','noche',this.value)\">"+vNocheShow+"</textarea><span class='estado'>"+eNoche.texto+"</span></td></tr>";
+    + "<td class='"+eDia.clase+" "+esHoy+"'><input value='"+vDia+"' placeholder='¿QUIÉN?' onchange=\"guardar('"+key+"','dia',this.value)\"><span class='estado'>"+eDia.texto+"</span></td>"
+    + "<td class='"+eTarde.clase+" "+esHoy+"'><input value='"+vTarde+"' placeholder='¿QUIÉN?' onchange=\"guardar('"+key+"','tarde',this.value)\"><span class='estado'>"+eTarde.texto+"</span></td>"
+    + "<td class='"+eNoche.clase+" "+esHoy+"'><input value='"+vNoche+"' placeholder='¿QUIÉN?' onchange=\"guardar('"+key+"','noche',this.value)\"><span class='estado'>"+eNoche.texto+"</span></td></tr>";
   }
   document.getElementById("tbody").innerHTML = html;
-  // Ajusta el alto al cargar para que se vean los 2 nombres, carnal
-  document.querySelectorAll("textarea").forEach(t=>ajustarAlto(t));
 }
 render();
 cargarDeCloud();
