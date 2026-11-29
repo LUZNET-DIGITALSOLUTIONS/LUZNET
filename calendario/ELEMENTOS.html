@@ -4,14 +4,14 @@
     <head>
         <title>SERVICIOS</title>
         <meta charset="UTF-8">
-        <meta http-equiv="X-UA-Compatible"content="IE=edge">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Mukta:wght@800&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-        <link rel="stylesheet"type="text/css" href="estilos1.css">
+        <link rel="stylesheet" type="text/css" href="estilos1.css">
     </head>
     
     <style>
@@ -171,6 +171,48 @@ H1,H2,A{
   margin-top: 8px;
   text-shadow: -1px 1px black;
 }
+/* 👇 NUEVO - LISTA PARA ELIMINAR, BRO 👇 */
+.lista-eliminar{
+  width: 85%;
+  margin: 10px auto;
+  max-height: 220px;
+  overflow-y: auto;
+  background: rgba(255,255,255,.95);
+  border-radius: 18px;
+  padding: 10px;
+  text-align: left;
+  display: none;
+}
+.item-eliminar{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px;
+  border-bottom: 1px solid #ddd;
+  color: black;
+  font-weight: 700;
+  font-size: 16px;
+}
+.item-eliminar input{
+  width: 22px;
+  height: 22px;
+  accent-color: red;
+}
+.btn-eliminar{
+  width: 85%;
+  padding: 14px;
+  margin: 10px auto 4px;
+  border: none;
+  border-radius: 100px;
+  background: #ff1a1a;
+  box-shadow: 0 1.8em 3em rgba(1,17,39,.15);
+  color: white;
+  font-size: 19px;
+  font-weight: 800;
+  display: none;
+  cursor: pointer;
+}
+.btn-eliminar:active{ transform: scale(.97); }
 div.shape {
 position: relative;
 Left:140px;
@@ -259,7 +301,6 @@ word-break: break-all;
         </select>
 
         <button class="btn-guardar" onclick="guardarServicio()">GUARDAR</button>
-        <!-- 👇 YA NO SALE LA PALOMITA VERDE, BRO - AHORA ES PURO AUDIO, PAPA 👇 -->
 
         <ul class="menu">
     <li>
@@ -275,6 +316,25 @@ word-break: break-all;
       <a href="index.html">INICIO</a>
    </li>
     </ul>
+
+    <!-- 👇👇👇 NUEVO SCROLL - ELIMINAR ELEMENTOS, BRO 👇👇👇 -->
+    <div style="border-top: 2px solid white; margin: 18px auto 0; padding-top: 12px; width: 90%;"></div>
+
+    <div class="titulo-registro">ELIMINAR<br>ELEMENTOS</div>
+
+    <label class="label-registro">GRUPO A ELIMINAR:</label>
+    <select id="grupoEliminar" class="input-registro">
+      <option value="">SELECCIONA EL GRUPO</option>
+      <option value="1">GRUPO 1</option>
+      <option value="2">GRUPO 2</option>
+      <option value="3">GRUPO 3</option>
+    </select>
+
+    <button class="btn-guardar" onclick="cargarParaEliminar()">CLICK PARA ELIMINAR</button>
+
+    <div id="listaEliminar" class="lista-eliminar"></div>
+    <button id="btnEliminar" class="btn-eliminar" onclick="eliminarSeleccionados()">ELIMINAR SELECCIONADOS</button>
+
     </div>
         </div>     
     </div>
@@ -289,18 +349,12 @@ word-break: break-all;
 // ============================================================
 // 👇 BRO, TU SCRIPT YA CONECTADO, PERRO 👇
 // ============================================================
+// 👇 LINK NUEVO, BRO - EL QUE ME PASASTE, PAPA 👇
+var URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzZcUf8sxAchajarNB6yS0rONrvwlBd5ikPmQlPkOaPaunUFAf60zH6qrFRyl2xvgf-/exec";
 
-// 👇 TU LINK /exec, BRO - ESTE ES EL BUENO, PAPA 👇
-var URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwXEwus831p8x_qm1LNbgTxpDoEZMqfeXDrYYdYxpvyFecfT-wWGr-K0-HC6qNgzbFF/exec";
-
-// 👇 👇 👇 AUDIO DE GUARDAR - ALTA ELEMENTOS, BRO - YA PEGADO, PAPA 👇 👇 👇
-var URL_AUDIO_SERVICIO_REGISTRADO = "https://dl.dropboxusercontent.com/scl/fi/qhu1p1w1uywv92tewk036/alta-elementos.mp3?rlkey=hha54q3x0bkmkamivjd7srhk7&st=o5ik818y";
-
-// 👇 1. AUDIO GRUPO 1 👇
+var URL_AUDIO_SERVICIO_REGISTRADO = "AQUI VA TU LINK DE AUDIO DE GUARDADO, BRO";
 var URL_AUDIO_GRUPO1 = "https://dl.dropboxusercontent.com/scl/fi/4h9tn6hm2imazqcxz8mku/grupo1.mp3?rlkey=2agrg521if0efayurgmatow7v&st=tsambytk";
-// 👇 2. AUDIO GRUPO 2 👇
 var URL_AUDIO_GRUPO2 = "https://dl.dropboxusercontent.com/scl/fi/wcqya0zcd6tbtkwf7vvm1/grupo2.mp3?rlkey=te9supakofj6unxwwitt0tara&st=3s2mrqdv";
-// 👇 3. AUDIO GRUPO 3 👇
 var URL_AUDIO_GRUPO3 = "https://dl.dropboxusercontent.com/scl/fi/lxr6zjcs30kqpyc6mld4k/grupo3.mp3?rlkey=87y0f7wkmujr0kgn15un5m8qk&st=4ioe8auc";
 
 var URL_GRUPO1 = "grupo1.html";
@@ -326,15 +380,16 @@ function irGrupo1(){ sonarYEntrar("audioGrupo1", URL_AUDIO_GRUPO1, URL_GRUPO1); 
 function irGrupo2(){ sonarYEntrar("audioGrupo2", URL_AUDIO_GRUPO2, URL_GRUPO2); }
 function irGrupo3(){ sonarYEntrar("audioGrupo3", URL_AUDIO_GRUPO3, URL_GRUPO3); }
 
-// 👇 ESTA ES LA QUE SUENA CUANDO LE DAS GUARDAR, BRO 👇
 function sonarServicioRegistrado(){
+  if(!URL_AUDIO_SERVICIO_REGISTRADO || URL_AUDIO_SERVICIO_REGISTRADO.indexOf("AQUI VA") !== -1 || URL_AUDIO_SERVICIO_REGISTRADO.indexOf("http") === -1){
+    return;
+  }
   var aud = document.getElementById("audioServicioRegistrado");
   aud.src = URL_AUDIO_SERVICIO_REGISTRADO;
   aud.load();
   try{ aud.currentTime = 0; aud.play().catch(function(e){}); }catch(e){}
 }
 
-// 👇 ESTA ES LA QUE GUARDA EN GOOGLE SHEET, BRO 👇
 function guardarServicio(){
   var nombre = document.getElementById("nombreServicio").value.trim();
   var grupo = document.getElementById("grupoServicio").value;
@@ -342,13 +397,8 @@ function guardarServicio(){
   if(nombre == ""){ alert("Bro, escribe el nombre del servicio"); return; }
   if(grupo == ""){ alert("Bro, selecciona el grupo"); return; }
 
-  // 👇 AQUI ESTA LA MAGIA, BRO 👇
-  // Si elegiste 1 -> se guarda en elementos1
-  // Si elegiste 2 -> elementos2
-  // Si elegiste 3 -> elementos3
   var hojaDestino = "elementos" + grupo;
 
-  // 👇 MANDAMOS AL SCRIPT, BRO 👇
   fetch(URL_SCRIPT, {
     method: "POST",
     mode: "no-cors",
@@ -361,17 +411,122 @@ function guardarServicio(){
     })
   }).catch(function(e){});
 
-  // 👇 RESPALDO EN TU CELULAR, BRO - POR SI NO HAY INTERNET, PAPA 👇
   try{
     var datos = JSON.parse(localStorage.getItem(hojaDestino) || "[]");
     datos.push({ nombre: nombre, grupo: grupo, fecha: new Date().toLocaleString() });
     localStorage.setItem(hojaDestino, JSON.stringify(datos));
   }catch(e){}
 
-  // 👇 👇 👇 AQUI SUENA TU AUDIO DE ALTA ELEMENTOS, BRO - YA NO SALE PALOMITA, PAPA 👇 👇 👇
   sonarServicioRegistrado();
-
   document.getElementById("nombreServicio").value = "";
+}
+
+// 👇👇👇 CORREGIDO - CARGAR PARA ELIMINAR DESDE GOOGLE SHEET, BRO 👇👇👇
+function mostrarListaEliminar(grupo, datos){
+  var lista = document.getElementById("listaEliminar");
+  var btn = document.getElementById("btnEliminar");
+  lista.innerHTML = "";
+
+  if(!datos || datos.length == 0){
+    lista.style.display = "block";
+    lista.innerHTML = "<div style='text-align:center; padding:10px;'>No hay elementos en Grupo " + grupo + ", Bro</div>";
+    btn.style.display = "none";
+    return;
+  }
+
+  datos.forEach(function(item){
+    var nombre = item.nombre || item;
+    // 👇 Quitamos duplicados, Bro - por si está en Sheet y en cel, papa 👇
+    if(lista.querySelector('input[value="' + nombre.replace(/"/g,'') + '"]')) return;
+    var div = document.createElement("label");
+    div.className = "item-eliminar";
+    // 👇 Usamos textContent para el nombre, Bro - para que no truene si trae comillas, papa 👇
+    var check = document.createElement("input");
+    check.type = "checkbox";
+    check.value = nombre;
+    var span = document.createElement("span");
+    span.textContent = nombre;
+    div.appendChild(check);
+    div.appendChild(span);
+    lista.appendChild(div);
+  });
+
+  lista.style.display = "block";
+  btn.style.display = "block";
+}
+
+function cargarParaEliminar(){
+  var grupo = document.getElementById("grupoEliminar").value;
+  if(grupo == ""){ alert("Bro, selecciona el grupo a eliminar"); return; }
+
+  var lista = document.getElementById("listaEliminar");
+  lista.style.display = "block";
+  lista.innerHTML = "<div style='text-align:center; padding:10px;'>Cargando Grupo " + grupo + "... Bro</div>";
+
+  // 👇 1. PRIMERO PREGUNTAMOS A GOOGLE SHEET, BRO - ESTE ES EL BUENO, PAPA 👇
+  fetch(URL_SCRIPT + "?action=registros&tipo=elementos&grupo=" + grupo)
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      var datosSheet = res.registros || [];
+      // 👇 2. TAMBIEN JUNTAMOS LOS DEL CEL, BRO - POR SI HAY UNO SIN INTERNET, PAPA 👇
+      try{
+        var datosCel = JSON.parse(localStorage.getItem("elementos" + grupo) || "[]");
+        datosCel.forEach(function(item){
+          var n = item.nombre || item;
+          var existe = datosSheet.some(function(x){ return (x.nombre || x) == n; });
+          if(!existe) datosSheet.push({ nombre: n });
+        });
+      }catch(e){}
+      mostrarListaEliminar(grupo, datosSheet);
+    })
+    .catch(function(){
+      // 👇 3. SI NO HAY INTERNET, JALAMOS SOLO DEL CEL, BRO 👇
+      var datos = [];
+      try{ datos = JSON.parse(localStorage.getItem("elementos" + grupo) || "[]"); }catch(e){ datos = []; }
+      mostrarListaEliminar(grupo, datos);
+    });
+}
+
+// 👇👇👇 NUEVO - ELIMINAR CON SU GUARDADO, BRO 👇👇👇
+function eliminarSeleccionados(){
+  var grupo = document.getElementById("grupoEliminar").value;
+  var checks = document.querySelectorAll("#listaEliminar input:checked");
+  if(checks.length == 0){ alert("Bro, selecciona al menos uno para eliminar"); return; }
+
+  var nombres = [];
+  checks.forEach(function(c){ nombres.push(c.value); });
+
+  if(!confirm("Bro, ¿seguro que quieres eliminar " + nombres.length + " elemento(s) del Grupo " + grupo + "?")){
+    return;
+  }
+
+  var hoja = "elementos" + grupo;
+
+  // 👇 MANDAMOS A TU SCRIPT, BRO - PARA QUE LO BORRE DE GOOGLE SHEET, PAPA 👇
+  fetch(URL_SCRIPT, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify({
+      action: "eliminar",
+      tipo: "elementos",
+      grupoRegistro: grupo,
+      nombres: nombres
+    })
+  }).catch(function(e){});
+
+  // 👇 BORRAMOS DE TU CELULAR TAMBIEN, BRO 👇
+  try{
+    var datos = JSON.parse(localStorage.getItem(hoja) || "[]");
+    datos = datos.filter(function(item){
+      var n = item.nombre || item;
+      return nombres.indexOf(n) === -1;
+    });
+    localStorage.setItem(hoja, JSON.stringify(datos));
+  }catch(e){}
+
+  alert("Eliminado, Bro ✅");
+  cargarParaEliminar();
 }
 </script>
         
