@@ -35,7 +35,6 @@ td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !
 .btn.extra-btn { background-color: rgba(255,255, 255, .1) !important; color:white !important; border:1px red solid !important; box-shadow:red -1px 1px 5px, red 1px -1px 5px !important; font-weight:normal !important; }
 H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
 @keyframes animate { 0%,100%{ color: white; } 25%{ color: deeppink; } 50%{ color:deepskyblue; } 75%{ color: black; } }
-/* 👇 Para que los 2 nombres queden uno abajo del otro, Bro, con espacio, papa 👇 */
 #nombreConsulta { line-height:1.15; }
 #nombreConsulta span { display:block; }
 .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); justify-content:center; align-items:center; z-index:99; }
@@ -70,14 +69,17 @@ H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
     <button class="btn extra-btn" onclick="abrirLista()" style="flex:1;">⭐ VER TIEMPOS EXTRAS</button>
   </div>
 </div>
-<div class="modal" id="modalGuardar"><div class="modal-caja"><h3 id="tituloModal">TIEMPO EXTRA</h3><label>Servicio</label><select id="servicio"><option value="" disabled selected>Selecciona servicio...</option><option value="BRAND & PUSH">BRAND & PUSH</option><option value="CENTRAL PARK">CENTRAL PARK</option><option value="ESTRAL 1">ESTRAL 1</option><option value="ESTRAL 2">ESTRAL 2</option><option value="ESTRAL 3">ESTRAL 3</option><option value="HERSHEY'S">HERSHEY'S</option><option value="IOCSA">IOCSA</option><option value="ITESO">ITESO</option><option value="LOS ALTOS">LOS ALTOS</option><option value="MI BICI FEDERALISMO">MI BICI FEDERALISMO</option><option value="PERISUR">PERISUR</option></select><label>Turno del extra</label><select id="turnoExtra"><option value="" disabled selected>Selecciona turno...</option><option value="dia">DÍA ☀️</option><option value="noche">NOCHE 🌙</option></select><label>Motivo</label><select id="motivo"><option value="" disabled selected>Selecciona motivo...</option><option value="500">500</option><option value="ARREGLO">ARREGLO</option><option value="ADELANTO">ADELANTO</option></select><div style="display:flex; gap:8px;"><button class="btn" onclick="guardarExtra()" style="background:black;">GUARDAR</button><button class="btn" onclick="borrarExtra()" style="background:#c00;">BORRAR</button><button class="btn" onclick="cerrarModal()" style="background:#555;">CERRAR</button></div></div></div>
+<div class="modal" id="modalGuardar"><div class="modal-caja"><h3 id="tituloModal">TIEMPO EXTRA</h3><label>Servicio</label><select id="servicio"><option value="" disabled selected>Cargando servicios... Bro</option></select><label>Turno del extra</label><select id="turnoExtra"><option value="" disabled selected>Selecciona turno...</option><option value="dia">DÍA ☀️</option><option value="noche">NOCHE 🌙</option></select><label>Motivo</label><select id="motivo"><option value="" disabled selected>Selecciona motivo...</option><option value="500">500</option><option value="ARREGLO">ARREGLO</option><option value="ADELANTO">ADELANTO</option></select><div style="display:flex; gap:8px;"><button class="btn" onclick="guardarExtra()" style="background:black;">GUARDAR</button><button class="btn" onclick="borrarExtra()" style="background:#c00;">BORRAR</button><button class="btn" onclick="cerrarModal()" style="background:#555;">CERRAR</button></div></div></div>
 <div class="modal" id="modalPagado"><div class="modal-caja" style="text-align:center;"><h3 id="tituloPagado">EXTRA REALIZADO</h3><p id="textoPagado" style="font-size:14px; margin-bottom:12px;"></p><button class="btn" onclick="marcarComoPagado()" style="background:#2563eb; width:100%; margin-bottom:8px; font-weight:bold;">🔵 SÍ, YA ME LO PAGARON</button><button class="btn" onclick="regresarAPendiente()" style="background:#22c55e; width:100%; margin-bottom:8px;">🟢 TODAVÍA NO ME LO PAGAN</button><button class="btn" onclick="editarExtraDesdePagado()" style="background:black; width:100%; margin-bottom:8px;">✏️ EDITAR DATOS DEL EXTRA</button><button class="btn" onclick="cerrarModal()" style="background:#555; width:100%;">CERRAR</button></div></div>
 <div class="modal" id="modalLista"><div class="modal-caja"><h3>⭐ TIEMPOS EXTRAS GUARDADOS</h3><div id="contenidoLista"></div><button class="btn" onclick="descargarListaImagen()" style="background:#0a7a2e; width:100%; margin-top:10px;">📸 VER COMO IMAGEN</button><button class="btn" onclick="borrarPagados()" style="background:#2563eb; width:100%; margin-top:8px;">✂️ CORTAR Y PEGAR PAGADOS (AZULES)</button><button class="btn" onclick="verHistorial()" style="background:#7c3aed; width:100%; margin-top:8px;">📚 VER HISTORIAL PAGADOS</button><button class="btn" onclick="cerrarModal()" style="background:black; width:100%; margin-top:8px;">CERRAR</button></div></div>
 <div class="modal" id="modalImagen"><div class="modal-caja" style="text-align:center;"><h3>📸 TU LISTA COMO IMAGEN</h3><p style="font-size:13px; margin-bottom:10px;">Mantén presionada la imagen para guardarla:</p><img id="imgGenerada" style="width:100%; border:1px solid #ccc; border-radius:8px;"><button class="btn" onclick="compartirImagen()" style="background:#25D366; color:black; width:100%; margin-top:10px; font-weight:bold;">📤 COMPARTIR IMAGEN A WHATSAPP</button><button class="btn" onclick="cerrarModal()" style="background:black; width:100%; margin-top:8px;">CERRAR</button></div></div>
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxLsYLWV5M8tOv3w1n8f3R6lBbitV-Nksu6gOdZL66zxAC8dqHn1Wn-6G5pdpGuJaKS/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzvr06FZ7vATePu_41HVRH_aUPigg-V8rUrU8ZK7yeAOxv72PO1X65nEb6EGlZ67mA/exec";
 const GRUPO = "Calendario1";
 const GRUPO_HISTORIAL = "Calendario1_Pagados";
+// 👇 GRUPO DE SERVICIOS, BRO - ESTE CALENDARIO ES GRUPO 1, PAPA 👇
+// 👇 Por eso consulta servicios1, carnal. Si fuera Calendario2 seria "2", Bro 👇
+const GRUPO_SERVICIOS = "1";
 const ANCLA = new Date(2026, 0, 6);
 const CICLO = ["dia","dia","noche","noche","descanso","descanso"];
 let vista = new Date();
@@ -86,7 +88,6 @@ let ultimaImagenURL = "";
 let ultimaImagenBlob = null;
 let memoriaExtras = {};
 let ultimoWebViewString = "";
-// 👇 SEGUNDO DETALLE, BRO - SI VIENEN 2 NOMBRES EN LA MISMA FILA, UNO ABAJO DEL OTRO, PAPA 👇
 async function cargarElementos(){
   var caja = document.getElementById("nombreConsulta");
   try{
@@ -97,22 +98,49 @@ async function cargarElementos(){
     if(!lista || lista.length === 0){ caja.innerHTML = ""; return; }
     var unicos = [];
     lista.forEach(function(el){
-      // 👇 Aquí puede venir 1 nombre o 2 en la misma fila, Bro 👇
-      // Si viene "GOKU, VEGETA" o "GOKU / VEGETA" o "GOKU Y VEGETA", lo partimos, papa.
       var crudo = (el.nombre || el.name || el[1] || el).toString();
       var partes = crudo.split(/[,;\/\n\|]+| Y | y | & | \+ /);
       partes.forEach(function(p){
         var nom = p.toUpperCase().trim();
-        // Quitamos cosas que no son nombre, Bro
         if(!nom) return;
         if(nom === "NOMBRE" || nom === "GRUPO" || nom === "FECHA") return;
         if(unicos.indexOf(nom) === -1) unicos.push(nom);
       });
     });
-    // 👇 UNO ABAJO DEL OTRO, BRO - NO JUNTOS, PAPA 👇
-    // Cada nombre en su propio <span>, carnal, y el CSS los pone en bloque, Bro.
     caja.innerHTML = unicos.map(function(n){ return "<span>" + n + "</span>"; }).join("");
   }catch(e){ caja.innerHTML = ""; }
+}
+// 👇👇👇 CONSULTA DE SERVICIOS, BRO - LO NUEVO, PAPA 👇👇👇
+// 👇 Ya no está grabado, carnal. Lo consulta de servicios1, Bro 👇
+// 👇 Si registras un servicio nuevo en ALTA DE SERVICIOS, aquí ya sale, papa 👇
+// 👇 Si lo eliminas allá, aquí ya no sale, carnal 👇
+async function cargarServicios(){
+  var sel = document.getElementById("servicio");
+  try{
+    var url = SCRIPT_URL + "?action=registros&tipo=servicios&grupo=" + GRUPO_SERVICIOS + "&t=" + Date.now();
+    var r = await fetch(url);
+    var data = await r.json();
+    var lista = data.registros || [];
+    sel.innerHTML = '<option value="" disabled selected>Selecciona servicio...</option>';
+    var unicos = [];
+    lista.forEach(function(el){
+      var nom = (el.nombre || el).toString().toUpperCase().trim();
+      if(!nom) return;
+      if(nom === "NOMBRE" || nom === "GRUPO" || nom === "FECHA") return;
+      if(unicos.indexOf(nom) === -1) unicos.push(nom);
+    });
+    unicos.sort();
+    unicos.forEach(function(n){
+      var op = document.createElement("option");
+      op.value = n; op.textContent = n;
+      sel.appendChild(op);
+    });
+    if(unicos.length === 0){
+      sel.innerHTML = '<option value="" disabled selected>No hay servicios, Bro - Registra uno, papa</option>';
+    }
+  }catch(e){
+    sel.innerHTML = '<option value="" disabled selected>Error cargando servicios, Bro</option>';
+  }
 }
 function getExtras() { return memoriaExtras; }
 function setExtras(obj, guardarEnNube = true) { memoriaExtras = obj; const txt = JSON.stringify(obj); ultimoWebViewString = txt; try { if (window.AppInventor) window.AppInventor.setWebViewString(txt); } catch(e) {} if (guardarEnNube && SCRIPT_URL) { syncACloud(); } }
@@ -150,7 +178,7 @@ function cerrarModal() { document.getElementById("modalGuardar").style.display =
 function generarTextoLista() { const extras = getExtras(); const keys = Object.keys(extras).sort(); let txt = "⭐ TIEMPOS EXTRAS\n\n"; keys.forEach(k => { txt += k + " - " + textoDeExtra(extras[k]) + "\n"; }); return { txt, keys, extras }; }
 function descargarListaImagen() { const { keys, extras } = generarTextoLista(); if(keys.length === 0) { alert("No hay nada que descargar"); return; } reproducirAudioReporte(); setTimeout(() => { const canvas = document.createElement("canvas"); const ctx = canvas.getContext("2d"); canvas.width = 700; canvas.height = 90 + keys.length * 72; ctx.fillStyle = "white"; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle = "black"; ctx.font = "bold 30px Arial"; ctx.textAlign = "center"; ctx.fillText("⭐ TIEMPOS EXTRAS", 350, 55); ctx.textAlign = "left"; ctx.font = "20px Arial"; let y = 105; keys.forEach(k => { ctx.fillStyle = colorEstado(k, extras[k]); ctx.fillRect(20, y-28, 660, 58); ctx.fillStyle = "black"; ctx.fillText(k + "  -  " + textoDeExtra(extras[k]) + " - " + textoEstado(k, extras[k]), 30, y+8); y += 72; }); canvas.toBlob(function(blob){ ultimaImagenBlob = blob; ultimaImagenURL = URL.createObjectURL(blob); document.getElementById("imgGenerada").src = ultimaImagenURL; document.getElementById("modalLista").style.display = "none"; document.getElementById("modalImagen").style.display = "flex"; }, "image/png"); }, 800); }
 function compartirImagen() { if (!ultimaImagenBlob) { alert("Primero dale a VER COMO IMAGEN"); return; } reproducirAudioReporte(); setTimeout(() => { if (window.AppInventor) { try { window.AppInventor.setWebViewString("ABRIR_CHROME"); } catch(e) {} return; } try { const blobUrl = URL.createObjectURL(ultimaImagenBlob); const a = document.createElement("a"); a.href = blobUrl; a.download = "tiempos_extras.png"; document.body.appendChild(a); a.click(); a.remove(); } catch(e) {} }, 500); }
-window.addEventListener("load", () => { cargarElementos(); cargarDeCloud(); render(); setTimeout(render, 800); });
+window.addEventListener("load", () => { cargarElementos(); cargarServicios(); cargarDeCloud(); render(); setTimeout(render, 800); });
 window.cargarDatos = cargarDatos;
 window.cargarDeCloud = cargarDeCloud;
 </script>
