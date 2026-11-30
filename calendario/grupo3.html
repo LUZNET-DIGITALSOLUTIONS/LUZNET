@@ -51,7 +51,6 @@ H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
 <audio id="audioExtra" preload="auto"><source src="https://www.dropbox.com/scl/fi/a9q0604piiaouihnt0pyd/tiempo-extra.mp3?rlkey=9h5cfi1wxogsqfd06nejefoia&st=j87tgdbb&dl=1" type="audio/mpeg"></audio>
 <audio id="audioReporte" preload="auto"><source src="https://www.dropbox.com/scl/fi/wuaot57701cg440zdh475/reporte.mp3?rlkey=iwi58jzszj8ulzh1a6zb4mf08&st=yi4emdve&dl=1" type="audio/mpeg"></audio>
 <div class="card">
-<!-- 👇 GRUPO 3, BRO - YA NO FIJO, PAPA - VIENE DE LA CONSULTA, CARNAL 👇 -->
 <h1 id="nombreConsulta"></h1>
   <div class="titulo" id="titulo"></div>
   <div class="calendario" id="calendario"></div>
@@ -74,20 +73,7 @@ H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
   <div class="modal-caja">
     <h3 id="tituloModal">TIEMPO EXTRA</h3>
     <label>Servicio</label>
-    <select id="servicio">
-      <option value="" disabled selected>Selecciona servicio...</option>
-      <option value="BRAND & PUSH">BRAND & PUSH</option>
-      <option value="CENTRAL PARK">CENTRAL PARK</option>
-      <option value="ESTRAL 1">ESTRAL 1</option>
-      <option value="ESTRAL 2">ESTRAL 2</option>
-      <option value="ESTRAL 3">ESTRAL 3</option>
-      <option value="HERSHEY'S">HERSHEY'S</option>
-      <option value="IOCSA">IOCSA</option>
-      <option value="ITESO">ITESO</option>
-      <option value="LOS ALTOS">LOS ALTOS</option>
-      <option value="MI BICI FEDERALISMO">MI BICI FEDERALISMO</option>
-      <option value="PERISUR">PERISUR</option>
-    </select>
+    <select id="servicio"><option value="" disabled selected>Cargando servicios... Bro</option></select>
     <label>Turno del extra</label>
     <select id="turnoExtra">
       <option value="" disabled selected>Selecciona turno...</option>
@@ -138,10 +124,12 @@ H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
   </div>
 </div>
 <script>
-// 👇 GRUPO 3, BRO - EXEC NUEVO, PAPA, EL QUE SÍ TIENE REGISTROS, CARNAL 👇
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxLsYLWV5M8tOv3w1n8f3R6lBbitV-Nksu6gOdZL66zxAC8dqHn1Wn-6G5pdpGuJaKS/exec";
+// 👇 GRUPO 3, BRO - EXEC NUEVO, PAPA 👇
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzvr06FZ7vATePu_41HVRH_aUPigg-V8rUrU8ZK7yeAOxv72PO1X65nEb6EGlZ67mA/exec";
 const GRUPO = "Calendario3";
 const GRUPO_HISTORIAL = "Calendario3_Pagados";
+// 👇 GRUPO DE SERVICIOS, BRO - ESTE CALENDARIO ES GRUPO 3, PAPA 👇
+const GRUPO_SERVICIOS = "3";
 const ANCLA = new Date(2026, 0, 6);
 const CICLO = ["dia","dia","noche","noche","descanso","descanso"];
 let vista = new Date();
@@ -172,9 +160,38 @@ async function cargarElementos(){
       });
     });
     nombresConsulta = unicos;
-    // 👇 UNO ABAJO DEL OTRO, BRO 👇
     caja.innerHTML = unicos.map(function(n){ return "<span>" + n + "</span>"; }).join("");
   }catch(e){ caja.innerHTML = ""; }
+}
+// 👇👇👇 CONSULTA DE SERVICIOS, BRO - LO NUEVO, PAPA 👇👇👇
+// 👇 Ya no está grabado, carnal. Lo consulta de servicios3, Bro 👇
+async function cargarServicios(){
+  var sel = document.getElementById("servicio");
+  try{
+    var url = SCRIPT_URL + "?action=registros&tipo=servicios&grupo=" + GRUPO_SERVICIOS + "&t=" + Date.now();
+    var r = await fetch(url);
+    var data = await r.json();
+    var lista = data.registros || [];
+    sel.innerHTML = '<option value="" disabled selected>Selecciona servicio...</option>';
+    var unicos = [];
+    lista.forEach(function(el){
+      var nom = (el.nombre || el).toString().toUpperCase().trim();
+      if(!nom) return;
+      if(nom === "NOMBRE" || nom === "GRUPO" || nom === "FECHA") return;
+      if(unicos.indexOf(nom) === -1) unicos.push(nom);
+    });
+    unicos.sort();
+    unicos.forEach(function(n){
+      var op = document.createElement("option");
+      op.value = n; op.textContent = n;
+      sel.appendChild(op);
+    });
+    if(unicos.length === 0){
+      sel.innerHTML = '<option value="" disabled selected>No hay servicios, Bro - Registra uno, papa</option>';
+    }
+  }catch(e){
+    sel.innerHTML = '<option value="" disabled selected>Error cargando servicios, Bro</option>';
+  }
 }
 function getExtras() { return memoriaExtras; }
 function setExtras(obj, guardarEnNube = true) {
@@ -443,8 +460,6 @@ function descargarListaImagen() {
   if(keys.length === 0) { alert("No hay nada que descargar"); return; }
   reproducirAudioReporte();
   setTimeout(() => {
-    // 👇 Tu nombre en la imagen, Bro, pero ahora de la consulta, papa - no fijo, carnal 👇
-    // Si todavía no carga, usa LETICIA VAZQUEZ, Bro, como antes, papa.
     const NOMBRE = nombresConsulta.length > 0 ? nombresConsulta[0] : "LETICIA VAZQUEZ";
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
@@ -475,7 +490,7 @@ function compartirImagen() {
     try { const blobUrl = URL.createObjectURL(ultimaImagenBlob); const a = document.createElement("a"); a.href = blobUrl; a.download = "tiempos_extras.png"; document.body.appendChild(a); a.click(); a.remove(); } catch(e) {}
   }, 800);
 }
-window.addEventListener("load", () => { cargarElementos(); cargarDeCloud(); render(); setTimeout(render, 800); });
+window.addEventListener("load", () => { cargarElementos(); cargarServicios(); cargarDeCloud(); render(); setTimeout(render, 800); });
 window.cargarDatos = cargarDatos;
 window.cargarDeCloud = cargarDeCloud;
 </script>
