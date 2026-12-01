@@ -1,11 +1,16 @@
-
 {
-  "name": "LUZ AI",
-  "short_name": "LUZ",
+  "name": "LUZ AI Calendario",
+  "short_name": "LUZ AI",
+  "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0a0a25",
-  "theme_color": "#0a0a25",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
   "icons": [
+    {
+      "src": "icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
     {
       "src": "icono.png",
       "sizes": "512x512",
