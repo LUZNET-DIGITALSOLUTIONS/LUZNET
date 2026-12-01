@@ -2,6 +2,8 @@
 <!--creado por Felipe Jiménez-->
 <html>
     <head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0a25">
         <title>SERVICIOS</title>
         <meta charset="UTF-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -194,6 +196,11 @@ function eliminarSeleccionados(){
   sonarElementoEliminado();
   alert("Eliminado, Bro ✅");
   cargarParaEliminar();
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
 }
 </script>
     </body>
