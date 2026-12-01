@@ -1,1 +1,15 @@
 
+{
+  "name": "LUZ AI",
+  "short_name": "LUZ",
+  "display": "standalone",
+  "background_color": "#0a0a25",
+  "theme_color": "#0a0a25",
+  "icons": [
+    {
+      "src": "icono.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
