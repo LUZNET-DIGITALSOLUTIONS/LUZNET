@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0a25">
 <title>CALENDARIO INFINITO 2-2-2</title>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
@@ -396,6 +398,11 @@ function compartirImagen() { if (!ultimaImagenBlob) { alert("Primero dale a VER 
 window.addEventListener("load", () => { cargarElementos(); cargarServicios(); cargarDeCloud(); render(); setTimeout(render, 800); });
 window.cargarDatos = cargarDatos;
 window.cargarDeCloud = cargarDeCloud;
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
 </script>
 </body>
 </html>
