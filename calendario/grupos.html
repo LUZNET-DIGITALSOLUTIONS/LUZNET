@@ -2,6 +2,8 @@
 <!--creado por Felipe Jiménez - Con tus audios por URL-->
 <html>
     <head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0a25">
         <title>SERVICIOS</title>
         <meta charset="UTF-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -229,6 +231,11 @@ function sonar(event, cual, urlDestino) {
 
   // Respaldo: si tu audio dura mucho, abre a los 3 segundos
   setTimeout(abrir, 3000);
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
 }
 </script>
 
