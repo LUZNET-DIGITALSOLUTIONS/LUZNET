@@ -2,8 +2,6 @@
 <!--creado por Felipe Jiménez-->
 <html>
     <head>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0a0a25">
         <title>SERVICIOS</title>
         <meta charset="UTF-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -15,7 +13,6 @@
         <link rel="stylesheet" type="text/css" href="estilos1.css">
     </head>
     <style>
-        /* COLOR DE FONDO ANIMADO - AJUSTADO UNOS PX PARA QUE QUEPA, BRO */
 :root { --gradient: linear-gradient(-45deg,white, red,black,red,white ); }
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Baloo 2'; }
 body { display: flex; align-items: flex-start; justify-content: center; width: 100%; min-height: 100vh; Background-color:BLACK; background-size: 10%; flex-wrap: wrap; padding-top: 4px; }
@@ -82,35 +79,54 @@ H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
     </div>
         </div>
     </div>
-
-<!-- 👇👇👇 AQUI VAN TUS AUDIOS, BRO 👇👇👇 -->
 <audio id="audioServicioRegistrado" preload="auto"></audio>
 <audio id="audioElementoEliminado" preload="auto"></audio>
 <audio id="audioGrupo1" preload="auto"></audio>
 <audio id="audioGrupo2" preload="auto"></audio>
 <audio id="audioGrupo3" preload="auto"></audio>
-
 <script>
 var URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzZcUf8sxAchajarNB6yS0rONrvwlBd5ikPmQlPkOaPaunUFAf60zH6qrFRyl2xvgf-/exec";
-
-// 👇👇👇 AQUI PEGAS TUS 2 LINKS, BRO 👇👇👇
-// 👇 1. AUDIO ELEMENTO REGISTRADO, BRO - BORRA LO QUE ESTA ENTRE COMILLAS Y PEGA TU LINK DE DROPBOX, PAPA 👇
-// 👇 EJEMPLO: "https://dl.dropboxusercontent.com/scl/fi/..../registrado.mp3?rlkey=...." 👇
 var URL_AUDIO_SERVICIO_REGISTRADO = "https://dl.dropboxusercontent.com/scl/fi/qhu1p1w1uywv92tewk036/alta-elementos.mp3?rlkey=hha54q3x0bkmkamivjd7srhk7&st=jxg74eam";
-
-// 👇 2. AUDIO ELEMENTO ELIMINADO, BRO - BORRA LO QUE ESTA ENTRE COMILLAS Y PEGA TU LINK DE DROPBOX, PAPA 👇
-// 👇 EJEMPLO: "https://dl.dropboxusercontent.com/scl/fi/..../eliminado.mp3?rlkey=...." 👇
-var URL_AUDIO_ELEMENTO_ELIMINADO = "https://dl.dropboxusercontent.com/scl/fi/aw82f0gntxm30z4fis9y9/elemento-eliminado.mp3?rlkey=kov7y4rgwtqw9hjny7eiybbtc&st=l3nxzm4v";
-
+var URL_AUDIO_ELEMENTO_ELIMINADO = "https://dl.dropboxusercontent.com/scl/fi/qhu1p1w1uywv92tewk036/alta-elementos.mp3?rlkey=hha54q3x0bkmkamivjd7srhk7&st=jxg74eam";
 var URL_AUDIO_GRUPO1 = "https://dl.dropboxusercontent.com/scl/fi/4h9tn6hm2imazqcxz8mku/grupo1.mp3?rlkey=2agrg521if0efayurgmatow7v&st=tsambytk";
 var URL_AUDIO_GRUPO2 = "https://dl.dropboxusercontent.com/scl/fi/wcqya0zcd6tbtkwf7vvm1/grupo2.mp3?rlkey=te9supakofj6unxwwitt0tara&st=3s2mrqdv";
 var URL_AUDIO_GRUPO3 = "https://dl.dropboxusercontent.com/scl/fi/lxr6zjcs30kqpyc6mld4k/grupo3.mp3?rlkey=87y0f7wkmujr0kgn15un5m8qk&st=4ioe8auc";
-
 var URL_GRUPO1 = "grupo1.html";
 var URL_GRUPO2 = "grupo2.html";
 var URL_GRUPO3 = "grupo3.html";
-
 var yaCambio = false;
+
+// ===== 1B - OFFLINE ELEMENTOS, BRO =====
+const KEY_COLA_ELEM = "1B_cola_elementos";
+function leerCache1B(k){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+function guardarCache1B(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function leerColaElem(){ return leerCache1B(KEY_COLA_ELEM) || []; }
+function encolarElem(accion){ var c = leerColaElem(); c.push(accion); guardarCache1B(KEY_COLA_ELEM, c); }
+async function procesarColaElem(){
+  var cola = leerColaElem(); if(!cola.length) return;
+  var resto = [];
+  for(var i=0;i<cola.length;i++){
+    try{ await fetch(URL_SCRIPT, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain" }, body: JSON.stringify(cola[i]) }); }
+    catch(e){ resto.push(cola[i]); }
+  }
+  guardarCache1B(KEY_COLA_ELEM, resto);
+}
+window.addEventListener("online", procesarColaElem);
+setInterval(procesarColaElem, 30000);
+// Unifica las 2 llaves: la vieja "elementos1" y la nueva "1B_elementos_1" que leen los calendarios, Bro
+function leerElementosLocal(grupo){
+  var lista = [];
+  try{ var a = JSON.parse(localStorage.getItem("elementos"+grupo) || "[]"); lista = lista.concat(a); }catch(e){}
+  var b = leerCache1B("1B_elementos_"+grupo) || [];
+  b.forEach(function(it){ var n = it.nombre || it; var ex = lista.some(function(x){ return (x.nombre||x) == n; }); if(!ex) lista.push(it); });
+  return lista;
+}
+function guardarElementosLocal(grupo, datos){
+  try{ localStorage.setItem("elementos"+grupo, JSON.stringify(datos)); }catch(e){}
+  guardarCache1B("1B_elementos_"+grupo, datos);
+}
+// ===== FIN 1B =====
+
 function sonarYEntrar(idAudio, urlAudio, urlDestino){
   yaCambio = false;
   var aud = document.getElementById(idAudio);
@@ -122,36 +138,33 @@ function sonarYEntrar(idAudio, urlAudio, urlDestino){
 function irGrupo1(){ sonarYEntrar("audioGrupo1", URL_AUDIO_GRUPO1, URL_GRUPO1); }
 function irGrupo2(){ sonarYEntrar("audioGrupo2", URL_AUDIO_GRUPO2, URL_GRUPO2); }
 function irGrupo3(){ sonarYEntrar("audioGrupo3", URL_AUDIO_GRUPO3, URL_GRUPO3); }
-
-// 👇👇👇 AUDIO 1 - ELEMENTO REGISTRADO, BRO 👇👇👇
 function sonarServicioRegistrado(){
   if(!URL_AUDIO_SERVICIO_REGISTRADO || URL_AUDIO_SERVICIO_REGISTRADO.indexOf("AQUI VA") !== -1 || URL_AUDIO_SERVICIO_REGISTRADO.indexOf("http") === -1){ return; }
   var aud = document.getElementById("audioServicioRegistrado");
   aud.src = URL_AUDIO_SERVICIO_REGISTRADO; aud.load();
   try{ aud.currentTime = 0; aud.play().catch(function(e){}); }catch(e){}
 }
-
-// 👇👇👇 AUDIO 2 - ELEMENTO ELIMINADO, BRO - ESTE ES EL NUEVO, PAPA 👇👇👇
 function sonarElementoEliminado(){
   if(!URL_AUDIO_ELEMENTO_ELIMINADO || URL_AUDIO_ELEMENTO_ELIMINADO.indexOf("AQUI VA") !== -1 || URL_AUDIO_ELEMENTO_ELIMINADO.indexOf("http") === -1){ return; }
   var aud = document.getElementById("audioElementoEliminado");
   aud.src = URL_AUDIO_ELEMENTO_ELIMINADO; aud.load();
   try{ aud.currentTime = 0; aud.play().catch(function(e){}); }catch(e){}
 }
-
 function guardarServicio(){
   var nombre = document.getElementById("nombreServicio").value.trim();
   var grupo = document.getElementById("grupoServicio").value;
   if(nombre == ""){ alert("Bro, escribe el nombre del servicio"); return; }
   if(grupo == ""){ alert("Bro, selecciona el grupo"); return; }
-  var hojaDestino = "elementos" + grupo;
-  fetch(URL_SCRIPT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "guardar", tipo: "elementos", grupoRegistro: grupo, nombre: nombre }) }).catch(function(e){});
-  try{ var datos = JSON.parse(localStorage.getItem(hojaDestino) || "[]"); datos.push({ nombre: nombre, grupo: grupo, fecha: new Date().toLocaleString() }); localStorage.setItem(hojaDestino, JSON.stringify(datos)); }catch(e){}
-  // 👇 AQUI SUENA TU AUDIO DE REGISTRADO, BRO 👇
+  var payload = { action: "guardar", tipo: "elementos", grupoRegistro: grupo, nombre: nombre };
+  // 1B: intenta subir, si no hay WiFi se queda en cola, Bro
+  fetch(URL_SCRIPT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) }).catch(function(e){ encolarElem(payload); });
+  // 1B: guarda en local en las 2 llaves para que el calendario lo vea sin WiFi, papa
+  var datos = leerElementosLocal(grupo);
+  datos.push({ nombre: nombre.toUpperCase(), grupo: grupo, fecha: new Date().toLocaleString() });
+  guardarElementosLocal(grupo, datos);
   sonarServicioRegistrado();
   document.getElementById("nombreServicio").value = "";
 }
-
 function mostrarListaEliminar(grupo, datos){
   var lista = document.getElementById("listaEliminar");
   var btn = document.getElementById("btnEliminar");
@@ -167,41 +180,42 @@ function mostrarListaEliminar(grupo, datos){
   });
   lista.style.display = "block"; btn.style.display = "block";
 }
-
 function cargarParaEliminar(){
   var grupo = document.getElementById("grupoEliminar").value;
   if(grupo == ""){ alert("Bro, selecciona el grupo a eliminar"); return; }
   var lista = document.getElementById("listaEliminar");
   lista.style.display = "block"; lista.innerHTML = "<div style='text-align:center; padding:10px;'>Cargando Grupo " + grupo + "... Bro</div>";
+  // 1B: primero muestra lo local para que jale sin WiFi, Bro
+  var datosLocal = leerElementosLocal(grupo);
+  if(datosLocal.length) mostrarListaEliminar(grupo, datosLocal);
   fetch(URL_SCRIPT + "?action=registros&tipo=elementos&grupo=" + grupo)
     .then(function(r){ return r.json(); })
     .then(function(res){
       var datosSheet = res.registros || [];
-      try{ var datosCel = JSON.parse(localStorage.getItem("elementos" + grupo) || "[]"); datosCel.forEach(function(item){ var n = item.nombre || item; var existe = datosSheet.some(function(x){ return (x.nombre || x) == n; }); if(!existe) datosSheet.push({ nombre: n }); }); }catch(e){}
-      mostrarListaEliminar(grupo, datosSheet);
+      // 1B: junta Sheets + local y guarda para offline, papa
+      var combinados = datosSheet.slice();
+      datosLocal.forEach(function(item){ var n = item.nombre || item; var existe = combinados.some(function(x){ return (x.nombre || x) == n; }); if(!existe) combinados.push(item); });
+      guardarElementosLocal(grupo, combinados);
+      mostrarListaEliminar(grupo, combinados);
     })
-    .catch(function(){ var datos = []; try{ datos = JSON.parse(localStorage.getItem("elementos" + grupo) || "[]"); }catch(e){ datos = []; } mostrarListaEliminar(grupo, datos); });
+    .catch(function(){ mostrarListaEliminar(grupo, datosLocal); });
 }
-
 function eliminarSeleccionados(){
   var grupo = document.getElementById("grupoEliminar").value;
   var checks = document.querySelectorAll("#listaEliminar input:checked");
   if(checks.length == 0){ alert("Bro, selecciona al menos uno para eliminar"); return; }
   var nombres = []; checks.forEach(function(c){ nombres.push(c.value); });
   if(!confirm("Bro, ¿seguro que quieres eliminar " + nombres.length + " elemento(s) del Grupo " + grupo + "?")){ return; }
-  var hoja = "elementos" + grupo;
-  fetch(URL_SCRIPT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "eliminar", tipo: "elementos", grupoRegistro: grupo, nombres: nombres }) }).catch(function(e){});
-  try{ var datos = JSON.parse(localStorage.getItem(hoja) || "[]"); datos = datos.filter(function(item){ var n = item.nombre || item; return nombres.indexOf(n) === -1; }); localStorage.setItem(hoja, JSON.stringify(datos)); }catch(e){}
-  // 👇 AQUI SUENA TU AUDIO DE ELIMINADO, BRO - YA NO SALE EL ALERT TAN SECO, PAPA 👇
+  var payload = { action: "eliminar", tipo: "elementos", grupoRegistro: grupo, nombres: nombres };
+  fetch(URL_SCRIPT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) }).catch(function(e){ encolarElem(payload); });
+  var datos = leerElementosLocal(grupo);
+  datos = datos.filter(function(item){ var n = item.nombre || item; return nombres.indexOf(n) === -1; });
+  guardarElementosLocal(grupo, datos);
   sonarElementoEliminado();
   alert("Eliminado, Bro ✅");
   cargarParaEliminar();
 }
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js');
-}
+window.addEventListener("load", function(){ procesarColaElem(); });
 </script>
     </body>
 </html>
