@@ -2,8 +2,6 @@
 <!--creado por Felipe Jiménez - Con tus audios por URL-->
 <html>
     <head>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0a0a25">
         <title>SERVICIOS</title>
         <meta charset="UTF-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -167,16 +165,16 @@
             <div class="loader">
         <ul class="menu">
     <li>
-      <a href="grupo1.html" onclick="sonar(event, 'grupo1', this.href); return false;">GRUPO 1</a>
+      <a href="grupo1.html?v=999" onclick="sonar(event, 'grupo1', this.href); return false;">GRUPO 1</a>
    </li>
    <li>
-      <a href="grupo2.html" onclick="sonar(event, 'grupo2', this.href); return false;">GRUPO 2</a>
+      <a href="grupo2.html?v=999" onclick="sonar(event, 'grupo2', this.href); return false;">GRUPO 2</a>
    </li>
     <li>
-      <a href="grupo3.html" onclick="sonar(event, 'grupo3', this.href); return false;">GRUPO 3</a>
+      <a href="grupo3.html?v=999" onclick="sonar(event, 'grupo3', this.href); return false;">GRUPO 3</a>
    </li>
    <li>
-      <a href="index.html" onclick="sonar(event, 'inicio', this.href); return false;">INICIO</a>
+      <a href="index.html?v=999" onclick="sonar(event, 'inicio', this.href); return false;">INICIO</a>
    </li>
     </ul>
     </div>
@@ -231,11 +229,6 @@ function sonar(event, cual, urlDestino) {
 
   // Respaldo: si tu audio dura mucho, abre a los 3 segundos
   setTimeout(abrir, 3000);
-}
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js');
 }
 </script>
 
