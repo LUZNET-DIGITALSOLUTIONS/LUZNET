@@ -10,13 +10,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 * { margin:0; padding:0; box-sizing:border-box; font-family:'Baloo 2',sans-serif; }
-:root { --gradient: linear-gradient(-45deg,white, red,black,red,white ); }
+:root { --gradient: linear-gradient(-45deg,white, blue,black,blue,white ); }
 body { display:flex; align-items:center; justify-content:center; min-height:100vh; background:black; background-size:10%; }
 .card { width: 100%; max-width: 400px; min-height: 52vh; text-align: center; border: 1px solid #FFFFFF;
-box-shadow: 0 0 10px red, 0 0 20px red, 0 0 90px red, inset 0 0 20px red; background-image: var(--gradient); background-size: 300% 300%; -webkit-animation: bg-animation 30s infinite; animation: bg-animation 30s infinite; border-radius: 10px; overflow: hidden; margin: 15px; padding: 10px; }
+box-shadow: 0 0 10px blue, 0 0 20px blue, 0 0 90px blue, inset 0 0 20px blue; background-image: var(--gradient); background-size: 300% 300%; -webkit-animation: bg-animation 30s infinite; animation: bg-animation 30s infinite; border-radius: 10px; overflow: hidden; margin: 15px; padding: 10px; }
 @keyframes bg-animation { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
-.titulo { color:white; font-size:22px; text-transform:uppercase; margin:10px 0; text-shadow:red -2px 1px 1px; }
-.calendario { background-color: rgba(255,255, 255, .1); border:1px red solid; box-shadow:red -1px 1px 5px, red 1px -1px 5px; border-radius:5px; width:100%; padding:5px; overflow:hidden; }
+.titulo { color:white; font-size:22px; text-transform:uppercase; margin:10px 0; text-shadow:blue -2px 1px 1px; }
+.calendario { background-color: rgba(255,255, 255, .1); border:1px blue solid; box-shadow:blue -1px 1px 5px, blue 1px -1px 5px; border-radius:5px; width:100%; padding:5px; overflow:hidden; }
 table { border-collapse:collapse; width:100%; table-layout:fixed; font-weight:bold; background-image:url('https://i.ibb.co/JzdkvNg/666.jpg'); background-size:100%; }
 th, td { border:1px solid black; text-align:center; overflow:hidden; }
 th { background:#f0f0f0; opacity:0.8; padding:4px 1px; font-size:12px; white-space:nowrap; }
@@ -32,10 +32,10 @@ td.extra { background: rgba(255, 215, 0, 0.95) !important; color: black !importa
 td.extra-realizado { background: rgba(34, 197, 94, 0.95) !important; color: white !important; border: 2px solid #16a34a !important; }
 td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !important; border: 2px solid #1d4ed8 !important; }
 .controles { display:flex; justify-content:space-between; gap:8px; margin-top:12px; }
-.btn { flex:1; background-color: rgba(255,255, 255, .1); color:white; border:1px red solid; box-shadow:red -1px 1px 5px, red 1px -1px 5px; border-radius:5px; padding:8px; cursor:pointer; font-size:16px; text-decoration:none; }
+.btn { flex:1; background-color: rgba(255,255, 255, .1); color:white; border:1px blue solid; box-shadow:blue -1px 1px 5px, blue 1px -1px 5px; border-radius:5px; padding:8px; cursor:pointer; font-size:16px; text-decoration:none; }
 .btn:hover { transform:translateY(-2px); }
-.btn.hoy { border-color:red solid; }
-.btn.extra-btn { background-color: rgba(255,255, 255, .1) !important; color:white !important; border:1px red solid !important; box-shadow:red -1px 1px 5px, red 1px -1px 5px !important; font-weight:normal !important; }
+.btn.hoy { border-color:blue solid; }
+.btn.extra-btn { background-color: rgba(255,255, 255, .1) !important; color:white !important; border:1px blue solid !important; box-shadow:blue -1px 1px 5px, blue 1px -1px 5px !important; font-weight:normal !important; }
 H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
 @keyframes animate { 0%,100%{ color: white; } 25%{ color: deeppink; } 50%{ color:deepskyblue; } 75%{ color: black; } }
 #nombreConsulta { line-height:1.15; }
@@ -77,7 +77,9 @@ H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
 <div class="modal" id="modalLista"><div class="modal-caja"><h3>⭐ TIEMPOS EXTRAS GUARDADOS</h3><div id="contenidoLista"></div><button class="btn" onclick="descargarListaImagen()" style="background:#0a7a2e; width:100%; margin-top:10px;">📸 VER COMO IMAGEN</button><button class="btn" onclick="borrarPagados()" style="background:#2563eb; width:100%; margin-top:8px;">✂️ CORTAR Y PEGAR PAGADOS (AZULES)</button><button class="btn" onclick="verHistorial()" style="background:#7c3aed; width:100%; margin-top:8px;">📚 VER HISTORIAL PAGADOS</button><button class="btn" onclick="cerrarModal()" style="background:black; width:100%; margin-top:8px;">CERRAR</button></div></div>
 <div class="modal" id="modalImagen"><div class="modal-caja" style="text-align:center;"><h3>📸 TU LISTA COMO IMAGEN</h3><p style="font-size:13px; margin-bottom:10px;">Mantén presionada la imagen para guardarla:</p><img id="imgGenerada" style="width:100%; border:1px solid #ccc; border-radius:8px;"><button class="btn" onclick="compartirImagen()" style="background:#25D366; color:black; width:100%; margin-top:10px; font-weight:bold;">📤 COMPARTIR IMAGEN A WHATSAPP</button><button class="btn" onclick="cerrarModal()" style="background:black; width:100%; margin-top:8px;">CERRAR</button></div></div>
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzvr06FZ7vATePu_41HVRH_aUPigg-V8rUrU8ZK7yeAOxv72PO1X65nEb6EGlZ67mA/exec";
+// ===== EXEC 2 ACTIVADO - PRUEBA GRUPO 2, BRO =====
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzZcUf8sxAchajarNB6yS0rONrvwlBd5ikPmQlPkOaPaunUFAf60zH6qrFRyl2xvgf-/exec";
+// const SCRIPT_URL2 = "https://script.google.com/macros/s/AKfycbzvr06FZ7vATePu_41HVRH_aUPigg-V8rUrU8ZK7yeAOxv72PO1X65nEb6EGlZ67mA/exec";
 const GRUPO = "Calendario2";
 const GRUPO_HISTORIAL = "Calendario2_Pagados";
 const GRUPO_SERVICIOS = "2";
@@ -271,5 +273,5 @@ if (!esInventor) {
 }
 // ===== FIN SCRIPT NUEVO, BRO =====
 </script>
-</body>
+</body> 
 </html>
