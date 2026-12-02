@@ -2,8 +2,6 @@
 <html>
 <head>
 <title>CALENDARIO INFINITO 2-2-2</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0a0a25">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&display=swap" rel="stylesheet">
@@ -79,8 +77,6 @@ H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzvr06FZ7vATePu_41HVRH_aUPigg-V8rUrU8ZK7yeAOxv72PO1X65nEb6EGlZ67mA/exec";
 const GRUPO = "Calendario1";
 const GRUPO_HISTORIAL = "Calendario1_Pagados";
-// 👇 GRUPO DE SERVICIOS, BRO - ESTE CALENDARIO ES GRUPO 1, PAPA 👇
-// 👇 Por eso consulta servicios1, carnal. Si fuera Calendario2 seria "2", Bro 👇
 const GRUPO_SERVICIOS = "1";
 const ANCLA = new Date(2026, 0, 6);
 const CICLO = ["dia","dia","noche","noche","descanso","descanso"];
@@ -90,71 +86,117 @@ let ultimaImagenURL = "";
 let ultimaImagenBlob = null;
 let memoriaExtras = {};
 let ultimoWebViewString = "";
-async function cargarElementos(){
+
+// ===== 1B - OFFLINE, BRO - TODO LO QUE CONSULTA BASE DE DATOS =====
+const KEY_EXTRAS = "1B_extras_" + GRUPO;
+const KEY_SERVICIOS = "1B_servicios_" + GRUPO_SERVICIOS;
+const KEY_ELEMENTOS = "1B_elementos_1";
+const KEY_HISTORIAL = "1B_historial_" + GRUPO_HISTORIAL;
+const KEY_COLA = "1B_cola_" + GRUPO;
+function leerCache(k){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+function guardarCache(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function leerCola(){ return leerCache(KEY_COLA) || []; }
+function guardarCola(c){ guardarCache(KEY_COLA, c); }
+function encolar(accion){ var c = leerCola(); c.push(accion); guardarCola(c); }
+async function procesarCola(){
+  var cola = leerCola(); if(!cola.length) return;
+  var resto = [];
+  for(var i=0;i<cola.length;i++){
+    try{ await fetch(SCRIPT_URL, { method:"POST", mode:"no-cors", body: JSON.stringify(cola[i]) }); }
+    catch(e){ resto.push(cola[i]); }
+  }
+  guardarCola(resto);
+  if(resto.length===0 && cola.length>0){ cargarDeCloud(); }
+}
+window.addEventListener("online", procesarCola);
+setInterval(procesarCola, 30000);
+// ===== FIN 1B =====
+
+function pintarElementos(lista){
   var caja = document.getElementById("nombreConsulta");
+  if(!lista || lista.length === 0){ caja.innerHTML = ""; return; }
+  var unicos = [];
+  lista.forEach(function(el){
+    var crudo = (el.nombre || el.name || el[1] || el).toString();
+    var partes = crudo.split(/[,;\/\n\|]+| Y | y | & | \+ /);
+    partes.forEach(function(p){
+      var nom = p.toUpperCase().trim();
+      if(!nom) return;
+      if(nom === "NOMBRE" || nom === "GRUPO" || nom === "FECHA") return;
+      if(unicos.indexOf(nom) === -1) unicos.push(nom);
+    });
+  });
+  caja.innerHTML = unicos.map(function(n){ return "<span>" + n + "</span>"; }).join("");
+}
+async function cargarElementos(){
+  var cache = leerCache(KEY_ELEMENTOS);
+  if(cache) pintarElementos(cache);
   try{
     var url = SCRIPT_URL + "?action=registros&tipo=elementos&grupo=1&t=" + Date.now();
     var r = await fetch(url);
     var data = await r.json();
     var lista = data.registros || data.lista || [];
-    if(!lista || lista.length === 0){ caja.innerHTML = ""; return; }
-    var unicos = [];
-    lista.forEach(function(el){
-      var crudo = (el.nombre || el.name || el[1] || el).toString();
-      var partes = crudo.split(/[,;\/\n\|]+| Y | y | & | \+ /);
-      partes.forEach(function(p){
-        var nom = p.toUpperCase().trim();
-        if(!nom) return;
-        if(nom === "NOMBRE" || nom === "GRUPO" || nom === "FECHA") return;
-        if(unicos.indexOf(nom) === -1) unicos.push(nom);
-      });
-    });
-    caja.innerHTML = unicos.map(function(n){ return "<span>" + n + "</span>"; }).join("");
-  }catch(e){ caja.innerHTML = ""; }
+    if(lista && lista.length){ guardarCache(KEY_ELEMENTOS, lista); pintarElementos(lista); }
+  }catch(e){ /* 1B: sin WiFi se queda lo del cache, Bro */ }
 }
-// 👇👇👇 CONSULTA DE SERVICIOS, BRO - LO NUEVO, PAPA 👇👇👇
-// 👇 Ya no está grabado, carnal. Lo consulta de servicios1, Bro 👇
-// 👇 Si registras un servicio nuevo en ALTA DE SERVICIOS, aquí ya sale, papa 👇
-// 👇 Si lo eliminas allá, aquí ya no sale, carnal 👇
-async function cargarServicios(){
+function pintarServicios(lista){
   var sel = document.getElementById("servicio");
+  sel.innerHTML = '<option value="" disabled selected>Selecciona servicio...</option>';
+  var unicos = [];
+  lista.forEach(function(el){
+    var nom = (el.nombre || el).toString().toUpperCase().trim();
+    if(!nom) return;
+    if(nom === "NOMBRE" || nom === "GRUPO" || nom === "FECHA") return;
+    if(unicos.indexOf(nom) === -1) unicos.push(nom);
+  });
+  unicos.sort();
+  unicos.forEach(function(n){
+    var op = document.createElement("option");
+    op.value = n; op.textContent = n;
+    sel.appendChild(op);
+  });
+  if(unicos.length === 0){
+    sel.innerHTML = '<option value="" disabled selected>No hay servicios, Bro - Registra uno, papa</option>';
+  }
+}
+async function cargarServicios(){
+  var cache = leerCache(KEY_SERVICIOS);
+  if(cache && cache.length) pintarServicios(cache);
   try{
     var url = SCRIPT_URL + "?action=registros&tipo=servicios&grupo=" + GRUPO_SERVICIOS + "&t=" + Date.now();
     var r = await fetch(url);
     var data = await r.json();
     var lista = data.registros || [];
-    sel.innerHTML = '<option value="" disabled selected>Selecciona servicio...</option>';
-    var unicos = [];
-    lista.forEach(function(el){
-      var nom = (el.nombre || el).toString().toUpperCase().trim();
-      if(!nom) return;
-      if(nom === "NOMBRE" || nom === "GRUPO" || nom === "FECHA") return;
-      if(unicos.indexOf(nom) === -1) unicos.push(nom);
-    });
-    unicos.sort();
-    unicos.forEach(function(n){
-      var op = document.createElement("option");
-      op.value = n; op.textContent = n;
-      sel.appendChild(op);
-    });
-    if(unicos.length === 0){
-      sel.innerHTML = '<option value="" disabled selected>No hay servicios, Bro - Registra uno, papa</option>';
-    }
+    if(lista && lista.length){ guardarCache(KEY_SERVICIOS, lista); pintarServicios(lista); }
+    else if(!cache){ document.getElementById("servicio").innerHTML = '<option value="" disabled selected>No hay servicios, Bro - Registra uno, papa</option>'; }
   }catch(e){
-    sel.innerHTML = '<option value="" disabled selected>Error cargando servicios, Bro</option>';
+    if(!cache) document.getElementById("servicio").innerHTML = '<option value="" disabled selected>Sin WiFi, Bro - Se muestran los guardados, papa</option>';
   }
 }
 function getExtras() { return memoriaExtras; }
-function setExtras(obj, guardarEnNube = true) { memoriaExtras = obj; const txt = JSON.stringify(obj); ultimoWebViewString = txt; try { if (window.AppInventor) window.AppInventor.setWebViewString(txt); } catch(e) {} if (guardarEnNube && SCRIPT_URL) { syncACloud(); } }
+function setExtras(obj, guardarEnNube = true) { memoriaExtras = obj; const txt = JSON.stringify(obj); ultimoWebViewString = txt; guardarCache(KEY_EXTRAS, obj); try { if (window.AppInventor) window.AppInventor.setWebViewString(txt); } catch(e) {} if (guardarEnNube && SCRIPT_URL) { syncACloud(); } }
 function normalizarFecha(k) { k = String(k).trim(); if (k.length >= 10 && k[4] === "-") { let y = parseInt(k.substring(0,4)); if (y === 2001) return "2026" + k.substring(4,10); return k.substring(0,10); } let d = new Date(k); if (!isNaN(d)) { let y = d.getFullYear(); if (y === 2001) y = 2026; return y + "-" + String(d.getMonth()+1).padStart(2,'0') + "-" + String(d.getDate()).padStart(2,'0'); } return k.substring(0,10); }
 function hoyISO(){ const h = new Date(); return h.getFullYear() + "-" + String(h.getMonth()+1).padStart(2,'0') + "-" + String(h.getDate()).padStart(2,'0'); }
 function esRealizado(iso){ return iso <= hoyISO(); }
 function getEstado(iso, extra){ if(!extra) return ""; if(extra.pagado === true || extra.estado === "pagado") return "pagado"; if(esRealizado(iso)) return "pendiente"; return "agendado"; }
 function textoEstado(iso, extra){ const e = getEstado(iso, extra); if(e === "pagado") return "🔵 EXTRA PAGADO"; if(e === "pendiente") return "🟢 PENDIENTE DE PAGO"; return "🟡 EXTRA AGENDADO"; }
 function colorEstado(iso, extra){ const e = getEstado(iso, extra); if(e === "pagado") return "#dbeafe"; if(e === "pendiente") return "#dcfce7"; return "#fff3a6"; }
-function cargarDatos(txt) { try { if (!txt || txt === "" || txt === "{}") { memoriaExtras = {}; } else { let obj = JSON.parse(txt); let limpios = {}; for (let k in obj) limpios[normalizarFecha(k)] = obj[k]; memoriaExtras = limpios; } ultimoWebViewString = JSON.stringify(memoriaExtras); render(); } catch(e) {} }
-async function cargarDeCloud() { if (!SCRIPT_URL) return; try { const r = await fetch(SCRIPT_URL + "?action=list&grupo=" + encodeURIComponent(GRUPO)); const data = await r.json(); if (data && data.extras) { let limpios = {}; for (let k in data.extras) limpios[normalizarFecha(k)] = data.extras[k]; memoriaExtras = limpios; ultimoWebViewString = JSON.stringify(limpios); try { if (window.AppInventor) window.AppInventor.setWebViewString(ultimoWebViewString); } catch(e) {} render(); setTimeout(render, 500); setTimeout(render, 1200); } } catch(e) {} }
-async function syncACloud() { if (!SCRIPT_URL) return; try { await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "saveAll", grupo: GRUPO, extras: memoriaExtras }) }); } catch(e) {} }
+function cargarDatos(txt) { try { if (!txt || txt === "" || txt === "{}") { var c = leerCache(KEY_EXTRAS); memoriaExtras = c || {}; } else { let obj = JSON.parse(txt); let limpios = {}; for (let k in obj) limpios[normalizarFecha(k)] = obj[k]; memoriaExtras = limpios; guardarCache(KEY_EXTRAS, limpios); } ultimoWebViewString = JSON.stringify(memoriaExtras); render(); } catch(e) {} }
+async function cargarDeCloud() {
+  var cache = leerCache(KEY_EXTRAS);
+  if(cache){ memoriaExtras = cache; ultimoWebViewString = JSON.stringify(cache); render(); }
+  if (!SCRIPT_URL) return;
+  try { const r = await fetch(SCRIPT_URL + "?action=list&grupo=" + encodeURIComponent(GRUPO)); const data = await r.json(); if (data && data.extras) { let limpios = {}; for (let k in data.extras) limpios[normalizarFecha(k)] = data.extras[k]; 
+    // 1B: si hay cola pendiente, no pisamos lo local, Bro - lo local manda hasta que suba, papa
+    if(leerCola().length === 0){ memoriaExtras = limpios; guardarCache(KEY_EXTRAS, limpios); }
+    ultimoWebViewString = JSON.stringify(memoriaExtras); try { if (window.AppInventor) window.AppInventor.setWebViewString(ultimoWebViewString); } catch(e) {} render(); setTimeout(render, 500); setTimeout(render, 1200); } } catch(e) { /* 1B: sin WiFi se queda el cache, Bro */ }
+}
+async function syncACloud() {
+  if (!SCRIPT_URL) return;
+  var payload = { action: "saveAll", grupo: GRUPO, extras: memoriaExtras };
+  try { await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(payload) }); }
+  catch(e){ encolar(payload); }
+}
 function getTurno(fecha) { const diff = Math.floor((fecha - ANCLA) / (1000*60*60*24)); let index = diff % 6; if(index < 0) index += 6; return CICLO[index]; }
 function turnoCorto(turno){ if(turno === "descanso") return "DESC."; if(turno === "dia") return "DÍA"; if(turno === "noche") return "NOCHE"; return turno; }
 function render() { const año = vista.getFullYear(); const mes = vista.getMonth(); const mesesNombres = ["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"]; document.getElementById("titulo").innerText = `${mesesNombres[mes]} ${año}`; const diasSemana = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"]; const diasEnMes = new Date(año, mes + 1, 0).getDate(); let primerDia = new Date(año, mes, 1).getDay(); primerDia = primerDia === 0 ? 6 : primerDia - 1; const extras = getExtras(); let html = `<table><thead><tr>${diasSemana.map(d=>`<th>${d}</th>`).join("")}</tr></thead><tbody><tr>`; for(let i=0;i<primerDia;i++) html+=`<td class="vacio"></td>`; for(let d=1; d<=diasEnMes; d++){ const pos = (primerDia + d -1) % 7; if(pos===0 && d!==1) html+=`</tr><tr>`; const fecha = new Date(año, mes, d); const turno = getTurno(fecha); const iso = `${año}-${String(mes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; let claseExtra = ""; let estrella = ""; if(extras[iso]){ const estado = getEstado(iso, extras[iso]); if(estado === "pagado"){ claseExtra = "extra-pagado"; estrella = `<span class="extra-tag">★ EXTRA</span><span class="extra-tag">PAGADO</span>`; } else if(estado === "pendiente"){ claseExtra = "extra-realizado"; estrella = `<span class="extra-tag">★ EXTRA</span><span class="extra-tag">PEND. PAGO</span>`; } else { claseExtra = "extra"; estrella = `<span class="extra-tag">★ EXTRA</span><span class="extra-tag">AGENDADO</span>`; } } html+=`<td class="${turno} ${claseExtra}" onclick="abrirModal('${iso}', ${d})"><span class="num">${d}</span><span class="turno-txt">${turnoCorto(turno)}</span>${estrella}</td>`; } let total = primerDia + diasEnMes; while(total < 42){ const pos = total % 7; if(pos===0) html+=`</tr><tr>`; html+=`<td class="vacio"></td>`; total++; } html+=`</tr></tbody></table>`; document.getElementById("calendario").innerHTML = html; }
@@ -173,21 +215,42 @@ function borrarExtra() { const extras = getExtras(); delete extras[fechaSeleccio
 function textoDeExtra(e) { const mot = e.motivo || e.cantidad || e.dato2 || ""; if (e.servicio) return e.servicio + " - turno " + e.turno + " - " + mot; return (e.dato1 || "") + " | " + mot; }
 function abrirLista() { render(); const extras = getExtras(); const keys = Object.keys(extras).sort(); let html = ""; if(keys.length === 0) html = "<p style='text-align:center;'>No hay tiempos extras guardados</p>"; keys.forEach(k => { const estado = textoEstado(k, extras[k]); const color = colorEstado(k, extras[k]); html += `<div class="lista-item" style="background:${color};"><b>${k}</b> - ${estado}<br>1: ${textoDeExtra(extras[k])}<br><button onclick="borrarDesdeLista('${k}')" style="margin-top:5px; padding:4px 8px; background:#c00; color:white; border:none; border-radius:5px;">Borrar</button></div>`; }); document.getElementById("contenidoLista").innerHTML = html; document.getElementById("modalLista").style.display = "flex"; }
 function borrarDesdeLista(iso) { const extras = getExtras(); delete extras[iso]; setExtras(extras); abrirLista(); render(); }
-async function borrarPagados() { const extras = getExtras(); const paraBorrar = Object.keys(extras).filter(k => getEstado(k, extras[k]) === "pagado"); if(paraBorrar.length === 0){ alert("No hay extras PAGADOS (azules) para mover, carnal."); return; } if(!confirm("¿Mover " + paraBorrar.length + " extras PAGADOS (azules) a Calendario1_Pagados?")){ return; } let movidos = {}; paraBorrar.forEach(k => { movidos[k] = extras[k]; movidos[k].fechaMovido = hoyISO(); }); try { const r = await fetch(SCRIPT_URL + "?action=list&grupo=" + encodeURIComponent(GRUPO_HISTORIAL)); const data = await r.json(); let historialActual = (data && data.extras) ? data.extras : {}; let nuevoHistorial = { ...historialActual, ...movidos }; await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "saveAll", grupo: GRUPO_HISTORIAL, extras: nuevoHistorial }) }); } catch(e) { alert("Error al pegar en historial, carnal."); return; } paraBorrar.forEach(k => { delete extras[k]; }); setExtras(extras); abrirLista(); render(); alert("Listo, carnal. Se CORTARON " + paraBorrar.length + " pagados."); }
-async function verHistorial(){ try{ const r = await fetch(SCRIPT_URL + "?action=list&grupo=" + encodeURIComponent(GRUPO_HISTORIAL)); const data = await r.json(); let hist = (data && data.extras) ? data.extras : {}; let keys = Object.keys(hist).sort(); let html = "<h4 style='text-align:center;'>📚 HISTORIAL PAGADOS</h4>"; if(keys.length===0) html += "<p style='text-align:center;'>Aún no hay pagados movidos</p>"; keys.forEach(k=>{ html += `<div class="lista-item" style="background:#ede9fe;"><b>${k}</b><br>${textoDeExtra(hist[k])}<br><small>Movido: ${hist[k].fechaMovido || ''}</small></div>`; }); document.getElementById("contenidoLista").innerHTML = html; }catch(e){ alert("No se pudo cargar historial"); } }
+async function borrarPagados() {
+  const extras = getExtras(); const paraBorrar = Object.keys(extras).filter(k => getEstado(k, extras[k]) === "pagado");
+  if(paraBorrar.length === 0){ alert("No hay extras PAGADOS (azules) para mover, carnal."); return; }
+  if(!confirm("¿Mover " + paraBorrar.length + " extras PAGADOS (azules) a Calendario1_Pagados?")){ return; }
+  let movidos = {}; paraBorrar.forEach(k => { movidos[k] = extras[k]; movidos[k].fechaMovido = hoyISO(); });
+  try {
+    const r = await fetch(SCRIPT_URL + "?action=list&grupo=" + encodeURIComponent(GRUPO_HISTORIAL)); const data = await r.json();
+    let historialActual = (data && data.extras) ? data.extras : {};
+    let nuevoHistorial = { ...historialActual, ...movidos };
+    guardarCache(KEY_HISTORIAL, nuevoHistorial);
+    await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "saveAll", grupo: GRUPO_HISTORIAL, extras: nuevoHistorial }) });
+  } catch(e) {
+    // 1B: sin WiFi lo dejamos en cache + cola, Bro
+    var hCache = leerCache(KEY_HISTORIAL) || {};
+    var nuevoH = { ...hCache, ...movidos };
+    guardarCache(KEY_HISTORIAL, nuevoH);
+    encolar({ action:"saveAll", grupo: GRUPO_HISTORIAL, extras: nuevoH });
+  }
+  paraBorrar.forEach(k => { delete extras[k]; }); setExtras(extras); abrirLista(); render(); alert("Listo, carnal. Se CORTARON " + paraBorrar.length + " pagados.");
+}
+async function verHistorial(){
+  var cache = leerCache(KEY_HISTORIAL);
+  function pintarHist(hist){
+    let keys = Object.keys(hist).sort(); let html = "<h4 style='text-align:center;'>📚 HISTORIAL PAGADOS</h4>"; if(keys.length===0) html += "<p style='text-align:center;'>Aún no hay pagados movidos</p>"; keys.forEach(k=>{ html += `<div class="lista-item" style="background:#ede9fe;"><b>${k}</b><br>${textoDeExtra(hist[k])}<br><small>Movido: ${hist[k].fechaMovido || ''}</small></div>`; }); document.getElementById("contenidoLista").innerHTML = html;
+  }
+  if(cache) pintarHist(cache);
+  try{ const r = await fetch(SCRIPT_URL + "?action=list&grupo=" + encodeURIComponent(GRUPO_HISTORIAL)); const data = await r.json(); let hist = (data && data.extras) ? data.extras : {}; if(Object.keys(hist).length){ guardarCache(KEY_HISTORIAL, hist); pintarHist(hist); } }catch(e){ if(!cache) alert("No se pudo cargar historial - Sin WiFi, Bro"); }
+}
 function borrarRealizados(){ borrarPagados(); }
 function cerrarModal() { document.getElementById("modalGuardar").style.display = "none"; document.getElementById("modalLista").style.display = "none"; document.getElementById("modalImagen").style.display = "none"; document.getElementById("modalPagado").style.display = "none"; render(); }
 function generarTextoLista() { const extras = getExtras(); const keys = Object.keys(extras).sort(); let txt = "⭐ TIEMPOS EXTRAS\n\n"; keys.forEach(k => { txt += k + " - " + textoDeExtra(extras[k]) + "\n"; }); return { txt, keys, extras }; }
 function descargarListaImagen() { const { keys, extras } = generarTextoLista(); if(keys.length === 0) { alert("No hay nada que descargar"); return; } reproducirAudioReporte(); setTimeout(() => { const canvas = document.createElement("canvas"); const ctx = canvas.getContext("2d"); canvas.width = 700; canvas.height = 90 + keys.length * 72; ctx.fillStyle = "white"; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle = "black"; ctx.font = "bold 30px Arial"; ctx.textAlign = "center"; ctx.fillText("⭐ TIEMPOS EXTRAS", 350, 55); ctx.textAlign = "left"; ctx.font = "20px Arial"; let y = 105; keys.forEach(k => { ctx.fillStyle = colorEstado(k, extras[k]); ctx.fillRect(20, y-28, 660, 58); ctx.fillStyle = "black"; ctx.fillText(k + "  -  " + textoDeExtra(extras[k]) + " - " + textoEstado(k, extras[k]), 30, y+8); y += 72; }); canvas.toBlob(function(blob){ ultimaImagenBlob = blob; ultimaImagenURL = URL.createObjectURL(blob); document.getElementById("imgGenerada").src = ultimaImagenURL; document.getElementById("modalLista").style.display = "none"; document.getElementById("modalImagen").style.display = "flex"; }, "image/png"); }, 800); }
 function compartirImagen() { if (!ultimaImagenBlob) { alert("Primero dale a VER COMO IMAGEN"); return; } reproducirAudioReporte(); setTimeout(() => { if (window.AppInventor) { try { window.AppInventor.setWebViewString("ABRIR_CHROME"); } catch(e) {} return; } try { const blobUrl = URL.createObjectURL(ultimaImagenBlob); const a = document.createElement("a"); a.href = blobUrl; a.download = "tiempos_extras.png"; document.body.appendChild(a); a.click(); a.remove(); } catch(e) {} }, 500); }
-window.addEventListener("load", () => { cargarElementos(); cargarServicios(); cargarDeCloud(); render(); setTimeout(render, 800); });
+window.addEventListener("load", () => { cargarElementos(); cargarServicios(); cargarDeCloud(); render(); setTimeout(render, 800); procesarCola(); });
 window.cargarDatos = cargarDatos;
 window.cargarDeCloud = cargarDeCloud;
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js');
-}
 </script>
 </body>
 </html>
