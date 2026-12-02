@@ -2,8 +2,6 @@
 <!--creado por Felipe Jiménez-->
 <html>
     <head>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0a0a25">
         <title>SERVICIOS</title>
         <meta charset="UTF-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -15,7 +13,6 @@
         <link rel="stylesheet" type="text/css" href="estilos1.css">
     </head>
     <style>
-        /* COLOR DE FONDO ANIMADO - AJUSTADO UNOS PX, BRO */
 :root { --gradient: linear-gradient(-45deg,white, red,black,red,white ); }
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Baloo 2'; }
 body { display: flex; align-items: flex-start; justify-content: center; width: 100%; min-height: 100vh; Background-color:BLACK; background-size: 10%; flex-wrap: wrap; padding-top: 4px; }
@@ -69,8 +66,6 @@ H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
           <li><a href="javascript:void(0)" onclick="irGrupo3()">VER GRUPO 3</a></li>
           <li><a href="index.html">INICIO</a></li>
         </ul>
-
-    <!-- 👇👇👇 ELIMINAR SERVICIOS - IGUAL QUE ELEMENTOS, BRO 👇👇👇 -->
     <div style="border-top: 2px solid white; margin: 10px auto 0; padding-top: 8px; width: 90%;"></div>
     <div class="titulo-registro">ELIMINAR<br>SERVICIOS</div>
     <label class="label-registro">GRUPO A ELIMINAR:</label>
@@ -86,33 +81,53 @@ H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
     </div>
         </div>
     </div>
-
-<!-- 👇 AQUI VAN TUS AUDIOS, BRO 👇 -->
 <audio id="audioServicioRegistrado" preload="auto"></audio>
 <audio id="audioServicioEliminado" preload="auto"></audio>
 <audio id="audioGrupo1" preload="auto"></audio>
 <audio id="audioGrupo2" preload="auto"></audio>
 <audio id="audioGrupo3" preload="auto"></audio>
-
 <script>
-// 👇 LINK NUEVO, BRO - EL MISMO QUE ELEMENTOS, PAPA - YA ACTUALIZADO, CARNAL 👇
 var URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzvr06FZ7vATePu_41HVRH_aUPigg-V8rUrU8ZK7yeAOxv72PO1X65nEb6EGlZ67mA/exec";
-
-// 👇 0. AUDIO SERVICIO REGISTRADO - YA LO TENIAS, BRO 👇
 var URL_AUDIO_SERVICIO_REGISTRADO = "https://dl.dropboxusercontent.com/scl/fi/oprf6bouyztbt3d9dzzt9/alta-de-servicios.mp3?rlkey=6vx8x0d8xkbgipwet92cvet8b&st=lu4szg3g";
-
-// 👇 1. AUDIO SERVICIO ELIMINADO - AQUI VA TU LINK, BRO 👇
 var URL_AUDIO_SERVICIO_ELIMINADO = "AQUI VA TU LINK DE AUDIO SERVICIO ELIMINADO, BRO";
-
 var URL_AUDIO_GRUPO1 = "https://dl.dropboxusercontent.com/scl/fi/4h9tn6hm2imazqcxz8mku/grupo1.mp3?rlkey=2agrg521if0efayurgmatow7v&st=tsambytk";
 var URL_AUDIO_GRUPO2 = "https://dl.dropboxusercontent.com/scl/fi/wcqya0zcd6tbtkwf7vvm1/grupo2.mp3?rlkey=te9supakofj6unxwwitt0tara&st=3s2mrqdv";
 var URL_AUDIO_GRUPO3 = "https://dl.dropboxusercontent.com/scl/fi/lxr6zjcs30kqpyc6mld4k/grupo3.mp3?rlkey=87y0f7wkmujr0kgn15un5m8qk&st=4ioe8auc";
-
 var URL_GRUPO1 = "grupo1.html";
 var URL_GRUPO2 = "grupo2.html";
 var URL_GRUPO3 = "grupo3.html";
-
 var yaCambio = false;
+
+// ===== 1B - OFFLINE SERVICIOS, BRO =====
+const KEY_COLA_SERV = "1B_cola_servicios";
+function leerCache1B(k){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+function guardarCache1B(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function leerColaServ(){ return leerCache1B(KEY_COLA_SERV) || []; }
+function encolarServ(accion){ var c = leerColaServ(); c.push(accion); guardarCache1B(KEY_COLA_SERV, c); }
+async function procesarColaServ(){
+  var cola = leerColaServ(); if(!cola.length) return;
+  var resto = [];
+  for(var i=0;i<cola.length;i++){
+    try{ await fetch(URL_SCRIPT, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain" }, body: JSON.stringify(cola[i]) }); }
+    catch(e){ resto.push(cola[i]); }
+  }
+  guardarCache1B(KEY_COLA_SERV, resto);
+}
+window.addEventListener("online", procesarColaServ);
+setInterval(procesarColaServ, 30000);
+function leerServiciosLocal(grupo){
+  var lista = [];
+  try{ var a = JSON.parse(localStorage.getItem("servicios"+grupo) || "[]"); lista = lista.concat(a); }catch(e){}
+  var b = leerCache1B("1B_servicios_"+grupo) || [];
+  b.forEach(function(it){ var n = it.nombre || it; var ex = lista.some(function(x){ return (x.nombre||x) == n; }); if(!ex) lista.push(it); });
+  return lista;
+}
+function guardarServiciosLocal(grupo, datos){
+  try{ localStorage.setItem("servicios"+grupo, JSON.stringify(datos)); }catch(e){}
+  guardarCache1B("1B_servicios_"+grupo, datos);
+}
+// ===== FIN 1B =====
+
 function sonarYEntrar(idAudio, urlAudio, urlDestino){
   yaCambio = false;
   var aud = document.getElementById(idAudio);
@@ -124,7 +139,6 @@ function sonarYEntrar(idAudio, urlAudio, urlDestino){
 function irGrupo1(){ sonarYEntrar("audioGrupo1", URL_AUDIO_GRUPO1, URL_GRUPO1); }
 function irGrupo2(){ sonarYEntrar("audioGrupo2", URL_AUDIO_GRUPO2, URL_GRUPO2); }
 function irGrupo3(){ sonarYEntrar("audioGrupo3", URL_AUDIO_GRUPO3, URL_GRUPO3); }
-
 function sonarServicioRegistrado(){
   var aud = document.getElementById("audioServicioRegistrado");
   aud.src = URL_AUDIO_SERVICIO_REGISTRADO; aud.load();
@@ -136,32 +150,23 @@ function sonarServicioEliminado(){
   aud.src = URL_AUDIO_SERVICIO_ELIMINADO; aud.load();
   try{ aud.currentTime = 0; aud.play().catch(function(e){}); }catch(e){}
 }
-
-// 👇 ESTE YA GUARDA EN GOOGLE SHEETS + CEL, BRO - YA NO SOLO EN CEL, PAPA 👇
 function guardarServicio(){
   var nombre = document.getElementById("nombreServicio").value.trim();
   var grupo = document.getElementById("grupoServicio").value;
   if(nombre == ""){ alert("Bro, escribe el nombre del servicio"); return; }
   if(grupo == ""){ alert("Bro, selecciona el grupo"); return; }
-
   var hojaDestino = "servicios" + grupo;
-
-  fetch(URL_SCRIPT, {
-    method: "POST", mode: "no-cors",
-    headers: { "Content-Type": "text/plain" },
-    body: JSON.stringify({ action: "guardar", tipo: "servicios", grupoRegistro: grupo, nombre: nombre })
-  }).catch(function(e){});
-
-  try{ var datos = JSON.parse(localStorage.getItem(hojaDestino) || "[]"); datos.push({ nombre: nombre, grupo: grupo, fecha: new Date().toLocaleString() }); localStorage.setItem(hojaDestino, JSON.stringify(datos)); }catch(e){}
-
+  var payload = { action: "guardar", tipo: "servicios", grupoRegistro: grupo, nombre: nombre };
+  fetch(URL_SCRIPT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) }).catch(function(e){ encolarServ(payload); });
+  var datos = leerServiciosLocal(grupo);
+  datos.push({ nombre: nombre.toUpperCase(), grupo: grupo, fecha: new Date().toLocaleString() });
+  guardarServiciosLocal(grupo, datos);
   sonarServicioRegistrado();
   var m = document.getElementById("mensaje");
   m.style.display = "block"; m.innerText = "✅ GUARDADO EN " + hojaDestino.toUpperCase() + ", BRO";
   document.getElementById("nombreServicio").value = "";
   setTimeout(function(){ m.style.display = "none"; }, 2500);
 }
-
-// 👇👇👇 ELIMINAR SERVICIOS, BRO 👇👇👇
 function mostrarListaEliminar(grupo, datos){
   var lista = document.getElementById("listaEliminar");
   var btn = document.getElementById("btnEliminar");
@@ -182,14 +187,18 @@ function cargarParaEliminar(){
   if(grupo == ""){ alert("Bro, selecciona el grupo a eliminar"); return; }
   var lista = document.getElementById("listaEliminar");
   lista.style.display = "block"; lista.innerHTML = "<div style='text-align:center; padding:10px;'>Cargando Grupo " + grupo + "... Bro</div>";
+  var datosLocal = leerServiciosLocal(grupo);
+  if(datosLocal.length) mostrarListaEliminar(grupo, datosLocal);
   fetch(URL_SCRIPT + "?action=registros&tipo=servicios&grupo=" + grupo)
     .then(function(r){ return r.json(); })
     .then(function(res){
       var datosSheet = res.registros || [];
-      try{ var datosCel = JSON.parse(localStorage.getItem("servicios" + grupo) || "[]"); datosCel.forEach(function(item){ var n = item.nombre || item; var existe = datosSheet.some(function(x){ return (x.nombre || x) == n; }); if(!existe) datosSheet.push({ nombre: n }); }); }catch(e){}
-      mostrarListaEliminar(grupo, datosSheet);
+      var combinados = datosSheet.slice();
+      datosLocal.forEach(function(item){ var n = item.nombre || item; var existe = combinados.some(function(x){ return (x.nombre || x) == n; }); if(!existe) combinados.push(item); });
+      guardarServiciosLocal(grupo, combinados);
+      mostrarListaEliminar(grupo, combinados);
     })
-    .catch(function(){ var datos = []; try{ datos = JSON.parse(localStorage.getItem("servicios" + grupo) || "[]"); }catch(e){ datos = []; } mostrarListaEliminar(grupo, datos); });
+    .catch(function(){ mostrarListaEliminar(grupo, datosLocal); });
 }
 function eliminarSeleccionados(){
   var grupo = document.getElementById("grupoEliminar").value;
@@ -197,18 +206,16 @@ function eliminarSeleccionados(){
   if(checks.length == 0){ alert("Bro, selecciona al menos uno para eliminar"); return; }
   var nombres = []; checks.forEach(function(c){ nombres.push(c.value); });
   if(!confirm("Bro, ¿seguro que quieres eliminar " + nombres.length + " servicio(s) del Grupo " + grupo + "?")){ return; }
-  var hoja = "servicios" + grupo;
-  fetch(URL_SCRIPT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "eliminar", tipo: "servicios", grupoRegistro: grupo, nombres: nombres }) }).catch(function(e){});
-  try{ var datos = JSON.parse(localStorage.getItem(hoja) || "[]"); datos = datos.filter(function(item){ var n = item.nombre || item; return nombres.indexOf(n) === -1; }); localStorage.setItem(hoja, JSON.stringify(datos)); }catch(e){}
+  var payload = { action: "eliminar", tipo: "servicios", grupoRegistro: grupo, nombres: nombres };
+  fetch(URL_SCRIPT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) }).catch(function(e){ encolarServ(payload); });
+  var datos = leerServiciosLocal(grupo);
+  datos = datos.filter(function(item){ var n = item.nombre || item; return nombres.indexOf(n) === -1; });
+  guardarServiciosLocal(grupo, datos);
   sonarServicioEliminado();
   alert("Eliminado, Bro ✅");
   cargarParaEliminar();
 }
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js');
-}
+window.addEventListener("load", function(){ procesarColaServ(); });
 </script>
     </body>
 </html>
