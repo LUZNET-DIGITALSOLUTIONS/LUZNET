@@ -1,27 +1,21 @@
-const CACHE = 'luz-ai-v2';
+const CACHE = 'luz-ai-v1';
+const ARCHIVOS = [
+  './',
+  'index.html',
+  'manifest.json',
+  'ELEMENTOS.html',
+  'SERVICIOS.html',
+  'configuracion.html',
+  'grupo1.html',
+  'grupo2.html',
+  'grupo3.html',
+  'grupos.html'
+];
 
 self.addEventListener('install', e => {
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys().then(keys => {
-      return Promise.all(keys.map(k => {
-        if(k !== CACHE) return caches.delete(k);
-      }));
-    }).then(() => self.clients.claim())
-  );
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)));
 });
 
 self.addEventListener('fetch', e => {
-  e.respondWith(
-    fetch(e.request).then(res => {
-      let copia = res.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copia));
-      return res;
-    }).catch(() => {
-      return caches.match(e.request);
-    })
-  );
+  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
 });
