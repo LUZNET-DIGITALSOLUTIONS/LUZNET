@@ -298,8 +298,14 @@ function despedirLuzAudio(){
   }
 }
 </script>
-<script>
+<!--script>
 if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script-->
+<script>
+var esInventor = navigator.userAgent.includes('AppInventor') || !('serviceWorker' in navigator);
+if (!esInventor) {
   navigator.serviceWorker.register('sw.js');
 }
 </script>
