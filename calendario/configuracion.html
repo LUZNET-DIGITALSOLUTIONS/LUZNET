@@ -7,20 +7,19 @@
         <title>SERVICIOS</title>
         <meta charset="UTF-8">
         <meta http-equiv="X-UA-Compatible"content="IE=edge">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
-
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Mukta:wght@800&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
         <link rel="stylesheet"type="text/css" href="estilos1.css">
     </head>
-    
     <style>
-        /* COLOR DE FONDO ANIMADO*/
-/*creado por Felipe Jiménez*/
 :root {
-  --gradient: linear-gradient(-45deg,white, red,black,red,white );
+  --gradient: linear-gradient(-45deg,blue, blue,black,blue,blue );
 }
 * {
     margin: 0;
@@ -28,28 +27,34 @@
     box-sizing: border-box;
    font-family: 'Baloo 2';
 }
+/* SIN SCROLL, BRO - TODO FIJO, PAPA */
+html, body { margin:0; padding:0; width:100%; height:100%; height:100dvh; overflow:hidden; overscroll-behavior:none; position:fixed; top:0; left:0; touch-action:none; }
 body {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
-    min-height: 100vh;
+    height:100%;
+    height:100dvh;
     Background-color:BLACK;
-    background-size: 10%; 
+    background-size: 10%;
     flex-wrap: wrap;
+    overflow:hidden;
 }
 .card {
-padding:  0px 0px 55px ;
+padding:  0px 0px 40px ;
 border: 1px solid #FFFFFF;
     Background-color:BLACK;
-box-shadow: 0 0 10px red, 0 0 20px red, 0 0 90px red, inset 0 0 20px red;
+box-shadow: 0 0 10px blue, 0 0 20px blue, 0 0 90px blue, inset 0 0 20px blue;
     position: relative;
-    width: 400px;
+    width: 380px;
+    max-width:92vw;
+    max-height:100dvh;
     border-radius: 5px;
     overflow: hidden;
     transition: .5s;
-    margin: 15px 20px;
-    min-height: 100%;
+    margin: 0;
+    min-height: auto;
   background-size: 300%;
   background-image: var(--gradient);
   -webkit-animation: bg-animation 30s infinite;
@@ -69,8 +74,8 @@ box-shadow: 0 0 10px red, 0 0 20px red, 0 0 90px red, inset 0 0 20px red;
 width: 100%;
     text-align: center;
 }
-H1{ font-size: 60px; }
-H2{ font-size: 29px; }
+H1{ font-size: 50px; }
+H2{ font-size: 26px; }
 A{ font-size: 19px; }
 H1,H2,A{
     animation: animate 20s infinite linear;
@@ -83,8 +88,6 @@ H1,H2,A{
     50%{ color:deepskyblue; }
     75%{ color: black; }
 }
-
-/*MENU DE ENLACES - CENTRADO*/
 .menu{
   text-align: center;
   width: 100%;
@@ -104,17 +107,29 @@ H1,H2,A{
   text-align: center;
   color: white;
   text-decoration: none;
-  padding: 18px 10px;
-  width: 200px;
+  padding: 10px;
+  width: 190px;
   height: auto;
-  min-height: 60px;
+  min-height: 44px;
   border-radius: 100px;
-  Margin: 10px auto;
+  Margin: 6px auto;
   box-sizing: border-box;
   line-height: 1.2;
   background-color: rgba(255,255, 255, .1);
   -webkit-box-shadow: 0 1.8em 3em rgba(1, 17, 39, 0.15);
   box-shadow: 0 1.8em 3em rgba(1, 17, 39, 0.15);
+  border:none; outline:none;
+ }
+/* SALIR MÁS GRANDE, BRO - IGUAL QUE EN LAS DEMÁS, PAPA */
+.menu li a.salir{
+  background: rgba(255,255,255,.1);
+  border: none;
+  width: 190px;
+  min-height: 52px;
+  padding: 12px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 1px;
  }
 div.shape {
 position: relative;
@@ -123,11 +138,11 @@ Left:140px;
     height: 50px;
     font-size:30px;
     Align-items:center;
-    -webkit-animation-name: shape;   
+    -webkit-animation-name: shape;
     -webkit-animation-duration: 1s;
     -webkit-animation-iteration-count: infinite;
-    animation-name: shape;   
-    animation-duration: 2s; 
+    animation-name: shape;
+    animation-duration: 2s;
     animation-iteration-count: infinite;
     animation-timing-function: linear;
 }
@@ -138,7 +153,7 @@ Left:140px;
 @-webkit-keyframes shape {
     0%{ transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
-} 
+}
 table {
   border-collapse: collapse;
   width: 100px;
@@ -168,8 +183,7 @@ width: 300px;
 max-height: 500px;
 padding: 0px;
 margin: 1px;
-overflow-x: auto;
-overflow-y: auto;
+overflow: hidden;
 word-break: break-all;
 }
     </style>
@@ -183,44 +197,33 @@ word-break: break-all;
             <div class="loader">
         <ul class="menu">
     <li>
-      <!-- 👇 AHORA CON AUDIO, CARNAL - YA NO ES href DIRECTO 👇 -->
       <a href="javascript:void(0)" onclick="irElementos()">ALTAS DE ELEMENTOS</a>
    </li>
-   
    <li>
-      <!-- 👇 ESTE ES EL SEGUNDO AUDIO, CARNAL 👇 -->
       <a href="javascript:void(0)" onclick="irServicios()">ALTAS DE SERVICIOS</a>
    </li>
-   
    <li>
       <a href="index.html?v=999">INICIO</a>
    </li>
+   <!-- SALIR, BRO - IGUAL QUE EN LAS DEMÁS, PAPA - CON AUDIO, CARNAL -->
+   <li>
+      <a href="javascript:void(0)" onclick="salirApp()" class="salir">SALIR</a>
+   </li>
     </ul>
     </div>
-        </div>     
+        </div>
     </div>
 
-<!-- 👇 AQUI VAN TUS 2 AUDIOS, CARNAL 👇 -->
 <audio id="audioElementos" preload="auto"></audio>
 <audio id="audioServicios" preload="auto"></audio>
+<audio id="audioDespedida" preload="auto"></audio>
 
 <script>
-/* ============================================================
-   FELIPE - AQUI PONES TUS 2 LINKS DE DROPBOX, CARNAL
-   👉 TIENEN QUE SER dl.dropboxusercontent.com, NO www.dropbox.com 👈
-   Si no, no suena, perro. Ya te paso como queda:
-   ============================================================ */
-
-// 👇 1. AUDIO PARA ELEMENTOS - AQUI PONES TU LINK DE ELEMENTOS 👇
 var URL_AUDIO_ELEMENTOS = "https://dl.dropboxusercontent.com/scl/fi/1pjic0nwkhzgkshg7lxu9/elementos.mp3?rlkey=ijyzq7jrigb62qairc0g6r6r9&st=1gqcwn99";
-
-// 👇 2. AUDIO PARA SERVICIOS - AQUI PONES TU LINK DE SERVICIOS 👇
 var URL_AUDIO_SERVICIOS = "https://dl.dropboxusercontent.com/scl/fi/61uyo5vm25vlp6pbanfrj/servicios.mp3?rlkey=ax9p8pgp4fm3v507nn4xqc68u&st=9gjbtrjy";
-
-// 👇 A DONDE VAN CADA UNO - CON ?v=999, BRO 👇
+var URL_AUDIO_DESPEDIDA = "https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
 var URL_ELEMENTOS = "ELEMENTOS.html?v=999";
 var URL_SERVICIOS = "SERVICIOS.html?v=999";
-
 var yaCambio = false;
 function cambiarA(url){
   if(!yaCambio){
@@ -228,36 +231,51 @@ function cambiarA(url){
     window.location.href = url;
   }
 }
-
 function sonarYEntrar(idAudio, urlAudio, urlDestino){
   yaCambio = false;
   var aud = document.getElementById(idAudio);
   aud.src = urlAudio;
   aud.load();
   aud.onended = function(){ cambiarA(urlDestino); };
-  // Si no suena, entra a los 3 segundos para que no se trabe
   setTimeout(function(){ cambiarA(urlDestino); }, 3000);
   try{
     aud.currentTime = 0;
     aud.play().catch(function(e){ console.log("Audio bloqueado"); });
   }catch(e){}
 }
-
-// 👇 BOTON 1 - ELEMENTOS 👇
 function irElementos(){
   sonarYEntrar("audioElementos", URL_AUDIO_ELEMENTOS, URL_ELEMENTOS);
 }
-
-// 👇 BOTON 2 - SERVICIOS 👇
 function irServicios(){
   sonarYEntrar("audioServicios", URL_AUDIO_SERVICIOS, URL_SERVICIOS);
 }
+/* SALIR, BRO - IGUAL QUE EN LAS DEMÁS, PAPA */
+var yaSalio = false;
+function salirApp(){
+  if(yaSalio) return; yaSalio = true;
+  try{
+    var aud2 = document.getElementById("audioDespedida");
+    aud2.src = URL_AUDIO_DESPEDIDA; aud2.load();
+    aud2.onended = function(){ cerrarAppSinVentana(); };
+    setTimeout(cerrarAppSinVentana, 6000);
+    aud2.currentTime = 0; aud2.play();
+  }catch(e){ cerrarAppSinVentana(); }
+}
+function cerrarAppSinVentana(){
+  try{ window.open('', '_self').close(); }catch(e){}
+  try{ window.close(); }catch(e){}
+  try{ self.close(); }catch(e){}
+  setTimeout(function(){
+    document.body.innerHTML = `<div style="background:black; width:100%; height:100vh; height:100dvh; overflow:hidden;"></div>`;
+    document.title = "";
+  }, 400);
+}
+document.addEventListener('touchmove', function(e){ e.preventDefault(); }, {passive:false});
 </script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js');
 }
 </script>
-
     </body>
 </html>
