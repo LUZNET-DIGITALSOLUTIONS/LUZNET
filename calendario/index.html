@@ -45,7 +45,7 @@ div.shape{ position:relative; Left:140px; width:60px; height:50px; font-size:30p
       <ul class="menu">
         <!-- ROLES - AQUI SUENA BIENVENIDA, BRO -->
         <li><a href="javascript:void(0)" onclick="irRoles()">ROLES</a></li>
-        <!-- SALIR - PWA: SUENA DESPEDIDA Y SE QUEDA EN DORMIDA, BRO -->
+        <!-- SALIR - CIERRA LA APP SIN VENTANA DE DORMIDA, BRO -->
         <li><a href="javascript:void(0)" onclick="salirApp()" style="background: rgba(0,0,255,0.4);">SALIR</a></li>
       </ul>
     </div>
@@ -86,27 +86,30 @@ function irRoles(){
   }catch(e){ window.location.href = "grupos.html"; }
 }
 
-// === SALIR - PWA: SUENA DESPEDIDA Y SE QUEDA EN DORMIDA, BRO ===
+// === SALIR - EL QUE SI TE FUNCIONO, BRO: SIN VENTANA DE DORMIDA ===
 var yaSalio = false;
 function salirApp(){
   if(yaSalio) return; yaSalio = true;
   try{
     var aud2 = document.getElementById("audioDespedida");
     aud2.src = URL_AUDIO_DESPEDIDA; aud2.load();
-    aud2.onended = function(){ mostrarDormida(); };
-    setTimeout(mostrarDormida, 6000);
+    aud2.onended = function(){ cerrarAppSinVentana(); };
+    setTimeout(cerrarAppSinVentana, 6000);
     aud2.currentTime = 0; aud2.play();
-  }catch(e){ mostrarDormida(); }
+  }catch(e){ cerrarAppSinVentana(); }
 }
 
-function mostrarDormida(){
-  document.body.innerHTML = `
-    <div style="background:black; color:white; width:100%; height:100vh; height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; font-family:'Baloo 2'; overflow:hidden; padding:20px;">
-      <div style="font-size:70px;">🌙</div>
-      <h1 style="font-size:28px; margin-top:10px; color:white;">LUZ está dormida</h1>
-      <p style="font-size:17px; opacity:0.8; margin-top:10px; color:white;">Hasta pronto, Felipe.<br>Desliza para cerrar la app, Bro.</p>
-      <a href="javascript:location.reload()" style="margin-top:20px; color:#aaa; font-size:16px; text-decoration:none;">Volver a entrar</a>
-    </div>`;
+function cerrarAppSinVentana(){
+  // Truco, Bro, que si te funciono, papa: le dice, carnal, a Chrome, Bro, que la ventana, papa, si se abrio, carnal, con codigo, Bro
+  try{ window.open('', '_self').close(); }catch(e){}
+  try{ window.close(); }catch(e){}
+  try{ self.close(); }catch(e){}
+
+  // Si Chrome, Bro, no deja, papa, cerrar, carnal, la dejamos, Bro, en negro, papa, TOTAL, carnal, sin letras, Bro, sin nada, papa
+  setTimeout(function(){
+    document.body.innerHTML = `<div style="background:black; width:100%; height:100vh; height:100dvh; overflow:hidden;"></div>`;
+    document.title = "";
+  }, 400);
 }
 
 // Bloquea, Bro, el scroll, papa, con el dedo, carnal
