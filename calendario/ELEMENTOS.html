@@ -5,10 +5,12 @@
         <title>SERVICIOS</title>
         <meta charset="UTF-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
-        <!-- PARA QUE TRABAJE SIN WIFI, BRO -->
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
         <link rel="manifest" href="manifest.json">
         <meta name="theme-color" content="#000000">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Mukta:wght@800&display=swap" rel="stylesheet">
@@ -16,34 +18,34 @@
         <link rel="stylesheet" type="text/css" href="estilos1.css">
     </head>
     <style>
-:root { --gradient: linear-gradient(-45deg,white, red,black,red,white ); }
+:root { --gradient: linear-gradient(-45deg,blue, blue,black,blue,blue ); }
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Baloo 2'; }
-body { display: flex; align-items: flex-start; justify-content: center; width: 100%; min-height: 100vh; Background-color:BLACK; background-size: 10%; flex-wrap: wrap; padding-top: 4px; }
-.card { padding: 0px 0px 14px; border: 1px solid #FFFFFF; Background-color:BLACK; box-shadow: 0 0 10px red, 0 0 20px red, 0 0 90px red, inset 0 0 20px red; position: relative; width: 320px; border-radius: 5px; overflow: hidden; transition: .5s; margin: 4px 6px; min-height: 100%; background-size: 300%; background-image: var(--gradient); -webkit-animation: bg-animation 30s infinite; animation: bg-animation 30s infinite; }
+/* MÁS CHICO, BRO - TODO, PAPA */
+html, body { margin:0; padding:0; width:100%; height:100%; height:100dvh; overflow:hidden; overscroll-behavior:none; position:fixed; top:0; left:0; touch-action:none; }
+body { display: flex; align-items: center; justify-content: center; width: 100%; height:100%; height:100dvh; Background-color:BLACK; background-size: 10%; flex-wrap: wrap; padding-top: 0; overflow:hidden; }
+.card { padding: 0px 0px 6px; border: 1px solid #FFFFFF; Background-color:BLACK; box-shadow: 0 0 10px blue, 0 0 20px blue, 0 0 90px blue, inset 0 0 20px blue; position: relative; width: 270px; max-width:88vw; max-height:100dvh; border-radius: 5px; overflow: hidden; margin: 0; min-height: auto; background-size: 300%; background-image: var(--gradient); -webkit-animation: bg-animation 30s infinite; animation: bg-animation 30s infinite; }
 @-webkit-keyframes bg-animation { 0% { background-position: left; } 50% { background-position: right; } 100% { background-position: left; } }
 @keyframes bg-animation { 0% { background-position: left; } 50% { background-position: right; } 100% { background-position: left; } }
 .card .description { width: 100%; text-align: center; }
-H1{ font-size: 48px; } H2{ font-size: 24px; } A{ font-size: 17px; }
+H1{ font-size: 34px; } H2{ font-size: 17px; } A{ font-size: 13px; }
 H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
 @keyframes animate { 0%,100%{ color: white; } 25%{ color: deeppink; } 50%{ color:deepskyblue; } 75%{ color: black; } }
-.menu{ list-style: none; padding: 0; width: 100%; margin-top: 4px; }
+.menu{ list-style: none; padding: 0; width: 100%; margin-top: 1px; }
 .menu li{ display: block; width: 100%; text-align: center; }
-.menu li a{ display: flex; justify-content: center; align-items: center; text-align: center; color: white; text-decoration: none; width: 85%; padding: 9px; min-height: 42px; border-radius: 100px; margin: 5px auto; box-sizing: border-box; font-size: 16px; font-weight: 800; line-height: 1.1; background-color: rgba(255,255,255,.2); box-shadow: 0 1.8em 3em rgba(1, 17, 39, 0.15); }
+.menu li a{ display: flex; justify-content: center; align-items: center; text-align: center; color: white; text-decoration: none; width: 82%; padding: 5px; min-height: 30px; border-radius: 100px; margin: 2px auto; box-sizing: border-box; font-size: 12px; font-weight: 800; line-height: 1.1; background-color: rgba(255,255,255,.2); box-shadow: 0 1.8em 3em rgba(1, 17, 39, 0.15); border:none; outline:none; }
 .menu li a:active{ transform: scale(.97); }
-.titulo-registro{ color: white; font-size: 22px; font-weight: 800; text-align: center; text-shadow: -1px 1px black; margin: 4px 0 6px; line-height: 1.05; }
-.label-registro{ display: block; color: white; font-size: 15px; font-weight: 700; text-align: center; margin: 5px 0 3px; text-shadow: -1px 1px black; }
-.input-registro{ width: 85%; padding: 8px; border-radius: 100px; border: 2px solid white; outline: none; font-size: 15px; background: rgba(255,255,255,.95); color: black; text-align: center; display: block; margin: 0 auto; }
-.btn-guardar{ width: 85%; padding: 10px; margin: 8px auto 3px; border: none; border-radius: 100px; background: rgba(255,255,255,.2); box-shadow: 0 1.8em 3em rgba(1,17,39,.15); color: white; font-size: 16px; font-weight: 800; display: block; cursor: pointer; }
+.menu li a.salir{ background: rgba(255,255,255,.2); min-height: 38px; padding: 8px; font-size: 14px; font-weight: 800; letter-spacing: 1px; }
+.titulo-registro{ color: white; font-size: 16px; font-weight: 800; text-align: center; text-shadow: -1px 1px black; margin: 1px 0 2px; line-height: 1.0; }
+.label-registro{ display: block; color: white; font-size: 11px; font-weight: 700; text-align: center; margin: 2px 0 1px; text-shadow: -1px 1px black; }
+.input-registro{ width: 82%; padding: 5px; border-radius: 100px; border: 2px solid white; outline: none; font-size: 12px; background: rgba(255,255,255,.95); color: black; text-align: center; display: block; margin: 0 auto; }
+.btn-guardar{ width: 82%; padding: 6px; margin: 3px auto 1px; border: none; border-radius: 100px; background: rgba(255,255,255,.2); box-shadow: 0 1.8em 3em rgba(1,17,39,.15); color: white; font-size: 12px; font-weight: 800; display: block; cursor: pointer; }
 .btn-guardar:active{ transform: scale(.97); }
-.lista-eliminar{ width: 85%; margin: 6px auto; max-height: 150px; overflow-y: auto; background: rgba(255,255,255,.95); border-radius: 14px; padding: 7px; text-align: left; display: none; }
-.item-eliminar{ display: flex; align-items: center; gap: 8px; padding: 5px 4px; border-bottom: 1px solid #ddd; color: black; font-weight: 700; font-size: 14px; }
-.item-eliminar input{ width: 20px; height: 20px; accent-color: red; }
-.btn-eliminar{ width: 85%; padding: 10px; margin: 6px auto 3px; border: none; border-radius: 100px; background: #ff1a1a; box-shadow: 0 1.8em 3em rgba(1,17,39,.15); color: white; font-size: 16px; font-weight: 800; display: none; cursor: pointer; }
+.lista-eliminar{ width: 82%; margin: 3px auto; max-height: 90px; overflow-y: auto; background: rgba(255,255,255,.95); border-radius: 12px; padding: 4px; text-align: left; display: none; }
+.item-eliminar{ display: flex; align-items: center; gap: 5px; padding: 2px 4px; border-bottom: 1px solid #ddd; color: black; font-weight: 700; font-size: 12px; }
+.item-eliminar input{ width: 16px; height: 16px; accent-color: red; }
+.btn-eliminar{ width: 82%; padding: 6px; margin: 3px auto 1px; border: none; border-radius: 100px; background: #ff1a1a; box-shadow: 0 1.8em 3em rgba(1,17,39,.15); color: white; font-size: 12px; font-weight: 800; display: none; cursor: pointer; }
 .btn-eliminar:active{ transform: scale(.97); }
-@media (max-height: 750px){ .card{ transform: scale(0.94); transform-origin: top center; } }
-@media (max-height: 680px){ .card{ transform: scale(0.88); transform-origin: top center; } }
-@media (max-height: 620px){ .card{ transform: scale(0.82); transform-origin: top center; } }
-    </style>
+</style>
     <body>
     <div class="card">
         <div class="head"><div class="circle"></div></div>
@@ -65,9 +67,10 @@ H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
           <li><a href="javascript:void(0)" onclick="irGrupo1()">VER GRUPO 1</a></li>
           <li><a href="javascript:void(0)" onclick="irGrupo2()">VER GRUPO 2</a></li>
           <li><a href="javascript:void(0)" onclick="irGrupo3()">VER GRUPO 3</a></li>
-          <li><a href="index.html">INICIO</a></li>
+          <!-- INICIO FUERA, BRO - EN SU LUGAR SALIR, PAPA - CON AUDIO, CARNAL -->
+          <li><a href="javascript:void(0)" onclick="salirApp()" class="salir">SALIR</a></li>
         </ul>
-    <div style="border-top: 2px solid white; margin: 10px auto 0; padding-top: 8px; width: 90%;"></div>
+    <div style="border-top: 2px solid white; margin: 6px auto 0; padding-top: 5px; width: 90%;"></div>
     <div class="titulo-registro">ELIMINAR<br>ELEMENTOS</div>
     <label class="label-registro">GRUPO A ELIMINAR:</label>
     <select id="grupoEliminar" class="input-registro">
@@ -87,6 +90,7 @@ H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
 <audio id="audioGrupo1" preload="auto"></audio>
 <audio id="audioGrupo2" preload="auto"></audio>
 <audio id="audioGrupo3" preload="auto"></audio>
+<audio id="audioDespedida" preload="auto"></audio>
 <script>
 var URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzZcUf8sxAchajarNB6yS0rONrvwlBd5ikPmQlPkOaPaunUFAf60zH6qrFRyl2xvgf-/exec";
 var URL_AUDIO_SERVICIO_REGISTRADO = "https://dl.dropboxusercontent.com/scl/fi/qhu1p1w1uywv92tewk036/alta-elementos.mp3?rlkey=hha54q3x0bkmkamivjd7srhk7&st=jxg74eam";
@@ -94,12 +98,11 @@ var URL_AUDIO_ELEMENTO_ELIMINADO = "https://dl.dropboxusercontent.com/scl/fi/qhu
 var URL_AUDIO_GRUPO1 = "https://dl.dropboxusercontent.com/scl/fi/4h9tn6hm2imazqcxz8mku/grupo1.mp3?rlkey=2agrg521if0efayurgmatow7v&st=tsambytk";
 var URL_AUDIO_GRUPO2 = "https://dl.dropboxusercontent.com/scl/fi/wcqya0zcd6tbtkwf7vvm1/grupo2.mp3?rlkey=te9supakofj6unxwwitt0tara&st=3s2mrqdv";
 var URL_AUDIO_GRUPO3 = "https://dl.dropboxusercontent.com/scl/fi/lxr6zjcs30kqpyc6mld4k/grupo3.mp3?rlkey=87y0f7wkmujr0kgn15un5m8qk&st=4ioe8auc";
+var URL_AUDIO_DESPEDIDA = "https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
 var URL_GRUPO1 = "grupo1.html";
 var URL_GRUPO2 = "grupo2.html";
 var URL_GRUPO3 = "grupo3.html";
 var yaCambio = false;
-
-// ===== 1B - OFFLINE ELEMENTOS, BRO =====
 const KEY_COLA_ELEM = "1B_cola_elementos";
 function leerCache1B(k){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
 function guardarCache1B(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -116,7 +119,6 @@ async function procesarColaElem(){
 }
 window.addEventListener("online", procesarColaElem);
 setInterval(procesarColaElem, 30000);
-// Unifica las 2 llaves: la vieja "elementos1" y la nueva "1B_elementos_1" que leen los calendarios, Bro
 function leerElementosLocal(grupo){
   var lista = [];
   try{ var a = JSON.parse(localStorage.getItem("elementos"+grupo) || "[]"); lista = lista.concat(a); }catch(e){}
@@ -128,8 +130,6 @@ function guardarElementosLocal(grupo, datos){
   try{ localStorage.setItem("elementos"+grupo, JSON.stringify(datos)); }catch(e){}
   guardarCache1B("1B_elementos_"+grupo, datos);
 }
-// ===== FIN 1B =====
-
 function sonarYEntrar(idAudio, urlAudio, urlDestino){
   yaCambio = false;
   var aud = document.getElementById(idAudio);
@@ -159,9 +159,7 @@ function guardarServicio(){
   if(nombre == ""){ alert("Bro, escribe el nombre del servicio"); return; }
   if(grupo == ""){ alert("Bro, selecciona el grupo"); return; }
   var payload = { action: "guardar", tipo: "elementos", grupoRegistro: grupo, nombre: nombre };
-  // 1B: intenta subir, si no hay WiFi se queda en cola, Bro
   fetch(URL_SCRIPT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) }).catch(function(e){ encolarElem(payload); });
-  // 1B: guarda en local en las 2 llaves para que el calendario lo vea sin WiFi, papa
   var datos = leerElementosLocal(grupo);
   datos.push({ nombre: nombre.toUpperCase(), grupo: grupo, fecha: new Date().toLocaleString() });
   guardarElementosLocal(grupo, datos);
@@ -188,14 +186,12 @@ function cargarParaEliminar(){
   if(grupo == ""){ alert("Bro, selecciona el grupo a eliminar"); return; }
   var lista = document.getElementById("listaEliminar");
   lista.style.display = "block"; lista.innerHTML = "<div style='text-align:center; padding:10px;'>Cargando Grupo " + grupo + "... Bro</div>";
-  // 1B: primero muestra lo local para que jale sin WiFi, Bro
   var datosLocal = leerElementosLocal(grupo);
   if(datosLocal.length) mostrarListaEliminar(grupo, datosLocal);
   fetch(URL_SCRIPT + "?action=registros&tipo=elementos&grupo=" + grupo)
     .then(function(r){ return r.json(); })
     .then(function(res){
       var datosSheet = res.registros || [];
-      // 1B: junta Sheets + local y guarda para offline, papa
       var combinados = datosSheet.slice();
       datosLocal.forEach(function(item){ var n = item.nombre || item; var existe = combinados.some(function(x){ return (x.nombre || x) == n; }); if(!existe) combinados.push(item); });
       guardarElementosLocal(grupo, combinados);
@@ -218,18 +214,34 @@ function eliminarSeleccionados(){
   alert("Eliminado, Bro ✅");
   cargarParaEliminar();
 }
+/* SALIR, BRO - IGUAL QUE EN LAS DEMÁS, PAPA - CON AUDIO, CARNAL */
+var yaSalio = false;
+function salirApp(){
+  if(yaSalio) return; yaSalio = true;
+  try{
+    var aud2 = document.getElementById("audioDespedida");
+    aud2.src = URL_AUDIO_DESPEDIDA; aud2.load();
+    aud2.onended = function(){ cerrarAppSinVentana(); };
+    setTimeout(cerrarAppSinVentana, 6000);
+    aud2.currentTime = 0; aud2.play();
+  }catch(e){ cerrarAppSinVentana(); }
+}
+function cerrarAppSinVentana(){
+  try{ window.open('', '_self').close(); }catch(e){}
+  try{ window.close(); }catch(e){}
+  try{ self.close(); }catch(e){}
+  setTimeout(function(){
+    document.body.innerHTML = `<div style="background:black; width:100%; height:100vh; height:100dvh; overflow:hidden;"></div>`;
+    document.title = "";
+  }, 400);
+}
+document.addEventListener('touchmove', function(e){
+  if(e.target.closest('.lista-eliminar')) return;
+  e.preventDefault();
+}, {passive:false});
 window.addEventListener("load", function(){ procesarColaElem(); });
 </script>
-
 <script>
-// ===== JS PARA QUE TRABAJE SIN WIFI - Felipe Jiménez =====
-
-/* ===== SCRIPT VIEJO - COMENTADO POR SI FALLA EL NUEVO, BRO =====
-Esta de elementos no tenía script viejo, Bro.
-Si falla el nuevo, borras el nuevo y dejas este archivo sin SW, papa.
-===== FIN SCRIPT VIEJO, BRO ===== */
-
-// ===== SCRIPT NUEVO - PARA CHROME Y PARA INVENTOR, BRO =====
 var esInventor = navigator.userAgent.includes('AppInventor') || !('serviceWorker' in navigator);
 if (!esInventor) {
   window.addEventListener('load', function() {
@@ -240,7 +252,6 @@ if (!esInventor) {
     });
   });
 }
-// ===== FIN SCRIPT NUEVO, BRO =====
 </script>
     </body>
 </html>
