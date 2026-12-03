@@ -17,7 +17,7 @@
 </head>
 <style>
 :root { --gradient: linear-gradient(-45deg,blue, blue,black,blue,blue ); }
-/* SIN SCROLL VERTICAL, BRO */
+/* PWA - PANTALLA COMPLETA Y SIN SCROLL, BRO */
 html, body { margin:0; padding:0; width:100%; height:100%; height:100dvh; overflow:hidden; overscroll-behavior:none; position:fixed; top:0; left:0; touch-action:none; }
 * { margin:0; padding:0; box-sizing:border-box; font-family:'Baloo 2'; }
 body { display:flex; align-items:center; justify-content:center; width:100%; height:100%; height:100dvh; Background-color:BLACK; flex-wrap:wrap; overflow:hidden; }
@@ -45,7 +45,7 @@ div.shape{ position:relative; Left:140px; width:60px; height:50px; font-size:30p
       <ul class="menu">
         <!-- ROLES - AQUI SUENA BIENVENIDA, BRO -->
         <li><a href="javascript:void(0)" onclick="irRoles()">ROLES</a></li>
-        <!-- SALIR - AQUI SUENA DESPEDIDA Y SE CIERRA LA APP, BRO -->
+        <!-- SALIR - PWA: SUENA DESPEDIDA Y SE QUEDA EN DORMIDA, BRO -->
         <li><a href="javascript:void(0)" onclick="salirApp()" style="background: rgba(0,0,255,0.4);">SALIR</a></li>
       </ul>
     </div>
@@ -86,37 +86,34 @@ function irRoles(){
   }catch(e){ window.location.href = "grupos.html"; }
 }
 
-// === SALIR - SUENA DESPEDIDA Y SE CIERRA LA APP POR COMPLETO, BRO ===
+// === SALIR - PWA: SUENA DESPEDIDA Y SE QUEDA EN DORMIDA, BRO ===
 var yaSalio = false;
 function salirApp(){
   if(yaSalio) return; yaSalio = true;
   try{
     var aud2 = document.getElementById("audioDespedida");
     aud2.src = URL_AUDIO_DESPEDIDA; aud2.load();
-    aud2.onended = function(){ cerrarPorCompleto(); };
-    setTimeout(cerrarPorCompleto, 6000);
+    aud2.onended = function(){ mostrarDormida(); };
+    setTimeout(mostrarDormida, 6000);
     aud2.currentTime = 0; aud2.play();
-  }catch(e){ cerrarPorCompleto(); }
+  }catch(e){ mostrarDormida(); }
 }
 
-function cerrarPorCompleto(){
-  // Si es App Inventor, Bro, le avisamos, papa, que cierre, carnal
-  if(window.AppInventor){
-    window.AppInventor.setWebViewString("CERRAR_APP");
-  } else {
-    window.close();
-  }
-  setTimeout(function(){
-    document.body.innerHTML = `<div style="background:black; width:100%; height:100vh; height:100dvh; overflow:hidden;"></div>`;
-  }, 500);
+function mostrarDormida(){
+  document.body.innerHTML = `
+    <div style="background:black; color:white; width:100%; height:100vh; height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; font-family:'Baloo 2'; overflow:hidden; padding:20px;">
+      <div style="font-size:70px;">🌙</div>
+      <h1 style="font-size:28px; margin-top:10px; color:white;">LUZ está dormida</h1>
+      <p style="font-size:17px; opacity:0.8; margin-top:10px; color:white;">Hasta pronto, Felipe.<br>Desliza para cerrar la app, Bro.</p>
+      <a href="javascript:location.reload()" style="margin-top:20px; color:#aaa; font-size:16px; text-decoration:none;">Volver a entrar</a>
+    </div>`;
 }
 
 // Bloquea, Bro, el scroll, papa, con el dedo, carnal
 document.addEventListener('touchmove', function(e){ e.preventDefault(); }, {passive:false});
 </script>
 <script>
-var esInventor = navigator.userAgent.includes('AppInventor') || !('serviceWorker' in navigator);
-if (!esInventor) { navigator.serviceWorker.register('sw.js'); }
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
 </script>
 </body>
 </html>
