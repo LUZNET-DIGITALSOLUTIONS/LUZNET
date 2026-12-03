@@ -17,7 +17,6 @@
 </head>
 <style>
 :root { --gradient: linear-gradient(-45deg,blue, blue,black,blue,blue ); }
-/* PWA - PANTALLA COMPLETA Y SIN SCROLL, BRO */
 html, body { margin:0; padding:0; width:100%; height:100%; height:100dvh; overflow:hidden; overscroll-behavior:none; position:fixed; top:0; left:0; touch-action:none; }
 * { margin:0; padding:0; box-sizing:border-box; font-family:'Baloo 2'; }
 body { display:flex; align-items:center; justify-content:center; width:100%; height:100%; height:100dvh; Background-color:BLACK; flex-wrap:wrap; overflow:hidden; }
@@ -28,7 +27,8 @@ H1{font-size:60px;} H2{font-size:29px;} A{font-size:30px;}
 H1,H2,A{ animation:animate 20s infinite linear; text-shadow:-1px 1px white; }
 @keyframes animate { 0%,100%{color:white;} 25%{color:deeppink;} 50%{color:deepskyblue;} 75%{color:black;} }
 .menu li{ display:inline-block; text-align:center; }
-.menu li a{ display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; color:white; text-decoration:none; padding:18px 10px; width:200px; min-height:60px; border-radius:100px; Margin:10px auto; line-height:1.2; background-color:rgba(255,255,255,.1); box-shadow:0 1.8em 3em rgba(1,17,39,0.15); }
+/* BOTONES - MISMA TRANSPARENCIA BLANCA, SIN MARCO, BRO */
+.menu li a{ display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; color:white; text-decoration:none; padding:18px 10px; width:200px; min-height:60px; border-radius:100px; Margin:10px auto; line-height:1.2; background-color:rgba(255,255,255,.1); border:none; outline:none; box-shadow:0 1.8em 3em rgba(1,17,39,0.15); }
 div.shape{ position:relative; Left:140px; width:60px; height:50px; font-size:30px; animation:shape 2s infinite linear; }
 @keyframes shape { 0%{transform:rotate(0deg);} 100%{transform:rotate(360deg);} }
 .engrane{ position:absolute; top:12px; right:14px; z-index:999; width:52px; height:52px; border-radius:50%; background:rgba(0,0,0,0.7); border:2px solid white; color:white; font-size:30px; display:flex; align-items:center; justify-content:center; text-decoration:none; box-shadow:0 0 12px blue; }
@@ -43,10 +43,8 @@ div.shape{ position:relative; Left:140px; width:60px; height:50px; font-size:30p
     <h2 class="text-animation"><br /></h2>
     <div class="loader">
       <ul class="menu">
-        <!-- ROLES - AQUI SUENA BIENVENIDA, BRO -->
         <li><a href="javascript:void(0)" onclick="irRoles()">ROLES</a></li>
-        <!-- SALIR - CIERRA LA APP SIN VENTANA DE DORMIDA, BRO -->
-        <li><a href="javascript:void(0)" onclick="salirApp()" style="background: rgba(0,0,255,0.4);">SALIR</a></li>
+        <li><a href="javascript:void(0)" onclick="salirApp()">SALIR</a></li>
       </ul>
     </div>
   </div>
@@ -61,10 +59,8 @@ var URL_CONFIG = "configuracion.html";
 var URL_AUDIO = "https://dl.dropboxusercontent.com/scl/fi/49r5qrc8wh6ur3m6v0wnt/configuraci-n.mp3?rlkey=7rc3we5fo6e77jxcrth402dxt&st=4srxvo5r";
 var URL_AUDIO_DESPEDIDA = "https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
 var URL_AUDIO_BIENVENIDA = "https://dl.dropboxusercontent.com/scl/fi/a1k7eam106y8nxmrhwnkm/bienvenida.mp3?rlkey=62ye9fj8a9zulsal6fid01vht&st=8l82w2z9";
-
 var yaCambio = false;
 function cambiar(){ if(!yaCambio){ yaCambio = true; window.location.href = URL_CONFIG; } }
-
 function irConfig(){
   try{
     var aud = document.getElementById("audioConfig");
@@ -72,8 +68,6 @@ function irConfig(){
     setTimeout(cambiar, 3000); aud.currentTime = 0; aud.play();
   }catch(e){ cambiar(); }
 }
-
-// === ROLES - SUENA BIENVENIDA Y LUEGO TE MANDA A ROLES, BRO ===
 var yaVaRoles = false;
 function irRoles(){
   if(yaVaRoles) return; yaVaRoles = true;
@@ -85,8 +79,6 @@ function irRoles(){
     audB.currentTime = 0; audB.play();
   }catch(e){ window.location.href = "grupos.html"; }
 }
-
-// === SALIR - EL QUE SI TE FUNCIONO, BRO: SIN VENTANA DE DORMIDA ===
 var yaSalio = false;
 function salirApp(){
   if(yaSalio) return; yaSalio = true;
@@ -98,21 +90,15 @@ function salirApp(){
     aud2.currentTime = 0; aud2.play();
   }catch(e){ cerrarAppSinVentana(); }
 }
-
 function cerrarAppSinVentana(){
-  // Truco, Bro, que si te funciono, papa: le dice, carnal, a Chrome, Bro, que la ventana, papa, si se abrio, carnal, con codigo, Bro
   try{ window.open('', '_self').close(); }catch(e){}
   try{ window.close(); }catch(e){}
   try{ self.close(); }catch(e){}
-
-  // Si Chrome, Bro, no deja, papa, cerrar, carnal, la dejamos, Bro, en negro, papa, TOTAL, carnal, sin letras, Bro, sin nada, papa
   setTimeout(function(){
     document.body.innerHTML = `<div style="background:black; width:100%; height:100vh; height:100dvh; overflow:hidden;"></div>`;
     document.title = "";
   }, 400);
 }
-
-// Bloquea, Bro, el scroll, papa, con el dedo, carnal
 document.addEventListener('touchmove', function(e){ e.preventDefault(); }, {passive:false});
 </script>
 <script>
