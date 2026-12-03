@@ -3,27 +3,31 @@
 <head>
 <title>CALENDARIO INFINITO 2-2-2</title>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
-<!-- PARA QUE TRABAJE SIN WIFI, BRO -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 * { margin:0; padding:0; box-sizing:border-box; font-family:'Baloo 2',sans-serif; }
-:root { --gradient: linear-gradient(-45deg,white, red,black,red,white ); }
-body { display:flex; align-items:center; justify-content:center; min-height:100vh; background:black; background-size:10%; }
-.card { width: 100%; max-width: 400px; min-height: 52vh; text-align: center; border: 1px solid #FFFFFF;
-box-shadow: 0 0 10px red, 0 0 20px red, 0 0 90px red, inset 0 0 20px red; background-image: var(--gradient); background-size: 300% 300%; -webkit-animation: bg-animation 30s infinite; animation: bg-animation 30s infinite; border-radius: 10px; overflow: hidden; margin: 15px; padding: 10px; }
+:root { --gradient: linear-gradient(-45deg,blue, blue,black,blue,blue ); }
+html, body { margin:0; padding:0; width:100%; height:100%; height:100dvh; overflow:hidden; overscroll-behavior:none; }
+body { display:flex; align-items:center; justify-content:center; height:100%; height:100dvh; background:black; background-size:10%; overflow:hidden; }
+.card { width: 100%; max-width: 380px; max-height:100dvh; min-height: 50vh; text-align: center; border: 1px solid #FFFFFF;
+box-shadow: 0 0 10px blue, 0 0 20px blue, 0 0 90px blue, inset 0 0 20px blue; background-image: var(--gradient); background-size: 300% 300%; -webkit-animation: bg-animation 30s infinite; animation: bg-animation 30s infinite; border-radius: 10px; margin: 0; padding: 6px;
+overflow-y: auto; overflow-x: hidden; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
 @keyframes bg-animation { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
-.titulo { color:white; font-size:22px; text-transform:uppercase; margin:10px 0; text-shadow:red -2px 1px 1px; }
-.calendario { background-color: rgba(255,255, 255, .1); border:1px red solid; box-shadow:red -1px 1px 5px, red 1px -1px 5px; border-radius:5px; width:100%; padding:5px; overflow:hidden; }
+.titulo { color:white; font-size:19px; text-transform:uppercase; margin:6px 0; text-shadow:blue -2px 1px 1px; }
+.calendario { background-color: rgba(255,255, 255, .1); border:1px blue solid; box-shadow:blue -1px 1px 5px, blue 1px -1px 5px; border-radius:5px; width:100%; padding:4px; overflow:hidden; }
 table { border-collapse:collapse; width:100%; table-layout:fixed; font-weight:bold; background-image:url('https://i.ibb.co/JzdkvNg/666.jpg'); background-size:100%; }
 th, td { border:1px solid black; text-align:center; overflow:hidden; }
-th { background:#f0f0f0; opacity:0.8; padding:4px 1px; font-size:12px; white-space:nowrap; }
-td { background:#fff; opacity:0.85; font-size:9px; height:52px; min-height:52px; max-height:52px; cursor:pointer; padding:2px 1px; vertical-align:middle; line-height:1.15; }
-td .num { display:block; font-size:11px; line-height:1.1; }
-td .turno-txt { display:block; font-size:8.5px; line-height:1.1; white-space:nowrap; }
-td .extra-tag { display:block; font-size:7.5px; line-height:1.1; font-weight:700; white-space:nowrap; }
+th { background:#f0f0f0; opacity:0.8; padding:3px 1px; font-size:11px; white-space:nowrap; }
+td { background:#fff; opacity:0.85; font-size:8px; height:44px; min-height:44px; max-height:44px; cursor:pointer; padding:1px; vertical-align:middle; line-height:1.1; }
+td .num { display:block; font-size:10px; line-height:1.1; }
+td .turno-txt { display:block; font-size:8px; line-height:1.1; white-space:nowrap; }
+td .extra-tag { display:block; font-size:7px; line-height:1.1; font-weight:700; white-space:nowrap; }
 td.vacio { background:#fff; opacity:0.85; border:1px solid black; cursor:default; }
 td.dia { background: rgba(255, 255, 255, 0.85) !important; color: black !important; }
 td.noche { background: rgba(137, 138, 142, 0.85) !important; color: white !important; }
@@ -31,28 +35,30 @@ td.descanso { background: rgba(70, 70, 72, 0.85) !important; color: white !impor
 td.extra { background: rgba(255, 215, 0, 0.95) !important; color: black !important; border: 2px solid gold !important; }
 td.extra-realizado { background: rgba(34, 197, 94, 0.95) !important; color: white !important; border: 2px solid #16a34a !important; }
 td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !important; border: 2px solid #1d4ed8 !important; }
-.controles { display:flex; justify-content:space-between; gap:8px; margin-top:12px; }
-.btn { flex:1; background-color: rgba(255,255, 255, .1); color:white; border:1px red solid; box-shadow:red -1px 1px 5px, red 1px -1px 5px; border-radius:5px; padding:8px; cursor:pointer; font-size:16px; text-decoration:none; }
+.controles { display:flex; justify-content:space-between; gap:6px; margin-top:8px; }
+.btn { flex:1; background-color: rgba(255,255, 255, .1); color:white; border:none; outline:none; box-shadow:none; border-radius:5px; padding:6px; cursor:pointer; font-size:14px; text-decoration:none; }
 .btn:hover { transform:translateY(-2px); }
-.btn.hoy { border-color:red solid; }
-.btn.extra-btn { background-color: rgba(255,255, 255, .1) !important; color:white !important; border:1px red solid !important; box-shadow:red -1px 1px 5px, red 1px -1px 5px !important; font-weight:normal !important; }
+.btn.hoy { border:none; }
+.btn.extra-btn { background-color: rgba(255,255, 255, .1) !important; color:white !important; border:none !important; box-shadow:none !important; font-weight:normal !important; }
+.btn.salir { background-color: rgba(255,255,255,.1) !important; width:100%; flex:none; padding:12px; font-size:18px; font-weight:700; min-height:52px; letter-spacing:1px; }
 H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
 @keyframes animate { 0%,100%{ color: white; } 25%{ color: deeppink; } 50%{ color:deepskyblue; } 75%{ color: black; } }
-#nombreConsulta { line-height:1.15; }
+#nombreConsulta { line-height:1.1; font-size:24px; }
 #nombreConsulta span { display:block; }
 .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); justify-content:center; align-items:center; z-index:99; }
-.modal-caja { background:white; width:90%; max-width:340px; padding:18px; border-radius:10px; text-align:left; max-height:85vh; overflow-y:auto; }
+.modal-caja { background:white; width:90%; max-width:340px; padding:16px; border-radius:10px; text-align:left; max-height:85vh; overflow-y:auto; touch-action:pan-y; }
 .modal-caja h3 { text-align:center; margin-bottom:10px; }
 .modal-caja label { font-size:14px; font-weight:bold; }
 .modal-caja input, .modal-caja select { width:100%; padding:8px; margin:5px 0 12px 0; border:1px solid #ccc; border-radius:5px; font-size:15px; }
 .lista-item { background:#f5f5f5; border:1px solid #ddd; border-radius:8px; padding:8px; margin-bottom:8px; font-size:14px; }
-.leyenda { display:flex; gap:6px; justify-content:center; margin-top:8px; font-size:11px; color:white; flex-wrap:wrap; }
-.leyenda span { padding:3px 8px; border-radius:10px; font-weight:bold; white-space:nowrap; }
+.leyenda { display:flex; gap:5px; justify-content:center; margin-top:6px; font-size:10px; color:white; flex-wrap:wrap; }
+.leyenda span { padding:2px 6px; border-radius:10px; font-weight:bold; white-space:nowrap; }
 </style>
 </head>
 <body>
 <audio id="audioExtra" preload="auto"><source src="https://www.dropbox.com/scl/fi/a9q0604piiaouihnt0pyd/tiempo-extra.mp3?rlkey=9h5cfi1wxogsqfd06nejefoia&st=j87tgdbb&dl=1" type="audio/mpeg"></audio>
 <audio id="audioReporte" preload="auto"><source src="https://www.dropbox.com/scl/fi/wuaot57701cg440zdh475/reporte.mp3?rlkey=iwi58jzszj8ulzh1a6zb4mf08&st=yi4emdve&dl=1" type="audio/mpeg"></audio>
+<audio id="audioDespedida" preload="auto"></audio>
 <div class="card">
 <h1 id="nombreConsulta"></h1>
   <div class="titulo" id="titulo"></div>
@@ -67,9 +73,12 @@ H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
     <button class="btn hoy" onclick="irHoy()">HOY</button>
     <button class="btn" onclick="cambiarMes(1)">SIGUIENTE ▶</button>
   </div>
-  <div style="margin-top:10px; display:flex; gap:8px;">
-    <button class="btn" onclick="window.location.href='index.html'" style="flex:1;">INICIO</button>
+  <div style="margin-top:8px; display:flex; gap:6px;">
+    <button class="btn" onclick="window.location.href='grupos.html'" style="flex:1;">GRUPOS</button>
     <button class="btn extra-btn" onclick="abrirLista()" style="flex:1;">⭐ VER TIEMPOS EXTRAS</button>
+  </div>
+  <div style="margin-top:6px; display:flex; gap:6px;">
+    <button class="btn salir" onclick="salirApp()">SALIR</button>
   </div>
 </div>
 <div class="modal" id="modalGuardar"><div class="modal-caja"><h3 id="tituloModal">TIEMPO EXTRA</h3><label>Servicio</label><select id="servicio"><option value="" disabled selected>Cargando servicios... Bro</option></select><label>Turno del extra</label><select id="turnoExtra"><option value="" disabled selected>Selecciona turno...</option><option value="dia">DÍA ☀️</option><option value="noche">NOCHE 🌙</option></select><label>Motivo</label><select id="motivo"><option value="" disabled selected>Selecciona motivo...</option><option value="500">500</option><option value="ARREGLO">ARREGLO</option><option value="ADELANTO">ADELANTO</option></select><div style="display:flex; gap:8px;"><button class="btn" onclick="guardarExtra()" style="background:black;">GUARDAR</button><button class="btn" onclick="borrarExtra()" style="background:#c00;">BORRAR</button><button class="btn" onclick="cerrarModal()" style="background:#555;">CERRAR</button></div></div></div>
@@ -90,7 +99,7 @@ let ultimaImagenBlob = null;
 let memoriaExtras = {};
 let ultimoWebViewString = "";
 let nombresConsulta = [];
-// ===== 1B - OFFLINE, BRO =====
+const URL_AUDIO_DESPEDIDA = "https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
 const KEY_EXTRAS = "1B_extras_" + GRUPO;
 const KEY_SERVICIOS = "1B_servicios_" + GRUPO_SERVICIOS;
 const KEY_ELEMENTOS = "1B_elementos_3";
@@ -113,7 +122,6 @@ async function procesarCola(){
 }
 window.addEventListener("online", procesarCola);
 setInterval(procesarCola, 30000);
-// ===== FIN 1B =====
 function pintarElementos(lista){
   var caja = document.getElementById("nombreConsulta");
   if(!lista || lista.length === 0){ caja.innerHTML = ""; nombresConsulta = []; return; }
@@ -247,20 +255,36 @@ function cerrarModal() { document.getElementById("modalGuardar").style.display =
 function generarTextoLista() { const extras = getExtras(); const keys = Object.keys(extras).sort(); let txt = "⭐ TIEMPOS EXTRAS\n\n"; keys.forEach(k => { txt += k + " - " + textoDeExtra(extras[k]) + "\n"; }); return { txt, keys, extras }; }
 function descargarListaImagen() { const { keys, extras } = generarTextoLista(); if(keys.length === 0) { alert("No hay nada que descargar"); return; } reproducirAudioReporte(); setTimeout(() => { const NOMBRE = nombresConsulta.length > 0 ? nombresConsulta[0] : "LETICIA VAZQUEZ"; const canvas = document.createElement("canvas"); const ctx = canvas.getContext("2d"); canvas.width = 700; canvas.height = 145 + keys.length * 72; ctx.fillStyle = "white"; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle = "black"; ctx.textAlign = "center"; ctx.font = "bold 30px Arial"; ctx.fillText("⭐ TIEMPOS EXTRAS", 350, 50); ctx.font = "bold 24px Arial"; ctx.fillText(NOMBRE, 350, 110); ctx.textAlign = "left"; ctx.font = "20px Arial"; let y = 165; keys.forEach(k => { ctx.fillStyle = colorEstado(k, extras[k]); ctx.fillRect(20, y-28, 660, 58); ctx.fillStyle = "black"; ctx.fillText(k + "  -  " + textoDeExtra(extras[k]) + " - " + textoEstado(k, extras[k]), 30, y+8); y += 72; }); canvas.toBlob(function(blob){ ultimaImagenBlob = blob; ultimaImagenURL = URL.createObjectURL(blob); document.getElementById("imgGenerada").src = ultimaImagenURL; document.getElementById("modalLista").style.display = "none"; document.getElementById("modalImagen").style.display = "flex"; }, "image/png"); }, 800); }
 function compartirImagen() { if (!ultimaImagenBlob) { alert("Primero dale a VER COMO IMAGEN"); return; } reproducirAudioReporte(); setTimeout(() => { if (window.AppInventor) { try { window.AppInventor.setWebViewString("ABRIR_CHROME_3"); } catch(e) {} return; } try { const blobUrl = URL.createObjectURL(ultimaImagenBlob); const a = document.createElement("a"); a.href = blobUrl; a.download = "tiempos_extras.png"; document.body.appendChild(a); a.click(); a.remove(); } catch(e) {} }, 800); }
+var yaSalio = false;
+function salirApp(){
+  if(yaSalio) return; yaSalio = true;
+  try{
+    var aud2 = document.getElementById("audioDespedida");
+    aud2.src = URL_AUDIO_DESPEDIDA; aud2.load();
+    aud2.onended = function(){ cerrarAppSinVentana(); };
+    setTimeout(cerrarAppSinVentana, 6000);
+    aud2.currentTime = 0; aud2.play();
+  }catch(e){ cerrarAppSinVentana(); }
+}
+function cerrarAppSinVentana(){
+  try{ window.open('', '_self').close(); }catch(e){}
+  try{ window.close(); }catch(e){}
+  try{ self.close(); }catch(e){}
+  setTimeout(function(){
+    document.body.innerHTML = `<div style="background:black; width:100%; height:100vh; height:100dvh; overflow:hidden;"></div>`;
+    document.title = "";
+  }, 400);
+}
 window.addEventListener("load", () => { cargarElementos(); cargarServicios(); cargarDeCloud(); render(); setTimeout(render, 800); procesarCola(); });
 window.cargarDatos = cargarDatos;
 window.cargarDeCloud = cargarDeCloud;
+document.addEventListener('touchmove', function(e){
+  if(e.target.closest('.modal-caja')) return;
+  if(e.target.closest('.card')) return;
+  e.preventDefault();
+}, {passive:false});
 </script>
-
 <script>
-// ===== JS PARA QUE TRABAJE SIN WIFI - Felipe Jiménez =====
-
-/* ===== SCRIPT VIEJO - COMENTADO POR SI FALLA EL NUEVO, BRO =====
-Este grupo3 no tenía script viejo, Bro.
-Si falla el nuevo, borras el nuevo y dejas este archivo sin SW, papa.
-===== FIN SCRIPT VIEJO, BRO ===== */
-
-// ===== SCRIPT NUEVO - PARA CHROME Y PARA INVENTOR, BRO =====
 var esInventor = navigator.userAgent.includes('AppInventor') || !('serviceWorker' in navigator);
 if (!esInventor) {
   window.addEventListener('load', function() {
@@ -271,7 +295,6 @@ if (!esInventor) {
     });
   });
 }
-// ===== FIN SCRIPT NUEVO, BRO =====
 </script>
 </body>
 </html>
