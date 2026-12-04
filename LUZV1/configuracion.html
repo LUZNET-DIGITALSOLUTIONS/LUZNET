@@ -1,1 +1,287 @@
 
+<!DOCTYPE html>
+<!--creado por Felipe Jiménez-->
+<!-- LUZ v1 - VERSION ORIGINAL - SIN PWA - SOLO PAGINA NORMAL / APP INVENTOR -->
+<html>
+    <head>
+<!-- ================= QUITADO PWA - 1/3 - LUZV1 - CONFIGURACION ================= -->
+<!-- ESTO ERA PWA, BRO - LO COMENTAMOS PARA QUE YA NO SEA PWA -->
+<!-- <link rel="manifest" href="manifest.json"> -->
+<!-- <meta name="theme-color" content="#0a0a25"> -->
+        <title>SERVICIOS</title>
+        <meta charset="UTF-8">
+        <meta http-equiv="X-UA-Compatible"content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Mukta:wght@800&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+        <link rel="stylesheet"type="text/css" href="estilos1.css">
+    </head>
+    
+    <style>
+        /* COLOR DE FONDO ANIMADO*/
+/*creado por Felipe Jiménez*/
+:root {
+  --gradient: linear-gradient(-45deg,white, red,black,red,white );
+}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+   font-family: 'Baloo 2';
+}
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 100vh;
+    Background-color:BLACK;
+    background-size: 10%; 
+    flex-wrap: wrap;
+}
+.card {
+padding:  0px 0px 55px ;
+border: 1px solid #FFFFFF;
+    Background-color:BLACK;
+box-shadow: 0 0 10px red, 0 0 20px red, 0 0 90px red, inset 0 0 20px red;
+    position: relative;
+    width: 400px;
+    border-radius: 5px;
+    overflow: hidden;
+    transition: .5s;
+    margin: 15px 20px;
+    min-height: 100%;
+  background-size: 300%;
+  background-image: var(--gradient);
+  -webkit-animation: bg-animation 30s infinite;
+          animation: bg-animation 30s infinite;
+}
+@-webkit-keyframes bg-animation {
+  0% { background-position: left; }
+  50% { background-position: right; }
+  100% { background-position: left; }
+}
+@keyframes bg-animation {
+  0% { background-position: left; }
+  50% { background-position: right; }
+  100% { background-position: left; }
+}
+.card .description {
+width: 100%;
+    text-align: center;
+}
+H1{ font-size: 60px; }
+H2{ font-size: 29px; }
+A{ font-size: 19px; }
+H1,H2,A{
+    animation: animate 20s infinite linear;
+    text-shadow: -1px 1px white;
+}
+@keyframes animate
+{
+    0%,100%{ color: white; }
+    25%{ color: deeppink; }
+    50%{ color:deepskyblue; }
+    75%{ color: black; }
+}
+
+/*MENU DE ENLACES - CENTRADO*/
+.menu{
+  text-align: center;
+  width: 100%;
+  padding: 0;
+  list-style: none;
+}
+ .menu li{
+  display: block;
+  text-align: center;
+  width: 100%;
+}
+.menu li a{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: white;
+  text-decoration: none;
+  padding: 18px 10px;
+  width: 200px;
+  height: auto;
+  min-height: 60px;
+  border-radius: 100px;
+  Margin: 10px auto;
+  box-sizing: border-box;
+  line-height: 1.2;
+  background-color: rgba(255,255, 255, .1);
+  -webkit-box-shadow: 0 1.8em 3em rgba(1, 17, 39, 0.15);
+  box-shadow: 0 1.8em 3em rgba(1, 17, 39, 0.15);
+ }
+div.shape {
+position: relative;
+Left:140px;
+    width: 60px;
+    height: 50px;
+    font-size:30px;
+    Align-items:center;
+    -webkit-animation-name: shape;   
+    -webkit-animation-duration: 1s;
+    -webkit-animation-iteration-count: infinite;
+    animation-name: shape;   
+    animation-duration: 2s; 
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+}
+@keyframes shape {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+@-webkit-keyframes shape {
+    0%{ transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+} 
+table {
+  border-collapse: collapse;
+  width: 100px;
+  height: 100%;
+  background-image:url('https://i.ibb.co/JzdkvNg/666.jpg');
+  background-size: 100%;
+  font-weight:bold;
+}
+th, td {
+  border: 1px solid black;
+  padding:0px;
+  text-align: center;
+}
+th { background-color: #f0f0f0; opacity: 0.8; }
+td { background-color: #fff; opacity: 0.8; font-size: 10px; }
+table tr:nth-child(even) { background-color: #f2f2f2; opacity: 0.8; }
+.calendario {
+position: absolute;
+left: 0%;
+top: 1px;
+background: black;
+float: left;
+border: 1px red solid;
+box-shadow: red 1px 1px 5px, red 1px 1px 5px;
+border-radius: 5px;
+width: 300px;
+max-height: 500px;
+padding: 0px;
+margin: 1px;
+overflow-x: auto;
+overflow-y: auto;
+word-break: break-all;
+}
+    </style>
+    <body >
+    <div class="card">
+        <div class="head">
+            <div class="circle"></div>
+        </div>
+        <div class="description">
+            <h2 class="text-animation"> <br /> </h2>
+            <div class="loader">
+        <ul class="menu">
+    <li>
+      <!-- 👇 AHORA CON AUDIO, CARNAL - YA NO ES href DIRECTO 👇 -->
+      <a href="javascript:void(0)" onclick="irElementos()">ALTAS DE ELEMENTOS</a>
+   </li>
+   
+   <li>
+      <!-- 👇 ESTE ES EL SEGUNDO AUDIO, CARNAL 👇 -->
+      <a href="javascript:void(0)" onclick="irServicios()">ALTAS DE SERVICIOS</a>
+   </li>
+   
+   <li>
+      <a href="index.html?v=999">INICIO</a>
+   </li>
+    </ul>
+    </div>
+        </div>     
+    </div>
+
+<!-- 👇 AQUI VAN TUS 2 AUDIOS, CARNAL 👇 -->
+<audio id="audioElementos" preload="auto"></audio>
+<audio id="audioServicios" preload="auto"></audio>
+
+<script>
+/* ============================================================
+   FELIPE - AQUI PONES TUS 2 LINKS DE DROPBOX, CARNAL
+   👉 TIENEN QUE SER dl.dropboxusercontent.com, NO www.dropbox.com 👈
+   Si no, no suena, perro. Ya te paso como queda:
+   ============================================================ */
+
+// 👇 1. AUDIO PARA ELEMENTOS - AQUI PONES TU LINK DE ELEMENTOS 👇
+var URL_AUDIO_ELEMENTOS = "https://dl.dropboxusercontent.com/scl/fi/1pjic0nwkhzgkshg7lxu9/elementos.mp3?rlkey=ijyzq7jrigb62qairc0g6r6r9&st=1gqcwn99";
+
+// 👇 2. AUDIO PARA SERVICIOS - AQUI PONES TU LINK DE SERVICIOS 👇
+var URL_AUDIO_SERVICIOS = "https://dl.dropboxusercontent.com/scl/fi/61uyo5vm25vlp6pbanfrj/servicios.mp3?rlkey=ax9p8pgp4fm3v507nn4xqc68u&st=9gjbtrjy";
+
+// 👇 A DONDE VAN CADA UNO - CON ?v=999, BRO 👇
+var URL_ELEMENTOS = "ELEMENTOS.html?v=999";
+var URL_SERVICIOS = "SERVICIOS.html?v=999";
+
+var yaCambio = false;
+function cambiarA(url){
+  if(!yaCambio){
+    yaCambio = true;
+    window.location.href = url;
+  }
+}
+
+function sonarYEntrar(idAudio, urlAudio, urlDestino){
+  yaCambio = false;
+  var aud = document.getElementById(idAudio);
+  aud.src = urlAudio;
+  aud.load();
+  aud.onended = function(){ cambiarA(urlDestino); };
+  // Si no suena, entra a los 3 segundos para que no se trabe
+  setTimeout(function(){ cambiarA(urlDestino); }, 3000);
+  try{
+    aud.currentTime = 0;
+    aud.play().catch(function(e){ console.log("Audio bloqueado"); });
+  }catch(e){}
+}
+
+// 👇 BOTON 1 - ELEMENTOS 👇
+function irElementos(){
+  sonarYEntrar("audioElementos", URL_AUDIO_ELEMENTOS, URL_ELEMENTOS);
+}
+
+// 👇 BOTON 2 - SERVICIOS 👇
+function irServicios(){
+  sonarYEntrar("audioServicios", URL_AUDIO_SERVICIOS, URL_SERVICIOS);
+}
+</script>
+
+<!-- ================= QUITADO PWA - 2/3 - LUZV1 - CONFIGURACION ================= -->
+<!-- ESTO ERA PWA, BRO - TODO ESTO LO COMENTAMOS PARA QUE YA NO SEA PWA -->
+<!--
+<script>
+// ===== JS PARA QUE TRABAJE SIN WIFI - Felipe Jiménez =====
+// ===== SCRIPT VIEJO - COMENTADO POR SI FALLA EL NUEVO, BRO =====
+// if ('serviceWorker' in navigator) {
+//   navigator.serviceWorker.register('sw.js');
+// }
+// ===== FIN SCRIPT VIEJO, BRO =====
+// ===== SCRIPT NUEVO - PARA CHROME Y PARA INVENTOR, BRO =====
+// var esInventor = navigator.userAgent.includes('AppInventor') || !('serviceWorker' in navigator);
+// if (!esInventor) {
+//   window.addEventListener('load', function() {
+//     navigator.serviceWorker.register('sw.js').then(function(reg) {
+//       console.log('SW registrado, Bro:', reg.scope);
+//     }).catch(function(err) {
+//       console.log('SW falló, Bro:', err);
+//     });
+//   });
+// }
+// ===== FIN SCRIPT NUEVO, BRO =====
+</script>
+-->
+
+    </body>
+</html>
