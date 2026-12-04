@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -65,7 +64,6 @@
     <button class="btn-luz" id="btnManual" onclick="activarManual()"> MODO MANUAL</button>
     <button class="btn-luz" id="btnAI" onclick="activarAI()">🎤 MODO LUZ IA</button>
   </div>
-  <!-- 👇 BOTÓN SALIR - MISMO ESTILO, BRO 👇 -->
   <div class="controles">
     <button class="btn-luz" id="btnSalir" onclick="salirApp()" style="padding:12px 22px; font-size:14px;">🔴 SALIR</button>
   </div>
@@ -85,36 +83,11 @@ const btnManual = document.getElementById('btnManual');
 const btnAI = document.getElementById('btnAI');
 const btnSalir = document.getElementById('btnSalir');
 
-// =================================================================
-// 👇👇👇 AQUÍ VAN LOS 4 AUDIOS, BRO - SOLO AQUÍ, NO EN OTRO LADO 👇👇👇
-// =================================================================
-// 📢 AUDIO 1 - BIENVENIDA - Se activa solo al ABRIR la app
-// 👇👇 PEGA AQUÍ TU LINK DE DROPBOX DE BIENVENIDA, BRO 👇👇
 const AUDIO_BIENVENIDA = "https://dl.dropboxusercontent.com/scl/fi/a1k7eam106y8nxmrhwnkm/bienvenida.mp3?rlkey=62ye9fj8a9zulsal6fid01vht&st=8l82w2z9";
-// 👆👆 AQUÍ VA EL AUDIO DE BIENVENIDA, BRO 👆👆
-// Ejemplo: "Hola ingeniero Felipe, bienvenido a LUZ"
-
-// 📢 AUDIO 2 - MODO MANUAL - Se activa al picar MODO MANUAL
-// 👇👇 YA ESTÁ LISTO, BRO - NO LO TOQUES 👇👇
 const AUDIO_MANUAL = "https://dl.dropboxusercontent.com/scl/fi/3dsyg2ioourwroc5cmbnc/modo-manual.mp3?rlkey=9fdiff8tae3reoflux8gizrit&st=p5crt9av";
-// 👆👆 AUDIO MODO MANUAL - YA PUESTO, BRO 👆👆
-
-// 📢 AUDIO 3 - MODO LUZ IA - Se activa al picar MODO LUZ IA
-// 👇👇 YA ESTÁ LISTO, BRO - NO LO TOQUES 👇👇
 const AUDIO_AI = "https://dl.dropboxusercontent.com/scl/fi/9g851jjj77we9dqh8i359/modo-ia.mp3?rlkey=5u9igge5dnqlgh1rt7yv88bdf&st=ymq35n09";
-// 👆👆 AUDIO MODO LUZ IA - YA PUESTO, BRO 👆👆
-
-// 📢 AUDIO 4 - DESPEDIDA / SALIR - Se activa solo al picar SALIR
-// 👇👇 PEGA AQUÍ TU LINK DE DROPBOX DE DESPEDIDA, BRO 👇👇
 const AUDIO_SALIDA = "https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
-// 👆👆 AQUÍ VA EL AUDIO DE SALIDA, BRO 👆👆
-// Ejemplo: "Hasta luego ingeniero, LUZ se despide"
-
-// URL DE TU CALENDARIO / PWA
 const URL_CALENDARIO = "https://luznet.com.mx/calendario/index.html";
-// =================================================================
-// 👆👆👆 HASTA AQUÍ VAN LOS AUDIOS, BRO 👆👆👆
-// =================================================================
 
 let hablando = false, escuchando = false;
 let nivel = 8, objetivo = 8, t = 0;
@@ -143,14 +116,12 @@ function dibujar(){
 }
 dibujar();
 
-// ESTA FUNCIÓN HACE QUE EL ESPECTRO SE MUEVA COMO SI HABLARA MIENTRAS SUENA EL AUDIO
 function reproducirAudio(url, texto, estadoTexto, alTerminar){
   if(audioActual){ audioActual.pause(); audioActual = null; }
   textoEl.innerText = texto;
   estadoEl.innerText = estadoTexto; estadoEl.style.color = "#f59e0b";
   hablando = true; escuchando = false;
   if(!url || url.includes("XXXXXX")){
-    // Si no hay audio todavía, usa voz del navegador
     let v = new SpeechSynthesisUtterance(texto); v.lang='es-MX';
     v.onend = ()=>{ hablando=false; if(alTerminar) alTerminar(); };
     speechSynthesis.speak(v); return;
@@ -174,12 +145,22 @@ function mostrarReporte(html){
   setTimeout(()=>{ reporteEl.style.display='none'; }, 6000);
 }
 
-// 👇 BIENVENIDA - SE ACTIVA SOLA AL ABRIR, BRO 👇
+// 👇 BIENVENIDA - SOLO SIMULA 2 SEGUNDOS, BRO - NO SUENA DOBLE 👇
 function bienvenida(){
   if(bienvenidaSonada) return;
   bienvenidaSonada = true;
   if(window.AppInventor){ try{ window.AppInventor.setWebViewString("LUZ_ABRIO"); }catch(e){} }
-  reproducirAudio(AUDIO_BIENVENIDA, "Hola ingeniero Felipe, bienvenido a LUZ.", "● LUZ EN ESPERA", null);
+  // SOLO SIMULACION, BRO: El audio real lo pone Kodular con Player1
+  textoEl.innerText = "Hola ingeniero Felipe, bienvenido a LUZ.";
+  estadoEl.innerText = "● LUZ ESTA HABLANDO"; estadoEl.style.color = "#f59e0b";
+  hablando = true;
+  escuchando = false;
+  // A LOS 2 SEGUNDOS SE CALMA SOLITO, BRO
+  setTimeout(()=>{
+    hablando = false;
+    estadoEl.innerText = "● LUZ EN ESPERA"; estadoEl.style.color = "#94a3b8";
+    textoEl.innerText = "Hola ingeniero Felipe, ¿en qué te puedo ayudar?";
+  }, 2000);
 }
 window.addEventListener('load', ()=>{ setTimeout(bienvenida, 600); });
 document.addEventListener('click', ()=>{ bienvenida(); }, {once:true});
@@ -205,7 +186,6 @@ function activarAI(){
   });
 }
 
-// 👇 SALIR - SE ACTIVA AL PICAR SALIR, BRO - SUENA DESPEDIDA Y CIERRA 👇
 function salirApp(){
   btnSalir.classList.add('activo');
   reproducirAudio(AUDIO_SALIDA, "Hasta luego ingeniero Felipe, LUZ se despide.", "● LUZ SE DESPIDE", ()=>{
