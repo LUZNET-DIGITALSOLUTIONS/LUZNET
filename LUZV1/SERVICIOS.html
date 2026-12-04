@@ -1,1 +1,252 @@
 
+<!DOCTYPE html>
+<!--creado por Felipe Jiménez-->
+<!-- LUZ v1 - SERVICIOS - SIN PWA - SOLO PAGINA NORMAL / APP INVENTOR -->
+<html>
+    <head>
+        <title>SERVICIOS</title>
+        <meta charset="UTF-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+        <!-- ================= QUITADO PWA - 1/3 - LUZV1 - SERVICIOS ================= -->
+        <!-- ESTO ERA PWA, BRO - LO COMENTAMOS PARA QUE YA NO SEA PWA -->
+        <!-- PARA QUE TRABAJE SIN WIFI, BRO -->
+        <!-- <link rel="manifest" href="manifest.json"> -->
+        <!-- <meta name="theme-color" content="#000000"> -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Mukta:wght@800&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+        <link rel="stylesheet" type="text/css" href="estilos1.css">
+    </head>
+    <style>
+:root { --gradient: linear-gradient(-45deg,white, red,black,red,white ); }
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Baloo 2'; }
+body { display: flex; align-items: flex-start; justify-content: center; width: 100%; min-height: 100vh; Background-color:BLACK; background-size: 10%; flex-wrap: wrap; padding-top: 4px; }
+.card { padding: 0px 0px 14px; border: 1px solid #FFFFFF; Background-color:BLACK; box-shadow: 0 0 10px red, 0 0 20px red, 0 0 90px red, inset 0 0 20px red; position: relative; width: 320px; border-radius: 5px; overflow: hidden; transition: .5s; margin: 4px 6px; min-height: 100%; background-size: 300%; background-image: var(--gradient); -webkit-animation: bg-animation 30s infinite; animation: bg-animation 30s infinite; }
+@-webkit-keyframes bg-animation { 0% { background-position: left; } 50% { background-position: right; } 100% { background-position: left; } }
+@keyframes bg-animation { 0% { background-position: left; } 50% { background-position: right; } 100% { background-position: left; } }
+.card .description { width: 100%; text-align: center; }
+H1{ font-size: 48px; } H2{ font-size: 24px; } A{ font-size: 17px; }
+H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
+@keyframes animate { 0%,100%{ color: white; } 25%{ color: deeppink; } 50%{ color:deepskyblue; } 75%{ color: black; } }
+.menu{ list-style: none; padding: 0; width: 100%; margin-top: 4px; }
+.menu li{ display: block; width: 100%; text-align: center; }
+.menu li a{ display: flex; justify-content: center; align-items: center; text-align: center; color: white; text-decoration: none; width: 85%; padding: 9px; min-height: 42px; border-radius: 100px; margin: 5px auto; box-sizing: border-box; font-size: 16px; font-weight: 800; line-height: 1.1; background-color: rgba(255,255,255,.2); box-shadow: 0 1.8em 3em rgba(1, 17, 39, 0.15); }
+.menu li a:active{ transform: scale(.97); }
+.titulo-registro{ color: white; font-size: 22px; font-weight: 800; text-align: center; text-shadow: -1px 1px black; margin: 4px 0 6px; line-height: 1.05; }
+.label-registro{ display: block; color: white; font-size: 15px; font-weight: 700; text-align: center; margin: 5px 0 3px; text-shadow: -1px 1px black; }
+.input-registro{ width: 85%; padding: 8px; border-radius: 100px; border: 2px solid white; outline: none; font-size: 15px; background: rgba(255,255,255,.95); color: black; text-align: center; display: block; margin: 0 auto; }
+.btn-guardar{ width: 85%; padding: 10px; margin: 8px auto 3px; border: none; border-radius: 100px; background: rgba(255,255,255,.2); box-shadow: 0 1.8em 3em rgba(1,17,39,.15); color: white; font-size: 16px; font-weight: 800; display: block; cursor: pointer; }
+.btn-guardar:active{ transform: scale(.97); }
+.mensaje-ok{ text-align: center; color: #7CFF7C; font-weight: 800; font-size: 15px; display: none; margin-top: 6px; text-shadow: -1px 1px black; }
+.lista-eliminar{ width: 85%; margin: 6px auto; max-height: 150px; overflow-y: auto; background: rgba(255,255,255,.95); border-radius: 14px; padding: 7px; text-align: left; display: none; }
+.item-eliminar{ display: flex; align-items: center; gap: 8px; padding: 5px 4px; border-bottom: 1px solid #ddd; color: black; font-weight: 700; font-size: 14px; }
+.item-eliminar input{ width: 20px; height: 20px; accent-color: red; }
+.btn-eliminar{ width: 85%; padding: 10px; margin: 6px auto 3px; border: none; border-radius: 100px; background: #ff1a1a; box-shadow: 0 1.8em 3em rgba(1,17,39,.15); color: white; font-size: 16px; font-weight: 800; display: none; cursor: pointer; }
+.btn-eliminar:active{ transform: scale(.97); }
+@media (max-height: 750px){ .card{ transform: scale(0.94); transform-origin: top center; } }
+@media (max-height: 680px){ .card{ transform: scale(0.88); transform-origin: top center; } }
+@media (max-height: 620px){ .card{ transform: scale(0.82); transform-origin: top center; } }
+    </style>
+    <body>
+    <div class="card">
+        <div class="head"><div class="circle"></div></div>
+        <div class="description">
+            <h2 class="text-animation"><br /></h2>
+            <div class="loader">
+        <div class="titulo-registro">REGISTRO<br>SERVICIOS</div>
+        <label class="label-registro">NOMBRE DEL SERVICIO:</label>
+        <input type="text" id="nombreServicio" class="input-registro" placeholder="Escribe el servicio">
+        <label class="label-registro">GRUPO:</label>
+        <select id="grupoServicio" class="input-registro">
+          <option value="">SELECCIONA EL GRUPO</option>
+          <option value="1">GRUPO 1</option>
+          <option value="2">GRUPO 2</option>
+          <option value="3">GRUPO 3</option>
+        </select>
+        <button class="btn-guardar" onclick="guardarServicio()">GUARDAR</button>
+        <div id="mensaje" class="mensaje-ok">✅ GUARDADO, BRO</div>
+        <ul class="menu">
+          <li><a href="javascript:void(0)" onclick="irGrupo1()">VER GRUPO 1</a></li>
+          <li><a href="javascript:void(0)" onclick="irGrupo2()">VER GRUPO 2</a></li>
+          <li><a href="javascript:void(0)" onclick="irGrupo3()">VER GRUPO 3</a></li>
+          <li><a href="index.html">INICIO</a></li>
+        </ul>
+    <div style="border-top: 2px solid white; margin: 10px auto 0; padding-top: 8px; width: 90%;"></div>
+    <div class="titulo-registro">ELIMINAR<br>SERVICIOS</div>
+    <label class="label-registro">GRUPO A ELIMINAR:</label>
+    <select id="grupoEliminar" class="input-registro">
+      <option value="">SELECCIONA EL GRUPO</option>
+      <option value="1">GRUPO 1</option>
+      <option value="2">GRUPO 2</option>
+      <option value="3">GRUPO 3</option>
+    </select>
+    <button class="btn-guardar" onclick="cargarParaEliminar()">CLICK PARA ELIMINAR</button>
+    <div id="listaEliminar" class="lista-eliminar"></div>
+    <button id="btnEliminar" class="btn-eliminar" onclick="eliminarSeleccionados()">ELIMINAR SELECCIONADOS</button>
+    </div>
+        </div>
+    </div>
+<audio id="audioServicioRegistrado" preload="auto"></audio>
+<audio id="audioServicioEliminado" preload="auto"></audio>
+<audio id="audioGrupo1" preload="auto"></audio>
+<audio id="audioGrupo2" preload="auto"></audio>
+<audio id="audioGrupo3" preload="auto"></audio>
+<script>
+var URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzvr06FZ7vATePu_41HVRH_aUPigg-V8rUrU8ZK7yeAOxv72PO1X65nEb6EGlZ67mA/exec";
+var URL_AUDIO_SERVICIO_REGISTRADO = "https://dl.dropboxusercontent.com/scl/fi/oprf6bouyztbt3d9dzzt9/alta-de-servicios.mp3?rlkey=6vx8x0d8xkbgipwet92cvet8b&st=lu4szg3g";
+var URL_AUDIO_SERVICIO_ELIMINADO = "AQUI VA TU LINK DE AUDIO SERVICIO ELIMINADO, BRO";
+var URL_AUDIO_GRUPO1 = "https://dl.dropboxusercontent.com/scl/fi/4h9tn6hm2imazqcxz8mku/grupo1.mp3?rlkey=2agrg521if0efayurgmatow7v&st=tsambytk";
+var URL_AUDIO_GRUPO2 = "https://dl.dropboxusercontent.com/scl/fi/wcqya0zcd6tbtkwf7vvm1/grupo2.mp3?rlkey=te9supakofj6unxwwitt0tara&st=3s2mrqdv";
+var URL_AUDIO_GRUPO3 = "https://dl.dropboxusercontent.com/scl/fi/lxr6zjcs30kqpyc6mld4k/grupo3.mp3?rlkey=87y0f7wkmujr0kgn15un5m8qk&st=4ioe8auc";
+var URL_GRUPO1 = "grupo1.html";
+var URL_GRUPO2 = "grupo2.html";
+var URL_GRUPO3 = "grupo3.html";
+var yaCambio = false;
+
+// ===== 1B - OFFLINE SERVICIOS, BRO =====
+const KEY_COLA_SERV = "1B_cola_servicios";
+function leerCache1B(k){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+function guardarCache1B(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function leerColaServ(){ return leerCache1B(KEY_COLA_SERV) || []; }
+function encolarServ(accion){ var c = leerColaServ(); c.push(accion); guardarCache1B(KEY_COLA_SERV, c); }
+async function procesarColaServ(){
+  var cola = leerColaServ(); if(!cola.length) return;
+  var resto = [];
+  for(var i=0;i<cola.length;i++){
+    try{ await fetch(URL_SCRIPT, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain" }, body: JSON.stringify(cola[i]) }); }
+    catch(e){ resto.push(cola[i]); }
+  }
+  guardarCache1B(KEY_COLA_SERV, resto);
+}
+window.addEventListener("online", procesarColaServ);
+setInterval(procesarColaServ, 30000);
+function leerServiciosLocal(grupo){
+  var lista = [];
+  try{ var a = JSON.parse(localStorage.getItem("servicios"+grupo) || "[]"); lista = lista.concat(a); }catch(e){}
+  var b = leerCache1B("1B_servicios_"+grupo) || [];
+  b.forEach(function(it){ var n = it.nombre || it; var ex = lista.some(function(x){ return (x.nombre||x) == n; }); if(!ex) lista.push(it); });
+  return lista;
+}
+function guardarServiciosLocal(grupo, datos){
+  try{ localStorage.setItem("servicios"+grupo, JSON.stringify(datos)); }catch(e){}
+  guardarCache1B("1B_servicios_"+grupo, datos);
+}
+// ===== FIN 1B =====
+
+function sonarYEntrar(idAudio, urlAudio, urlDestino){
+  yaCambio = false;
+  var aud = document.getElementById(idAudio);
+  aud.src = urlAudio; aud.load();
+  aud.onended = function(){ if(!yaCambio){ yaCambio = true; window.location.href = urlDestino; } };
+  setTimeout(function(){ if(!yaCambio){ yaCambio = true; window.location.href = urlDestino; } }, 3000);
+  try{ aud.currentTime = 0; aud.play().catch(function(e){}); }catch(e){}
+}
+function irGrupo1(){ sonarYEntrar("audioGrupo1", URL_AUDIO_GRUPO1, URL_GRUPO1); }
+function irGrupo2(){ sonarYEntrar("audioGrupo2", URL_AUDIO_GRUPO2, URL_GRUPO2); }
+function irGrupo3(){ sonarYEntrar("audioGrupo3", URL_AUDIO_GRUPO3, URL_GRUPO3); }
+function sonarServicioRegistrado(){
+  var aud = document.getElementById("audioServicioRegistrado");
+  aud.src = URL_AUDIO_SERVICIO_REGISTRADO; aud.load();
+  try{ aud.currentTime = 0; aud.play().catch(function(e){}); }catch(e){}
+}
+function sonarServicioEliminado(){
+  if(!URL_AUDIO_SERVICIO_ELIMINADO || URL_AUDIO_SERVICIO_ELIMINADO.indexOf("AQUI VA") !== -1 || URL_AUDIO_SERVICIO_ELIMINADO.indexOf("http") === -1){ return; }
+  var aud = document.getElementById("audioServicioEliminado");
+  aud.src = URL_AUDIO_SERVICIO_ELIMINADO; aud.load();
+  try{ aud.currentTime = 0; aud.play().catch(function(e){}); }catch(e){}
+}
+function guardarServicio(){
+  var nombre = document.getElementById("nombreServicio").value.trim();
+  var grupo = document.getElementById("grupoServicio").value;
+  if(nombre == ""){ alert("Bro, escribe el nombre del servicio"); return; }
+  if(grupo == ""){ alert("Bro, selecciona el grupo"); return; }
+  var hojaDestino = "servicios" + grupo;
+  var payload = { action: "guardar", tipo: "servicios", grupoRegistro: grupo, nombre: nombre };
+  fetch(URL_SCRIPT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) }).catch(function(e){ encolarServ(payload); });
+  var datos = leerServiciosLocal(grupo);
+  datos.push({ nombre: nombre.toUpperCase(), grupo: grupo, fecha: new Date().toLocaleString() });
+  guardarServiciosLocal(grupo, datos);
+  sonarServicioRegistrado();
+  var m = document.getElementById("mensaje");
+  m.style.display = "block"; m.innerText = "✅ GUARDADO EN " + hojaDestino.toUpperCase() + ", BRO";
+  document.getElementById("nombreServicio").value = "";
+  setTimeout(function(){ m.style.display = "none"; }, 2500);
+}
+function mostrarListaEliminar(grupo, datos){
+  var lista = document.getElementById("listaEliminar");
+  var btn = document.getElementById("btnEliminar");
+  lista.innerHTML = "";
+  if(!datos || datos.length == 0){ lista.style.display = "block"; lista.innerHTML = "<div style='text-align:center; padding:10px;'>No hay servicios en Grupo " + grupo + ", Bro</div>"; btn.style.display = "none"; return; }
+  datos.forEach(function(item){
+    var nombre = item.nombre || item;
+    if(lista.querySelector('input[value="' + nombre.replace(/"/g,'') + '"]')) return;
+    var div = document.createElement("label"); div.className = "item-eliminar";
+    var check = document.createElement("input"); check.type = "checkbox"; check.value = nombre;
+    var span = document.createElement("span"); span.textContent = nombre;
+    div.appendChild(check); div.appendChild(span); lista.appendChild(div);
+  });
+  lista.style.display = "block"; btn.style.display = "block";
+}
+function cargarParaEliminar(){
+  var grupo = document.getElementById("grupoEliminar").value;
+  if(grupo == ""){ alert("Bro, selecciona el grupo a eliminar"); return; }
+  var lista = document.getElementById("listaEliminar");
+  lista.style.display = "block"; lista.innerHTML = "<div style='text-align:center; padding:10px;'>Cargando Grupo " + grupo + "... Bro</div>";
+  var datosLocal = leerServiciosLocal(grupo);
+  if(datosLocal.length) mostrarListaEliminar(grupo, datosLocal);
+  fetch(URL_SCRIPT + "?action=registros&tipo=servicios&grupo=" + grupo)
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      var datosSheet = res.registros || [];
+      var combinados = datosSheet.slice();
+      datosLocal.forEach(function(item){ var n = item.nombre || item; var existe = combinados.some(function(x){ return (x.nombre || x) == n; }); if(!existe) combinados.push(item); });
+      guardarServiciosLocal(grupo, combinados);
+      mostrarListaEliminar(grupo, combinados);
+    })
+    .catch(function(){ mostrarListaEliminar(grupo, datosLocal); });
+}
+function eliminarSeleccionados(){
+  var grupo = document.getElementById("grupoEliminar").value;
+  var checks = document.querySelectorAll("#listaEliminar input:checked");
+  if(checks.length == 0){ alert("Bro, selecciona al menos uno para eliminar"); return; }
+  var nombres = []; checks.forEach(function(c){ nombres.push(c.value); });
+  if(!confirm("Bro, ¿seguro que quieres eliminar " + nombres.length + " servicio(s) del Grupo " + grupo + "?")){ return; }
+  var payload = { action: "eliminar", tipo: "servicios", grupoRegistro: grupo, nombres: nombres };
+  fetch(URL_SCRIPT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) }).catch(function(e){ encolarServ(payload); });
+  var datos = leerServiciosLocal(grupo);
+  datos = datos.filter(function(item){ var n = item.nombre || item; return nombres.indexOf(n) === -1; });
+  guardarServiciosLocal(grupo, datos);
+  sonarServicioEliminado();
+  alert("Eliminado, Bro ✅");
+  cargarParaEliminar();
+}
+window.addEventListener("load", function(){ procesarColaServ(); });
+</script>
+
+<!-- ================= QUITADO PWA - 2/3 - LUZV1 - SERVICIOS ================= -->
+<!-- ESTO ERA PWA, BRO - TODO ESTO LO COMENTAMOS PARA QUE YA NO SEA PWA -->
+<!--
+<script>
+// ===== JS PARA QUE TRABAJE SIN WIFI - Felipe Jiménez =====
+// ===== SCRIPT VIEJO - COMENTADO POR SI FALLA EL NUEVO, BRO =====
+// Esta de servicios no tenía script viejo, Bro.
+// Si falla el nuevo, borras el nuevo y dejas este archivo sin SW, papa.
+// ===== FIN SCRIPT VIEJO, BRO =====
+// ===== SCRIPT NUEVO - PARA CHROME Y PARA INVENTOR, BRO =====
+// var esInventor = navigator.userAgent.includes('AppInventor') || !('serviceWorker' in navigator);
+// if (!esInventor) {
+//   window.addEventListener('load', function() {
+//     navigator.serviceWorker.register('sw.js').then(function(reg) {
+//       console.log('SW registrado, Bro:', reg.scope);
+//     }).catch(function(err) {
+//       console.log('SW falló, Bro:', err);
+//     });
+//   });
+// }
+// ===== FIN SCRIPT NUEVO, BRO =====
+</script>
+-->
+    </body>
+</html>
