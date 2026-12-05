@@ -128,10 +128,10 @@ function reproducirAudio(url, texto, estadoTexto, alTerminar){
   }
   audioActual = new Audio(url);
   audioActual.play().catch(()=>{
-    hablando = false;
+    // 👇 Si Kodular bloquea el audio al abrir, NO apagamos el espectro, Bro - lo dejamos sonando el tiempo de bienvenida
+    setTimeout(()=>{ hablando = false; if(alTerminar) alTerminar(); }, 3000);
     let v = new SpeechSynthesisUtterance(texto); v.lang='es-MX';
     speechSynthesis.speak(v);
-    if(alTerminar) alTerminar();
   });
   audioActual.onended = ()=>{
     hablando = false;
@@ -145,11 +145,19 @@ function mostrarReporte(html){
   setTimeout(()=>{ reporteEl.style.display='none'; }, 6000);
 }
 
-// 👇 BIENVENIDA - KODULAR - SOLO SUENA, NO MANDA MENSAJE 👇
+// 👇 ESPECTRO DE BIENVENIDA - REGRESADO, BRO - AHORA SI SE MUEVE AL ABRIR 👇
 function bienvenida(){
   if(bienvenidaSonada) return;
   bienvenidaSonada = true;
-  reproducirAudio(AUDIO_BIENVENIDA, "Hola ingeniero Felipe, bienvenido a LUZ.", "● LUZ EN ESPERA", null);
+  // 👇 Forzamos el espectro, Bro - aunque el audio tarde, la onda ya se mueve
+  hablando = true;
+  textoEl.innerText = "Hola ingeniero Felipe, bienvenido a LUZ.";
+  estadoEl.innerText = "● LUZ EN ESPERA";
+  reproducirAudio(AUDIO_BIENVENIDA, "Hola ingeniero Felipe, bienvenido a LUZ.", "● LUZ EN ESPERA", function(){
+    hablando = false;
+  });
+  // Respaldo, Bro - si el audio no termina, apagamos el espectro a los 4 seg
+  setTimeout(()=>{ hablando = false; }, 4000);
 }
 window.addEventListener('load', ()=>{ setTimeout(bienvenida, 600); });
 document.addEventListener('click', ()=>{ bienvenida(); }, {once:true});
@@ -176,9 +184,7 @@ function activarAI(){
 function salirApp(){
   btnSalir.classList.add('activo');
   reproducirAudio(AUDIO_SALIDA, "Hasta luego ingeniero Felipe, LUZ se despide.", "● LUZ SE DESPIDE", ()=>{
-    // Kodular lo escucha con WebViewStringChanged, Bro
     if(window.AppInventor){ try{ window.AppInventor.setWebViewString("CERRAR_APP"); }catch(e){} }
-    // Respaldo si estás en web
     setTimeout(()=>{ try{ window.close(); }catch(e){} }, 800);
   });
 }
