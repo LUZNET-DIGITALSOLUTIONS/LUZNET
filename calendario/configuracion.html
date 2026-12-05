@@ -237,7 +237,7 @@ function sonarYEntrar(idAudio, urlAudio, urlDestino){
   aud.src = urlAudio;
   aud.load();
   aud.onended = function(){ cambiarA(urlDestino); };
-  setTimeout(function(){ cambiarA(urlDestino); }, 3000);
+  setTimeout(function(){ cambiarA(urlDestino); }, 5000);
   try{
     aud.currentTime = 0;
     aud.play().catch(function(e){ console.log("Audio bloqueado"); });
