@@ -24,7 +24,6 @@
 html, body { margin:0; padding:0; width:100%; height:100%; height:100dvh; overflow:hidden; overscroll-behavior:none; position:fixed; top:0; left:0; touch-action:none; }
 body { display: flex; align-items: center; justify-content: center; width: 100%; height:100%; height:100dvh; Background-color:BLACK; background-size: 10%; flex-wrap: wrap; padding-top: 0; overflow:hidden; }
 .card { padding: 0px 0px 6px; border: 1px solid #FFFFFF; Background-color:BLACK; 
-
 box-shadow: 0 0 10px blue, 0 0 20px blue, 0 0 90px blue, inset 0 0 20px blue; position: relative; width: 270px; max-width:88vw; max-height:100dvh; border-radius: 5px; overflow: hidden; transition: .5s; margin: 0; min-height: auto; background-size: 300%; background-image: var(--gradient); -webkit-animation: bg-animation 30s infinite; animation: bg-animation 30s infinite; }
 @-webkit-keyframes bg-animation { 0% { background-position: left; } 50% { background-position: right; } 100% { background-position: left; } }
 @keyframes bg-animation { 0% { background-position: left; } 50% { background-position: right; } 100% { background-position: left; } }
@@ -71,7 +70,6 @@ H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
           <li><a href="javascript:void(0)" onclick="irGrupo1()">VER GRUPO 1</a></li>
           <li><a href="javascript:void(0)" onclick="irGrupo2()">VER GRUPO 2</a></li>
           <li><a href="javascript:void(0)" onclick="irGrupo3()">VER GRUPO 3</a></li>
-          <!-- INICIO FUERA, BRO - EN SU LUGAR SALIR, PAPA - CON AUDIO, CARNAL -->
           <li><a href="javascript:void(0)" onclick="salirApp()" class="salir">SALIR</a></li>
         </ul>
     <div style="border-top: 2px solid white; margin: 6px auto 0; padding-top: 5px; width: 90%;"></div>
@@ -98,7 +96,8 @@ H1,H2,A{ animation: animate 20s infinite linear; text-shadow: -1px 1px white; }
 <script>
 var URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzvr06FZ7vATePu_41HVRH_aUPigg-V8rUrU8ZK7yeAOxv72PO1X65nEb6EGlZ67mA/exec";
 var URL_AUDIO_SERVICIO_REGISTRADO = "https://dl.dropboxusercontent.com/scl/fi/oprf6bouyztbt3d9dzzt9/alta-de-servicios.mp3?rlkey=6vx8x0d8xkbgipwet92cvet8b&st=lu4szg3g";
-var URL_AUDIO_SERVICIO_ELIMINADO = "AQUI VA TU LINK DE AUDIO SERVICIO ELIMINADO, BRO";
+// 👇 AQUI VA TU LINK DE AUDIO SERVICIO ELIMINADO, BRO - CAMBIALO CUANDO LO TENGAS 👇
+var URL_AUDIO_SERVICIO_ELIMINADO = "https://dl.dropboxusercontent.com/scl/fi/tyjofe2luznxr7x5eq9ge/servicio-eliminado.mp3?rlkey=ij3dytcohc8zhjprwg0clufvb&st=n5j3hr0s";
 var URL_AUDIO_GRUPO1 = "https://dl.dropboxusercontent.com/scl/fi/4h9tn6hm2imazqcxz8mku/grupo1.mp3?rlkey=2agrg521if0efayurgmatow7v&st=tsambytk";
 var URL_AUDIO_GRUPO2 = "https://dl.dropboxusercontent.com/scl/fi/wcqya0zcd6tbtkwf7vvm1/grupo2.mp3?rlkey=te9supakofj6unxwwitt0tara&st=3s2mrqdv";
 var URL_AUDIO_GRUPO3 = "https://dl.dropboxusercontent.com/scl/fi/lxr6zjcs30kqpyc6mld4k/grupo3.mp3?rlkey=87y0f7wkmujr0kgn15un5m8qk&st=4ioe8auc";
@@ -139,7 +138,8 @@ function sonarYEntrar(idAudio, urlAudio, urlDestino){
   var aud = document.getElementById(idAudio);
   aud.src = urlAudio; aud.load();
   aud.onended = function(){ if(!yaCambio){ yaCambio = true; window.location.href = urlDestino; } };
-  setTimeout(function(){ if(!yaCambio){ yaCambio = true; window.location.href = urlDestino; } }, 3000);
+  // 5 SEGUNDOS, BRO - PARA QUE SUENE COMPLETO, PAPA
+  setTimeout(function(){ if(!yaCambio){ yaCambio = true; window.location.href = urlDestino; } }, 5000);
   try{ aud.currentTime = 0; aud.play().catch(function(e){}); }catch(e){}
 }
 function irGrupo1(){ sonarYEntrar("audioGrupo1", URL_AUDIO_GRUPO1, URL_GRUPO1); }
@@ -150,6 +150,7 @@ function sonarServicioRegistrado(){
   aud.src = URL_AUDIO_SERVICIO_REGISTRADO; aud.load();
   try{ aud.currentTime = 0; aud.play().catch(function(e){}); }catch(e){}
 }
+// 👇 AUDIO ELIMINAR - YA CONECTADO, BRO 👇
 function sonarServicioEliminado(){
   if(!URL_AUDIO_SERVICIO_ELIMINADO || URL_AUDIO_SERVICIO_ELIMINADO.indexOf("AQUI VA") !== -1 || URL_AUDIO_SERVICIO_ELIMINADO.indexOf("http") === -1){ return; }
   var aud = document.getElementById("audioServicioEliminado");
