@@ -1,1 +1,256 @@
 
+<!DOCTYPE html>
+<!-- creado por Felipe Jiménez - LUZ PRO GLASS - EFECTO SOL EN MEDIO - ENGRANE PRO -->
+<html lang="es">
+<head>
+<meta name="theme-color" content="#000000">
+<title>LUZ</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:#000000;
+    color:white; font-family:'Segoe UI', Arial, sans-serif;
+    height:100vh; height:100dvh; overflow:hidden; display:flex;
+    align-items:center; justify-content:center; position:fixed; top:0; left:0; width:100%;
+    touch-action:none; overscroll-behavior:none;
+  }
+  #cosmos{ position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+
+  .card{
+    position:relative; z-index:10; width:400px; max-width:92vw;
+    border-radius:28px; padding:58px 20px 36px; text-align:center;
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    border:1px solid rgba(255,255,255,0.18);
+    border-top:1px solid rgba(255,255,255,0.35);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.25);
+    overflow:hidden;
+  }
+  .card::before{
+    content:""; position:absolute; top:0; left:10%; right:10%; height:1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent);
+  }
+  .top-zone{
+    text-align:center;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    width:100%;
+    margin-bottom:10px;
+  }
+  .logo{
+    font-size:11px; letter-spacing:6px; color:#a78bfa; opacity:.95;
+    text-align:center; width:100%;
+  }
+  .luz-titulo{
+    font-size:11px; letter-spacing:6px; color:#a78bfa; opacity:.95;
+    text-align:center; width:100%;
+    margin-top:8px;
+    padding-left:6px;
+  }
+  /* 👇 LA BARRITA - MAS RAPIDA, BRO 👇 */
+  .espectro-wrap{
+    width:100%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    margin: 6px 0 18px;
+  }
+  .barra{
+    width:270px; max-width:85vw; height:5px;
+    background:#1e293b; border-radius:99px; overflow:hidden;
+  }
+  #progreso{
+    height:100%; width:0%;
+    background:linear-gradient(90deg,#6366f1,#ec4899,#f59e0b,#22c55e);
+    transition:width .12s;
+    margin:0 auto;
+  }
+  #textoLuz{
+    font-size:13px; color:#e9d5ff; text-shadow:0 0 15px #a855f7;
+    min-height:18px; margin-top:10px; padding:0 10px; text-align:center;
+  }
+  .menu{ list-style:none; display:flex; flex-direction:column; gap:16px; align-items:center; }
+  .menu li{ width:100%; display:flex; justify-content:center; }
+  .btn-luz{
+    border:1px solid rgba(255,255,255,0.35);
+    border-top:1px solid rgba(255,255,255,0.65);
+    cursor:pointer; font-weight:800; color:white;
+    padding:17px 22px; border-radius:50px; font-size:17px; width:270px; max-width:85vw;
+    background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 25px rgba(0,0,0,0.35);
+    transition: transform .1s;
+    text-decoration:none; display:flex; align-items:center; justify-content:center; gap:8px;
+    font-family:'Segoe UI', Arial, sans-serif; letter-spacing:1px;
+  }
+  .btn-luz:active{ transform:scale(.95); }
+  .btn-luz.salir{
+    background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c);
+    border:1px solid rgba(255,255,255,0.35);
+    border-top:1px solid rgba(255,255,255,0.65);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 25px rgba(0,0,0,0.35);
+  }
+  .engrane{
+    position:absolute; top:12px; right:12px; z-index:999; width:46px; height:46px; border-radius:50%;
+    background:rgba(255,255,255,0.16);
+    border:1.5px solid rgba(255,255,255,0.75);
+    border-top:1.5px solid rgba(255,255,255,0.95);
+    color:#ffffff; font-size:22px;
+    display:flex; align-items:center; justify-content:center; text-decoration:none;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 8px 18px rgba(0,0,0,0.35);
+  }
+  .engrane i{ animation:shape 3s infinite linear; text-shadow:0 0 8px rgba(255,255,255,0.6); }
+  .engrane:active{ transform:scale(.92); }
+  @keyframes shape { 0%{transform:rotate(0deg);} 100%{transform:rotate(360deg);} }
+</style>
+<body>
+
+<canvas id="cosmos"></canvas>
+
+<div class="card">
+  <a href="javascript:void(0)" onclick="irConfig()" class="engrane" title="Configuración"><i class="fa fa-cog"></i></a>
+
+  <div class="top-zone">
+    <div class="logo">✦ ASISTENTE PERSONAL ✦</div>
+    <div class="luz-titulo">✦ LUZ ✦</div>
+  </div>
+
+  <!-- 👇 AQUÍ VA LA BARRITA, BRO - EN MEDIO 👇 -->
+  <div class="espectro-wrap">
+    <div class="barra"><div id="progreso"></div></div>
+    <div id="textoLuz">Hola ingeniero Felipe, ¿a dónde vamos?</div>
+  </div>
+
+  <ul class="menu">
+    <li><a href="javascript:void(0)" onclick="irRoles()" class="btn-luz"> ROLES</a></li>
+    <li><a href="javascript:void(0)" onclick="salirApp()" class="btn-luz salir"> SALIR</a></li>
+  </ul>
+</div>
+
+<audio id="audioConfig" preload="auto"></audio>
+<audio id="audioDespedida" preload="auto"></audio>
+<audio id="audioBienvenida" preload="auto"></audio>
+
+<script>
+const cCosmos = document.getElementById('cosmos');
+const xCosmos = cCosmos.getContext('2d');
+let W, H, polvo = [];
+function resizeCosmos(){ W = cCosmos.width = window.innerWidth; H = cCosmos.height = window.innerHeight; }
+window.addEventListener('resize', resizeCosmos); resizeCosmos();
+let coloresPolvo = ['#6366f1','#ec4899','#f59e0b','#22c55e','#06b6d4','#a78bfa','#ffffff'];
+for(let i=0;i<130;i++){
+  polvo.push({ x: Math.random()*W, y: Math.random()*H, r: Math.random()*2.5+0.4, vx: (Math.random()-0.5)*0.45, vy: (Math.random()-0.5)*0.45, color: coloresPolvo[Math.floor(Math.random()*coloresPolvo.length)], parpadeo: Math.random()*Math.PI*2 });
+}
+function dibujarPolvo(){
+  requestAnimationFrame(dibujarPolvo);
+  xCosmos.clearRect(0,0,W,H);
+  polvo.forEach(p=>{
+    p.x += p.vx; p.y += p.vy; p.parpadeo += 0.05;
+    if(p.x<0) p.x=W; if(p.x>W) p.x=0; if(p.y<0) p.y=H; if(p.y>H) p.y=0;
+    let alpha = 0.4 + Math.abs(Math.sin(p.parpadeo))*0.6;
+    xCosmos.beginPath(); xCosmos.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    xCosmos.fillStyle = p.color; xCosmos.globalAlpha = alpha;
+    xCosmos.shadowColor = p.color; xCosmos.shadowBlur = 10; xCosmos.fill();
+    xCosmos.globalAlpha = 1; xCosmos.shadowBlur = 0;
+  });
+}
+dibujarPolvo();
+</script>
+
+<script>
+// ============================================================
+// 👇 LA BARRITA - MAS RAPIDA, CON MAS RITMO, BRO 👇
+// ============================================================
+const textoLuz = document.getElementById('textoLuz');
+const progresoEl = document.getElementById('progreso');
+let hablando = false;
+
+// Antes era cada 300ms, Bro - ahora es cada 120ms, por eso se siente más rápida
+setInterval(function(){
+  if(hablando){
+    progresoEl.style.width = (30 + Math.random()*70) + '%';
+  } else {
+    progresoEl.style.width = '0%';
+  }
+}, 120);
+
+// 👇 ESTA FUNCIÓN PRENDE LA BARRITA CON EL AUDIO, BRO 👇
+function hablarConAudio(audioEl, urlAudio, texto, alTerminar){
+  hablando = true;
+  textoLuz.innerText = texto;
+  audioEl.src = urlAudio; audioEl.load();
+  audioEl.onended = function(){
+    hablando = false;
+    progresoEl.style.width = '0%';
+    textoLuz.innerText = "Hola ingeniero Felipe, ¿a dónde vamos?";
+    if(alTerminar) alTerminar();
+  };
+  audioEl.play().catch(()=>{
+    setTimeout(()=>{ hablando = false; progresoEl.style.width = '0%'; if(alTerminar) alTerminar(); }, 2500);
+  });
+}
+</script>
+
+<script>
+var URL_CONFIG = "configuracion.html";
+var URL_AUDIO = "https://dl.dropboxusercontent.com/scl/fi/49r5qrc8wh6ur3m6v0wnt/configuraci-n.mp3?rlkey=7rc3we5fo6e77jxcrth402dxt&st=4srxvo5r";
+var URL_AUDIO_DESPEDIDA = "https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
+var URL_AUDIO_BIENVENIDA = "https://dl.dropboxusercontent.com/scl/fi/a1k7eam106y8nxmrhwnkm/bienvenida.mp3?rlkey=62ye9fj8a9zulsal6fid01vht&st=8l82w2z9";
+var yaCambio = false;
+function cambiar(){
+  if(!yaCambio){ yaCambio = true;
+    if(window.AppInventor){ try{ window.AppInventor.setWebViewString("IR_CONFIG|"+URL_CONFIG); return; }catch(e){} }
+    window.location.href = URL_CONFIG;
+  }
+}
+function irConfig(){
+  try{
+    var aud = document.getElementById("audioConfig");
+    hablarConAudio(aud, URL_AUDIO, "Abriendo configuración, ingeniero...", function(){ cambiar(); });
+    setTimeout(cambiar, 3000);
+  }catch(e){ cambiar(); }
+}
+var yaVaRoles = false;
+function irRoles(){
+  if(yaVaRoles) return; yaVaRoles = true;
+  try{
+    var audB = document.getElementById("audioBienvenida");
+    hablarConAudio(audB, URL_AUDIO_BIENVENIDA, "Vamos a Roles, ingeniero Felipe...", function(){ irAGrupos(); });
+    setTimeout(irAGrupos, 4000);
+  }catch(e){ irAGrupos(); }
+}
+function irAGrupos(){
+  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("IR_GRUPOS|grupos.html"); return; }catch(e){} }
+  window.location.href = "grupos.html";
+}
+var yaSalio = false;
+function salirApp(){
+  if(yaSalio) return; yaSalio = true;
+  try{
+    var aud2 = document.getElementById("audioDespedida");
+    hablarConAudio(aud2, URL_AUDIO_DESPEDIDA, "Hasta luego ingeniero, LUZ se despide...", function(){ cerrarAppSinVentana(); });
+    setTimeout(cerrarAppSinVentana, 6000);
+  }catch(e){ cerrarAppSinVentana(); }
+}
+function cerrarAppSinVentana(){
+  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("CERRAR_APP"); return; }catch(e){} }
+  try{ window.open('', '_self').close(); }catch(e){}
+  try{ window.close(); }catch(e){}
+  setTimeout(function(){
+    document.body.innerHTML = `<div style="background:black; width:100%; height:100vh; height:100dvh; overflow:hidden;"></div>`;
+    document.title = "";
+  }, 400);
+}
+document.addEventListener('touchmove', function(e){ e.preventDefault(); }, {passive:false});
+</script>
+<script>
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+</script>
+</body>
+</html>
