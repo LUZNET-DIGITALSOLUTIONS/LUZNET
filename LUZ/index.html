@@ -43,7 +43,7 @@
   .btn-luz.activo{ box-shadow:0 0 40px #22c55e; outline:2px solid #22c55e; }
   #estado{ font-size:12px; letter-spacing:2px; color:#94a3b8; margin-top:12px; text-transform:uppercase; }
   .barra{ width:220px; height:4px; background:#1e293b; border-radius:99px; overflow:hidden; margin-top:8px; }
-  #progreso{ height:100%; width:0%; background:linear-gradient(90deg,#6366f1,#ec4899,#f59e0b,#22c55e); transition:width .3s; }
+  #progreso{ height:100%; width:0%; background:linear-gradient(90deg,#6366f1,#ec4899,#f59e0b,#22c55e); transition:width .12s; }
   .footer{ position:absolute; bottom:14px; font-size:11px; color:#475569; letter-spacing:2px; }
 </style>
 </head>
@@ -83,18 +83,11 @@ const btnManual = document.getElementById('btnManual');
 const btnAI = document.getElementById('btnAI');
 const btnSalir = document.getElementById('btnSalir');
 
-// =================================================================
-// 👇👇👇 AQUÍ VAN LOS 4 AUDIOS, BRO - SOLO AQUÍ, NO EN OTRO LADO 👇👇👇
-// =================================================================
 const AUDIO_BIENVENIDA = "https://dl.dropboxusercontent.com/scl/fi/a1k7eam106y8nxmrhwnkm/bienvenida.mp3?rlkey=62ye9fj8a9zulsal6fid01vht&st=8l82w2z9";
 const AUDIO_MANUAL = "https://dl.dropboxusercontent.com/scl/fi/3dsyg2ioourwroc5cmbnc/modo-manual.mp3?rlkey=9fdiff8tae3reoflux8gizrit&st=tmjnm5fc";
 const AUDIO_AI = "https://dl.dropboxusercontent.com/scl/fi/9g851jjj77we9dqh8i359/modo-ia.mp3?rlkey=5u9igge5dnqlgh1rt7yv88bdf&st=ymq35n09";
 const AUDIO_SALIDA = "https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
-// 👇 AUDIO GRUPOS - NUEVO, BRO - LISTO PARA USAR 👇
-const AUDIO_GRUPOS = "https://dl.dropboxusercontent.com/scl/fi/nt4i2suivmea0ocetcn2r/grupos.mp3?rlkey=37cz9p21z2ur4ftgqgo70jw1r&st=7wgxrchy";
-
 const URL_CALENDARIO = "inicio.html";
-// =================================================================
 
 let hablando = false, escuchando = false;
 let nivel = 8, objetivo = 8, t = 0;
@@ -123,7 +116,6 @@ function dibujar(){
 }
 dibujar();
 
-// 👇 ESTA FUNCIÓN HACE QUE EL ESPECTRO SE MUEVA COMO SI HABLARA MIENTRAS SUENA EL AUDIO - CORREGIDA, BRO 👇
 function reproducirAudio(url, texto, estadoTexto, alTerminar){
   if(audioActual){ audioActual.pause(); audioActual = null; }
   textoEl.innerText = texto;
@@ -135,10 +127,11 @@ function reproducirAudio(url, texto, estadoTexto, alTerminar){
     speechSynthesis.speak(v); return;
   }
   audioActual = new Audio(url);
-  // 👇 NO APAGAMOS EL ESPECTRO AL INSTANTE SI EL NAVEGADOR BLOQUEA EL PLAY, BRO 👇
   audioActual.play().catch(()=>{
-    // Si lo bloqueó, dejamos el espectro encendido 2.5 seg para que se vea, Bro
-    setTimeout(()=>{ hablando = false; if(alTerminar) alTerminar(); }, 2500);
+    hablando = false;
+    let v = new SpeechSynthesisUtterance(texto); v.lang='es-MX';
+    speechSynthesis.speak(v);
+    if(alTerminar) alTerminar();
   });
   audioActual.onended = ()=>{
     hablando = false;
@@ -152,40 +145,22 @@ function mostrarReporte(html){
   setTimeout(()=>{ reporteEl.style.display='none'; }, 6000);
 }
 
-// 👇 BIENVENIDA - SE ACTIVA SOLA AL ABRIR, BRO - CON ESPECTRO Y REINTENTO, PAPA 👇
+// 👇 BIENVENIDA - KODULAR - SOLO SUENA, NO MANDA MENSAJE 👇
 function bienvenida(){
   if(bienvenidaSonada) return;
-  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("LUZ_ABRIO"); }catch(e){} }
-  // 👇 PRENDEMOS EL ESPECTRO ANTES DE QUE SUENE, BRO - ASI SI SE MUEVE, PAPA 👇
-  hablando = true;
-  textoEl.innerText = "Hola ingeniero Felipe, bienvenido a LUZ.";
-  estadoEl.innerText = "● LUZ EN ESPERA"; estadoEl.style.color = "#f59e0b";
-  reproducirAudio(AUDIO_BIENVENIDA, "Hola ingeniero Felipe, bienvenido a LUZ.", "● LUZ EN ESPERA", ()=>{
-    bienvenidaSonada = true;
-  });
-  // Si sí sonó, lo marcamos, Bro
-  setTimeout(()=>{
-    if(audioActual && !audioActual.paused){
-      bienvenidaSonada = true;
-    }
-  }, 800);
+  bienvenidaSonada = true;
+  reproducirAudio(AUDIO_BIENVENIDA, "Hola ingeniero Felipe, bienvenido a LUZ.", "● LUZ EN ESPERA", null);
 }
 window.addEventListener('load', ()=>{ setTimeout(bienvenida, 600); });
-// 👇 ESTE CLICK DESBLOQUEA EL AUDIO, BRO - SI NO SONÓ AL ABRIR, AQUÍ REINTENTA, PAPA 👇
-document.addEventListener('click', ()=>{ 
-  if(!bienvenidaSonada) bienvenida(); 
-});
+document.addEventListener('click', ()=>{ bienvenida(); }, {once:true});
 
+// 👇 CORREGIDO PARA KODULAR - ABRE DIRECTO, SIN ESPERAR BLOQUES 👇
 function activarManual(){
   btnManual.classList.add('activo'); btnAI.classList.remove('activo');
   reproducirAudio(AUDIO_MANUAL, "Modo manual activado, ingeniero Felipe.", "● MODO MANUAL ACTIVADO", ()=>{
     mostrarReporte("📅 <b>Modo Manual activado</b><br>Te llevo al calendario...");
     setTimeout(()=>{
-      if(window.AppInventor){
-        try{ window.AppInventor.setWebViewString("IR_CALENDARIO|"+URL_CALENDARIO); }catch(e){}
-      } else {
-        window.location.href = URL_CALENDARIO;
-      }
+      window.location.href = URL_CALENDARIO;
     }, 800);
   });
 }
@@ -197,25 +172,21 @@ function activarAI(){
   });
 }
 
+// 👇 SALIR - KODULAR - MANDA CERRAR_APP PARA QUE KODULAR CIERRE CON BLOQUES 👇
 function salirApp(){
   btnSalir.classList.add('activo');
   reproducirAudio(AUDIO_SALIDA, "Hasta luego ingeniero Felipe, LUZ se despide.", "● LUZ SE DESPIDE", ()=>{
-    if(window.AppInventor){
-      try{ window.AppInventor.setWebViewString("CERRAR_APP"); }catch(e){}
-    } else {
-      alert("Hasta luego, ingeniero. LUZ se despide.");
-    }
+    // Kodular lo escucha con WebViewStringChanged, Bro
+    if(window.AppInventor){ try{ window.AppInventor.setWebViewString("CERRAR_APP"); }catch(e){} }
+    // Respaldo si estás en web
+    setTimeout(()=>{ try{ window.close(); }catch(e){} }, 800);
   });
 }
 
 function escuchar(){
   if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){
-    if(window.AppInventor){
-      textoEl.innerText = "Háblame, ingeniero... Kodular te está escuchando";
-      estadoEl.innerText = "● ESCUCHÁNDOTE... HABLA"; estadoEl.style.color="#06b6d4";
-      return;
-    }
-    alert('Usa Chrome en tu cel para el micrófono');
+    textoEl.innerText = "Háblame, ingeniero... Kodular te está escuchando";
+    estadoEl.innerText = "● ESCUCHÁNDOTE... HABLA"; estadoEl.style.color="#06b6d4";
     return;
   }
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
