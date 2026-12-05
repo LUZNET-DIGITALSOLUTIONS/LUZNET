@@ -240,7 +240,7 @@ function sonarYEntrar(idAudio, urlAudio, urlDestino){
   aud.load();
   aud.onended = function(){ cambiarA(urlDestino); };
   // Si no suena, entra a los 3 segundos para que no se trabe
-  setTimeout(function(){ cambiarA(urlDestino); }, 3000);
+  setTimeout(function(){ cambiarA(urlDestino); }, 5000);
   try{
     aud.currentTime = 0;
     aud.play().catch(function(e){ console.log("Audio bloqueado"); });
