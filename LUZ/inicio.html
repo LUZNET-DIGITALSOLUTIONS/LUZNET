@@ -21,7 +21,6 @@
     touch-action:none; overscroll-behavior:none;
   }
   #cosmos{ position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
-
   .card{
     position:relative; z-index:10; width:400px; max-width:92vw;
     border-radius:28px; padding:58px 20px 36px; text-align:center;
@@ -53,7 +52,6 @@
     margin-top:8px;
     padding-left:6px;
   }
-  /* 👇 LA BARRITA - MAS RAPIDA, BRO 👇 */
   .espectro-wrap{
     width:100%;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -121,7 +119,6 @@
     <div class="luz-titulo">✦ INICIO ✦</div>
   </div>
 
-  <!-- 👇 AQUÍ VA LA BARRITA, BRO - EN MEDIO 👇 -->
   <div class="espectro-wrap">
     <div class="barra"><div id="progreso"></div></div>
     <div id="textoLuz">Hola ingeniero Felipe, ¿a dónde vamos?</div>
@@ -129,6 +126,7 @@
 
   <ul class="menu">
     <li><a href="javascript:void(0)" onclick="irRoles()" class="btn-luz"> ROLES</a></li>
+    <li><a href="javascript:void(0)" onclick="irInicio()" class="btn-luz"> INICIO</a></li>
     <li><a href="javascript:void(0)" onclick="salirApp()" class="btn-luz salir"> SALIR</a></li>
   </ul>
 </div>
@@ -136,6 +134,7 @@
 <audio id="audioConfig" preload="auto"></audio>
 <audio id="audioDespedida" preload="auto"></audio>
 <audio id="audioBienvenida" preload="auto"></audio>
+<!-- <audio id="audioInicio" preload="auto"></audio> 👈 AUDIO INICIO COMENTADO, BRO - NO SE USA, PARA QUE NO SE EMPALME, BRO -->
 
 <script>
 const cCosmos = document.getElementById('cosmos');
@@ -164,14 +163,9 @@ dibujarPolvo();
 </script>
 
 <script>
-// ============================================================
-// 👇 LA BARRITA - MAS RAPIDA, CON MAS RITMO, BRO 👇
-// ============================================================
 const textoLuz = document.getElementById('textoLuz');
 const progresoEl = document.getElementById('progreso');
 let hablando = false;
-
-// Antes era cada 300ms, Bro - ahora es cada 120ms, por eso se siente más rápida
 setInterval(function(){
   if(hablando){
     progresoEl.style.width = (30 + Math.random()*70) + '%';
@@ -179,8 +173,6 @@ setInterval(function(){
     progresoEl.style.width = '0%';
   }
 }, 120);
-
-// 👇 ESTA FUNCIÓN PRENDE LA BARRITA CON EL AUDIO, BRO 👇
 function hablarConAudio(audioEl, urlAudio, texto, alTerminar){
   hablando = true;
   textoLuz.innerText = texto;
@@ -202,8 +194,8 @@ var URL_CONFIG = "configuracion.html";
 var URL_AUDIO = "https://dl.dropboxusercontent.com/scl/fi/49r5qrc8wh6ur3m6v0wnt/configuraci-n.mp3?rlkey=7rc3we5fo6e77jxcrth402dxt&st=4srxvo5r";
 var URL_AUDIO_DESPEDIDA = "https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
 var URL_AUDIO_BIENVENIDA = "https://dl.dropboxusercontent.com/scl/fi/nt4i2suivmea0ocetcn2r/grupos.mp3?rlkey=37cz9p21z2ur4ftgqgo70jw1r&st=dfzzh3ae";
+// var URL_AUDIO_INICIO = "..."; 👈 COMENTADO, BRO - NO SE USA AUDIO EN INICIO, BRO
 var yaCambio = false;
-// 👇 MODIFICACION KODULAR - SIN RETURN, BRO - AVISA Y TAMBIEN ABRE 👇
 function cambiar(){
   if(!yaCambio){ yaCambio = true;
     if(window.AppInventor){ try{ window.AppInventor.setWebViewString("IR_CONFIG|"+URL_CONFIG); }catch(e){} }
@@ -217,6 +209,44 @@ function irConfig(){
     setTimeout(cambiar, 3000);
   }catch(e){ cambiar(); }
 }
+
+// 👇 BOTON INICIO - SOLO TEXT TO SPEECH, SIN AUDIO, BRO - PARA QUE NO SE EMPALME, BRO 👇
+var yaVaInicio = false;
+function irInicio(){
+  if(yaVaInicio) return; yaVaInicio = true;
+
+  // Apaga audios por si alguno quedó sonando, Bro
+  try{
+    document.getElementById("audioBienvenida").pause();
+    document.getElementById("audioConfig").pause();
+    document.getElementById("audioDespedida").pause();
+  }catch(e){}
+
+  // Texto que va a decir, Bro
+  textoLuz.innerText = "Regresando al menú principal, ingeniero...";
+  hablando = true;
+  progresoEl.style.width = '60%';
+
+  // Si estás en Kodular, Bro, que hable Kodular, Bro
+  if(window.AppInventor){
+    try{ window.AppInventor.setWebViewString("HABLAR|Regresando al menú principal, ingeniero"); }catch(e){}
+  } else {
+    // Si estás en PWA de Chrome, Bro, usa la voz del navegador, Bro - NO MP3, Bro
+    try{
+      var voz = new SpeechSynthesisUtterance("Regresando al menú principal, ingeniero");
+      voz.lang = "es-MX";
+      speechSynthesis.speak(voz);
+    }catch(e){}
+  }
+
+  setTimeout(function(){
+    hablando = false;
+    progresoEl.style.width = '0%';
+    textoLuz.innerText = "Hola ingeniero Felipe, ¿a dónde vamos?";
+    yaVaInicio = false;
+  }, 2500);
+}
+
 var yaVaRoles = false;
 function irRoles(){
   if(yaVaRoles) return; yaVaRoles = true;
@@ -226,7 +256,6 @@ function irRoles(){
     setTimeout(irAGrupos, 4000);
   }catch(e){ irAGrupos(); }
 }
-// 👇 MODIFICACION KODULAR - SIN RETURN, BRO - AVISA Y TAMBIEN ABRE 👇
 function irAGrupos(){
   if(window.AppInventor){ try{ window.AppInventor.setWebViewString("IR_GRUPOS|grupos.html"); }catch(e){} }
   window.location.href = "grupos.html";
@@ -240,7 +269,6 @@ function salirApp(){
     setTimeout(cerrarAppSinVentana, 6000);
   }catch(e){ cerrarAppSinVentana(); }
 }
-// 👇 MODIFICACION KODULAR - SIN RETURN, BRO - AVISA Y TAMBIEN CIERRA / PONE NEGRO 👇
 function cerrarAppSinVentana(){
   if(window.AppInventor){ try{ window.AppInventor.setWebViewString("CERRAR_APP"); }catch(e){} }
   try{ window.open('', '_self').close(); }catch(e){}
