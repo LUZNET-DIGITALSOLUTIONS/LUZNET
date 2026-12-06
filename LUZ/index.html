@@ -105,7 +105,11 @@ function dibujar(){
     nucleo.style.width = (90 + nivel)+'px'; nucleo.style.height = (90 + nivel)+'px'; nucleo.style.opacity = 1;
     progresoEl.style.width = (40 + Math.random()*60)+'%';
   } else if(escuchando){
-    objetivo = 28 + Math.sin(t*3)*12; nucleo.style.opacity = .6; progresoEl.style.width = '18%';
+    // 👇 ARREGLADO, BRO - AHORA SÍ SE MUEVE CUANDO ESCUCHA, BRO - MÁS FUERTE, BRO 👇
+    objetivo = 55 + Math.sin(t*3)*35 + Math.random()*20;
+    nucleo.style.width = (90 + nivel)+'px'; nucleo.style.height = (90 + nivel)+'px';
+    nucleo.style.opacity = .85;
+    progresoEl.style.width = (30 + Math.random()*40)+'%';
   } else {
     objetivo = 10 + Math.sin(t)*4; nucleo.style.width = '80px'; nucleo.style.height='80px'; nucleo.style.opacity = .45; progresoEl.style.width = '0%';
   }
@@ -128,7 +132,6 @@ function reproducirAudio(url, texto, estadoTexto, alTerminar){
   }
   audioActual = new Audio(url);
   audioActual.play().catch(()=>{
-    // 👇 Si Kodular bloquea el audio al abrir, NO apagamos el espectro, Bro - lo dejamos sonando el tiempo de bienvenida
     setTimeout(()=>{ hablando = false; if(alTerminar) alTerminar(); }, 3000);
     let v = new SpeechSynthesisUtterance(texto); v.lang='es-MX';
     speechSynthesis.speak(v);
@@ -149,14 +152,12 @@ function mostrarReporte(html){
 function bienvenida(){
   if(bienvenidaSonada) return;
   bienvenidaSonada = true;
-  // 👇 Forzamos el espectro, Bro - aunque el audio tarde, la onda ya se mueve
   hablando = true;
   textoEl.innerText = "Hola ingeniero Felipe, bienvenido a LUZ.";
   estadoEl.innerText = "● LUZ EN ESPERA";
   reproducirAudio(AUDIO_BIENVENIDA, "Hola ingeniero Felipe, bienvenido a LUZ.", "● LUZ EN ESPERA", function(){
     hablando = false;
   });
-  // Respaldo, Bro - si el audio no termina, apagamos el espectro a los 4 seg
   setTimeout(()=>{ hablando = false; }, 4000);
 }
 window.addEventListener('load', ()=>{ setTimeout(bienvenida, 600); });
@@ -173,8 +174,11 @@ function activarManual(){
   });
 }
 
+// 👇 MODO LUZ IA - ARREGLADO, BRO - PRENDE EL ESPECTRO DESDE YA, BRO 👇
 function activarAI(){
   btnAI.classList.add('activo'); btnManual.classList.remove('activo');
+  escuchando = true;
+  hablando = false;
   reproducirAudio(AUDIO_AI, "Modo LUZ IA activado, ingeniero Felipe. Te escucho.", "● MODO LUZ IA ACTIVADO", ()=>{
     escuchar();
   });
@@ -189,15 +193,23 @@ function salirApp(){
   });
 }
 
+// 👇 ESCUCHAR - ARREGLADO, BRO - AHORA SÍ PRENDE EL ESPECTRO EN KODULAR, BRO 👇
 function escuchar(){
+  escuchando = true;
+  hablando = false;
+  estadoEl.innerText = "● ESCUCHÁNDOTE... HABLA"; estadoEl.style.color = "#06b6d4";
+  textoEl.innerText = "Te estoy escuchando...";
+
   if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){
     textoEl.innerText = "Háblame, ingeniero... Kodular te está escuchando";
-    estadoEl.innerText = "● ESCUCHÁNDOTE... HABLA"; estadoEl.style.color="#06b6d4";
+    estadoEl.innerText = "● ESCUCHÁNDOTE... HABLA"; estadoEl.style.color = "#06b6d4";
+    // 👇 NO hacemos return apagando el espectro, Bro - lo dejamos prendido, Bro
+    // En Kodular, Bro, el que escucha es Kodular con bloques, Bro, no el navegador, Bro
     return;
   }
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   const rec = new Rec(); rec.lang='es-MX'; rec.interimResults=false;
-  escuchando=true; estadoEl.innerText="● ESCUCHÁNDOTE... HABLA"; estadoEl.style.color="#06b6d4";
+  escuchando = true; estadoEl.innerText="● ESCUCHÁNDOTE... HABLA"; estadoEl.style.color="#06b6d4";
   textoEl.innerText="Te estoy escuchando...";
   rec.onresult = (e)=>{
     let dicho = e.results[0][0].transcript;
@@ -207,7 +219,10 @@ function escuchar(){
     else if(dicho.toLowerCase().includes("salir") || dicho.toLowerCase().includes("cerrar")) salirApp();
     else reproducirAudio(AUDIO_AI, "Te escuché: "+dicho, "● LUZ ESTÁ HABLANDO", ()=>{ escuchar(); });
   };
-  rec.onerror = ()=>{ escuchando=false; estadoEl.innerText="● LUZ EN ESPERA"; btnAI.classList.remove('activo'); };
+  rec.onerror = ()=>{
+    escuchando = true; // 👇 Aunque falle, Bro, dejamos el espectro prendido, Bro
+    estadoEl.innerText = "● ESCUCHÁNDOTE... HABLA";
+  };
   rec.start();
 }
 </script>
