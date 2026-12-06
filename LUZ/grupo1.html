@@ -14,7 +14,6 @@
 html, body { margin:0; padding:0; width:100%; height:100%; height:100dvh; overflow:hidden; overscroll-behavior:none; }
 body { display:flex; align-items:center; justify-content:center; height:100%; height:100dvh; background:#000000; overflow:hidden; position:fixed; top:0; left:0; width:100%; touch-action:none; color:white; }
 #cosmos{ position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
-/* 👇 ARREGLO SIN SCROLL - TODO COMPLETO, BRO 👇 */
 .card { position:relative; z-index:10; width:100%; max-width:400px; height:100dvh; max-height:100dvh; min-height:0; text-align:center; border-radius:0; padding:6px 10px 6px; background: rgba(255,255,255,0.04); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); border:1px solid rgba(255,255,255,0.18); border-top:1px solid rgba(255,255,255,0.35); box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.25); overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; }
 .card::before{ content:""; position:absolute; top:0; left:10%; right:10%; height:1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent); }
 .titulo { color:#e9d5ff; font-size:15px; text-transform:uppercase; margin:0; text-shadow:0 0 15px #a855f7; letter-spacing:2px; }
@@ -45,16 +44,38 @@ td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !
 .btn.salir { background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c) !important; width:100%; flex:none; padding:8px; font-size:15px; font-weight:800; min-height:38px; letter-spacing:1px; }
 #nombreConsulta { line-height:1; font-size:18px; color:white; text-shadow:0 0 15px #a855f7; }
 #nombreConsulta span { display:block; }
-.modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); justify-content:center; align-items:center; z-index:99; }
-.modal-caja { background:white; color:black; width:90%; max-width:340px; padding:16px; border-radius:10px; text-align:left; max-height:85vh; overflow-y:auto; touch-action:pan-y; }
-.modal-caja h3 { text-align:center; margin-bottom:10px; }
-.modal-caja label { font-size:14px; font-weight:bold; }
-.modal-caja input, .modal-caja select { width:100%; padding:8px; margin:5px 0 12px 0; border:1px solid #ccc; border-radius:5px; font-size:15px; }
-.lista-item { background:#f5f5f5; border:1px solid #ddd; border-radius:8px; padding:8px; margin-bottom:8px; font-size:14px; color:black; }
+.modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); justify-content:center; align-items:center; z-index:99; }
+.modal-caja { background: rgba(255,255,255,0.08); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color:white; width:92%; max-width:340px; padding:18px 14px 14px; border-radius:28px; text-align:left; max-height:88vh; overflow-y:auto; touch-action:pan-y; border:1px solid rgba(255,255,255,0.22); border-top:1px solid rgba(255,255,255,0.45); box-shadow: 0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.25); position:relative; overflow:visible; }
+.modal-caja::before{ content:""; position:absolute; top:0; left:10%; right:10%; height:1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent); }
+.modal-caja h3 { text-align:center; margin-bottom:12px; color:#e9d5ff; text-shadow:0 0 15px #a855f7; letter-spacing:1px; font-size:17px; text-transform:uppercase; }
+.modal-caja label { font-size:13px; font-weight:700; color:#e9d5ff; letter-spacing:0.5px; display:block; margin-top:2px; }
+.modal-caja p { color:#e9d5ff; }
+/* 👇 FRANJA BLANCA SUTIL, BRO - YA NO VERDE GRUESA, BRO 👇 */
+.lista-item { background: rgba(255,255,255,0.08); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border:1px solid rgba(255,255,255,0.22); border-left:2px solid rgba(255,255,255,0.65); border-radius:14px; padding:10px; margin-bottom:8px; font-size:14px; color:white; box-shadow: inset 0 1px 0 rgba(255,255,255,0.15); }
+.lista-item b { color:white; }
+.lista-item small { color:#c4b5fd; }
+.btn-modal { width:100%; flex:none; margin-bottom:8px; padding:11px 8px; font-size:14px; }
+.btn-modal-row { flex:1; padding:10px 4px; font-size:13px; }
+/* 👇 BOTON BORRAR MAS CHICO, BRO - NO ROMPE ESTETICA, BRO 👇 */
+.btn-borrar{ width:auto; min-width:120px; padding:7px 18px; font-size:12px; margin:8px auto 0 auto; display:block; }
 .leyenda { display:flex; gap:5px; justify-content:center; margin-top:3px; font-size:9px; color:white; flex-wrap:wrap; }
 .leyenda span { padding:2px 6px; border-radius:10px; font-weight:bold; white-space:nowrap; }
 .logo{ font-size:11px; letter-spacing:6px; color:#a78bfa; opacity:.95; text-align:center; width:100%; }
 .luz-titulo{ font-size:11px; letter-spacing:6px; color:#a78bfa; opacity:.95; text-align:center; width:100%; margin-top:2px; padding-left:6px; }
+.cs-wrap{ position:relative; margin:5px 0 12px 0; }
+.cs-btn{ width:100%; padding:10px 12px; border-radius:14px; font-size:15px; text-align:left; display:flex; justify-content:space-between; align-items:center; cursor:pointer; background: rgba(0,0,0,0.35); color:white; border:1px solid rgba(255,255,255,0.35); border-top:1px solid rgba(255,255,255,0.6); }
+.cs-btn span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cs-btn b{ background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c); -webkit-background-clip: text; background-clip: text; color: transparent; font-size:20px; font-weight:900; line-height:1; transition: transform .2s; }
+.cs-wrap.abierto .cs-btn b{ transform: rotate(180deg); }
+.cs-lista{ display:none; position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:50; border-radius:16px; overflow:hidden; padding:6px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.25); background: #1e1b2e; max-height:220px; overflow-y:auto; }
+.cs-wrap.abierto .cs-lista{ display:block; }
+.cs-opcion{ display:flex; justify-content:space-between; align-items:center; padding:13px 12px; font-size:16px; font-weight:700; cursor:pointer; border-radius:12px; border-bottom:1px solid rgba(255,255,255,0.12); color:white; }
+.cs-opcion:last-child{ border-bottom:none; }
+.cs-opcion:active{ background: rgba(124,58,237,0.25); }
+.cs-opcion .radio{ width:22px; height:22px; border:2px solid #888; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; }
+.cs-opcion.sel .radio{ border-color:#db2777; }
+.cs-opcion.sel .radio::after{ content:""; width:12px; height:12px; border-radius:50%; background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c); display:block; }
+.cs-opcion.placeholder{ opacity:0.55; font-weight:400; }
 </style>
 </head>
 <body>
@@ -94,10 +115,54 @@ td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !
     <button class="btn salir" onclick="salirApp()">SALIR</button>
   </div>
 </div>
-<div class="modal" id="modalGuardar"><div class="modal-caja"><h3 id="tituloModal">TIEMPO EXTRA</h3><label>Servicio</label><select id="servicio"><option value="" disabled selected>Cargando servicios... Bro</option></select><label>Turno del extra</label><select id="turnoExtra"><option value="" disabled selected>Selecciona turno...</option><option value="dia">DÍA ☀️</option><option value="noche">NOCHE 🌙</option></select><label>Motivo</label><select id="motivo"><option value="" disabled selected>Selecciona motivo...</option><option value="500">500</option><option value="ARREGLO">ARREGLO</option><option value="ADELANTO">ADELANTO</option></select><div style="display:flex; gap:8px;"><button class="btn" onclick="guardarExtra()" style="background:black;">GUARDAR</button><button class="btn" onclick="borrarExtra()" style="background:#c00;">BORRAR</button><button class="btn" onclick="cerrarModal()" style="background:#555;">CERRAR</button></div></div></div>
-<div class="modal" id="modalPagado"><div class="modal-caja" style="text-align:center;"><h3 id="tituloPagado">EXTRA REALIZADO</h3><p id="textoPagado" style="font-size:14px; margin-bottom:12px;"></p><button class="btn" onclick="marcarComoPagado()" style="background:#2563eb; width:100%; margin-bottom:8px; font-weight:bold;">🔵 SÍ, YA ME LO PAGARON</button><button class="btn" onclick="regresarAPendiente()" style="background:#22c55e; width:100%; margin-bottom:8px;">🟢 TODAVÍA NO ME LO PAGAN</button><button class="btn" onclick="editarExtraDesdePagado()" style="background:black; width:100%; margin-bottom:8px;">✏️ EDITAR DATOS DEL EXTRA</button><button class="btn" onclick="cerrarModal()" style="background:#555; width:100%;">CERRAR</button></div></div>
-<div class="modal" id="modalLista"><div class="modal-caja"><h3>⭐ TIEMPOS EXTRAS GUARDADOS</h3><div id="contenidoLista"></div><button class="btn" onclick="descargarListaImagen()" style="background:#0a7a2e; width:100%; margin-top:10px;">📸 VER COMO IMAGEN</button><button class="btn" onclick="borrarPagados()" style="background:#2563eb; width:100%; margin-top:8px;">✂️ CORTAR Y PEGAR PAGADOS (AZULES)</button><button class="btn" onclick="verHistorial()" style="background:#7c3aed; width:100%; margin-top:8px;">📚 VER HISTORIAL PAGADOS</button><button class="btn" onclick="cerrarModal()" style="background:black; width:100%; margin-top:8px;">CERRAR</button></div></div>
-<div class="modal" id="modalImagen"><div class="modal-caja" style="text-align:center;"><h3>📸 TU LISTA COMO IMAGEN</h3><p style="font-size:13px; margin-bottom:10px;">Mantén presionada la imagen para guardarla:</p><img id="imgGenerada" style="width:100%; border:1px solid #ccc; border-radius:8px;"><button class="btn" onclick="compartirImagen()" style="background:#25D366; color:black; width:100%; margin-top:10px; font-weight:bold;">📤 COMPARTIR IMAGEN A WHATSAPP</button><button class="btn" onclick="cerrarModal()" style="background:black; width:100%; margin-top:8px;">CERRAR</button></div></div>
+<div class="modal" id="modalGuardar"><div class="modal-caja"><h3 id="tituloModal">TIEMPO EXTRA</h3>
+<label>Servicio</label>
+<div class="cs-wrap" id="cs-servicio"><div class="cs-btn" onclick="toggleCS('cs-servicio')"><span id="cs-servicio-texto">Selecciona servicio...</span><b>▼</b></div><div class="cs-lista" id="cs-servicio-lista"></div></div>
+<input type="hidden" id="servicio" value="">
+<label>Turno del extra</label>
+<div class="cs-wrap" id="cs-turno"><div class="cs-btn" onclick="toggleCS('cs-turno')"><span id="cs-turno-texto">Selecciona turno...</span><b>▼</b></div><div class="cs-lista" id="cs-turno-lista"></div></div>
+<input type="hidden" id="turnoExtra" value="">
+<label>Motivo</label>
+<div class="cs-wrap" id="cs-motivo"><div class="cs-btn" onclick="toggleCS('cs-motivo')"><span id="cs-motivo-texto">Selecciona motivo...</span><b>▼</b></div><div class="cs-lista" id="cs-motivo-lista"></div></div>
+<input type="hidden" id="motivo" value="">
+<div style="display:flex; gap:8px; margin-top:6px;"><button class="btn btn-modal-row" onclick="guardarExtra()">GUARDAR</button><button class="btn btn-modal-row" onclick="borrarExtra()">BORRAR</button><button class="btn btn-modal-row" onclick="cerrarModal()">CERRAR</button></div></div></div>
+<div class="modal" id="modalPagado"><div class="modal-caja" style="text-align:center;"><h3 id="tituloPagado">EXTRA REALIZADO</h3><p id="textoPagado" style="font-size:14px; margin-bottom:12px;"></p><button class="btn btn-modal" onclick="marcarComoPagado()">🔵 SÍ, YA ME LO PAGARON</button><button class="btn btn-modal" onclick="regresarAPendiente()">🟢 TODAVÍA NO ME LO PAGAN</button><button class="btn btn-modal" onclick="editarExtraDesdePagado()">✏️ EDITAR DATOS DEL EXTRA</button><button class="btn btn-modal" onclick="cerrarModal()">CERRAR</button></div></div>
+<div class="modal" id="modalLista"><div class="modal-caja"><h3>⭐ TIEMPOS EXTRAS GUARDADOS</h3><div id="contenidoLista"></div><button class="btn btn-modal" onclick="descargarListaImagen()">📸 VER COMO IMAGEN</button><button class="btn btn-modal" onclick="borrarPagados()">✂️ CORTAR Y PEGAR PAGADOS (AZULES)</button><button class="btn btn-modal" onclick="verHistorial()">📚 VER HISTORIAL PAGADOS</button><button class="btn btn-modal" onclick="cerrarModal()">CERRAR</button></div></div>
+<div class="modal" id="modalImagen"><div class="modal-caja" style="text-align:center;"><h3>📸 TU LISTA COMO IMAGEN</h3><p style="font-size:13px; margin-bottom:10px;">Mantén presionada la imagen para guardarla:</p><img id="imgGenerada" style="width:100%; border:1px solid rgba(255,255,255,0.35); border-radius:14px;"><button class="btn btn-modal" onclick="compartirImagen()">📤 COMPARTIR IMAGEN A WHATSAPP</button><button class="btn btn-modal" onclick="cerrarModal()">CERRAR</button></div></div>
+<script>
+function toggleCS(id){
+  var wrap = document.getElementById(id);
+  var estaba = wrap.classList.contains('abierto');
+  document.querySelectorAll('.cs-wrap').forEach(function(w){ w.classList.remove('abierto'); });
+  if(!estaba) wrap.classList.add('abierto');
+}
+function cerrarTodosCS(){ document.querySelectorAll('.cs-wrap').forEach(function(w){ w.classList.remove('abierto'); }); }
+document.addEventListener('click', function(e){
+  if(!e.target.closest('.cs-wrap')) cerrarTodosCS();
+});
+function setCS(idWrap, idTexto, idHidden, valor, etiqueta){
+  document.getElementById(idHidden).value = valor;
+  document.getElementById(idTexto).textContent = etiqueta;
+  cerrarTodosCS();
+  var lista = document.querySelectorAll('#'+idWrap+' .cs-opcion');
+  lista.forEach(function(op){
+    op.classList.toggle('sel', op.getAttribute('data-v') === valor);
+  });
+}
+function pintarCS(idLista, opciones, idWrap, idTexto, idHidden, placeholder){
+  var lista = document.getElementById(idLista);
+  var html = '<div class="cs-opcion placeholder" data-v="" onclick="setCS(\''+idWrap+'\',\''+idTexto+'\',\''+idHidden+'\',\'\',\''+placeholder+'\')"><span>'+placeholder+'</span><span class="radio"></span></div>';
+  opciones.forEach(function(o){
+    html += '<div class="cs-opcion" data-v="'+o.v+'" onclick="setCS(\''+idWrap+'\',\''+idTexto+'\',\''+idHidden+'\',\''+o.v+'\',\''+o.t+'\')"><span>'+o.t+'</span><span class="radio"></span></div>';
+  });
+  lista.innerHTML = html;
+}
+function initCSFijos(){
+  pintarCS('cs-turno-lista', [{v:'dia',t:'DÍA ☀️'},{v:'noche',t:'NOCHE 🌙'}], 'cs-turno','cs-turno-texto','turnoExtra','Selecciona turno...');
+  pintarCS('cs-motivo-lista', [{v:'500',t:'500'},{v:'ARREGLO',t:'ARREGLO'},{v:'ADELANTO',t:'ADELANTO'}], 'cs-motivo','cs-motivo-texto','motivo','Selecciona motivo...');
+}
+initCSFijos();
+</script>
 <script>
 const cCosmos = document.getElementById('cosmos');
 const xCosmos = cCosmos.getContext('2d');
@@ -124,7 +189,6 @@ function dibujarPolvo(){
 dibujarPolvo();
 </script>
 <script>
-// 👇 LA BARRITA + VOZ DE MES - BRO 👇
 const textoLuz = document.getElementById('textoLuz');
 const progresoEl = document.getElementById('progreso');
 let hablando = false;
@@ -136,18 +200,13 @@ function decirLuz(texto, ms){
   textoLuz.innerText = texto; hablando = true;
   setTimeout(function(){ hablando = false; textoLuz.innerText = "Hola ingeniero Felipe, ¿qué extra guardamos hoy?"; }, ms || 2500);
 }
-// 👇 ESTA ES LA QUE DICE EL MES CON VOZ, BRO - YA ARREGLADA 👇
 function decirMesConVoz(){
   var mesesVoz = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
   var nombreMes = mesesVoz[vista.getMonth()];
   var anio = vista.getFullYear();
   var frase = "Mes de " + nombreMes + " " + anio;
   decirLuz(frase + ", ingeniero Felipe...", 2500);
-  try{
-    if(window.AppInventor){
-      window.AppInventor.setWebViewString("HABLAR|" + frase);
-    }
-  }catch(e){}
+  try{ if(window.AppInventor){ window.AppInventor.setWebViewString("HABLAR|" + frase); } }catch(e){}
   try{
     if('speechSynthesis' in window){
       speechSynthesis.cancel();
@@ -159,7 +218,6 @@ function decirMesConVoz(){
     }
   }catch(e){}
 }
-// 👇 FUNCION GENERICA PARA HABLAR Y LUEGO IR A OTRA PAGINA, BRO - MISMA DINAMICA, BRO 👇
 function hablarYIr(frase, urlDestino, codigoKodular){
   textoLuz.innerText = frase;
   hablando = true;
@@ -247,8 +305,6 @@ async function cargarElementos(){
   }catch(e){ }
 }
 function pintarServicios(lista){
-  var sel = document.getElementById("servicio");
-  sel.innerHTML = '<option value="" disabled selected>Selecciona servicio...</option>';
   var unicos = [];
   lista.forEach(function(el){
     var nom = (el.nombre || el).toString().toUpperCase().trim();
@@ -257,13 +313,10 @@ function pintarServicios(lista){
     if(unicos.indexOf(nom) === -1) unicos.push(nom);
   });
   unicos.sort();
-  unicos.forEach(function(n){
-    var op = document.createElement("option");
-    op.value = n; op.textContent = n;
-    sel.appendChild(op);
-  });
+  var ops = unicos.map(function(n){ return {v:n, t:n}; });
+  pintarCS('cs-servicio-lista', ops, 'cs-servicio','cs-servicio-texto','servicio','Selecciona servicio...');
   if(unicos.length === 0){
-    sel.innerHTML = '<option value="" disabled selected>No hay servicios, Bro - Registra uno, papa</option>';
+    pintarCS('cs-servicio-lista', [], 'cs-servicio','cs-servicio-texto','servicio','No hay servicios, Bro');
   }
 }
 async function cargarServicios(){
@@ -275,9 +328,9 @@ async function cargarServicios(){
     var data = await r.json();
     var lista = data.registros || [];
     if(lista && lista.length){ guardarCache(KEY_SERVICIOS, lista); pintarServicios(lista); }
-    else if(!cache){ document.getElementById("servicio").innerHTML = '<option value="" disabled selected>No hay servicios, Bro - Registra uno, papa</option>'; }
+    else if(!cache){ document.getElementById("cs-servicio-texto").textContent = "No hay servicios, Bro"; }
   }catch(e){
-    if(!cache) document.getElementById("servicio").innerHTML = '<option value="" disabled selected>Sin WiFi, Bro - Se muestran los guardados, papa</option>';
+    if(!cache) document.getElementById("cs-servicio-texto").textContent = "Sin WiFi, Bro";
   }
 }
 function getExtras() { return memoriaExtras; }
@@ -287,7 +340,7 @@ function hoyISO(){ const h = new Date(); return h.getFullYear() + "-" + String(h
 function esRealizado(iso){ return iso <= hoyISO(); }
 function getEstado(iso, extra){ if(!extra) return ""; if(extra.pagado === true || extra.estado === "pagado") return "pagado"; if(esRealizado(iso)) return "pendiente"; return "agendado"; }
 function textoEstado(iso, extra){ const e = getEstado(iso, extra); if(e === "pagado") return "🔵 EXTRA PAGADO"; if(e === "pendiente") return "🟢 PENDIENTE DE PAGO"; return "🟡 EXTRA AGENDADO"; }
-function colorEstado(iso, extra){ const e = getEstado(iso, extra); if(e === "pagado") return "#dbeafe"; if(e === "pendiente") return "#dcfce7"; return "#fff3a6"; }
+function colorEstado(iso, extra){ const e = getEstado(iso, extra); if(e === "pagado") return "#2563eb"; if(e === "pendiente") return "#22c55e"; return "#FFD700"; }
 function cargarDatos(txt) { try { if (!txt || txt === "" || txt === "{}") { var c = leerCache(KEY_EXTRAS); memoriaExtras = c || {}; } else { let obj = JSON.parse(txt); let limpios = {}; for (let k in obj) limpios[normalizarFecha(k)] = obj[k]; memoriaExtras = limpios; guardarCache(KEY_EXTRAS, limpios); } ultimoWebViewString = JSON.stringify(memoriaExtras); render(); } catch(e) {} }
 async function cargarDeCloud() {
   var cache = leerCache(KEY_EXTRAS);
@@ -318,18 +371,18 @@ function irInicio(){
   if(yaVaInicio) return; yaVaInicio = true;
   hablarYIr("Regresando al menú principal, ingeniero...", URL_INICIO, "IR_INICIO");
 }
-function abrirModal(iso, dia) { fechaSeleccionada = iso; const extras = getExtras(); const guardado = extras[iso]; if (guardado && getEstado(iso, guardado) !== "agendado") { abrirModalPagado(iso); return; } document.getElementById("tituloModal").innerText = "TIEMPO EXTRA - " + iso; if (guardado) { document.getElementById("servicio").value = guardado.servicio || ""; let t = (guardado.turno || "").toLowerCase().trim(); if(t === "día" || t === "dia") t = "dia"; if(t === "noche") t = "noche"; document.getElementById("turnoExtra").value = t || ""; let m = (guardado.motivo || guardado.cantidad || "").toString().toUpperCase().trim(); m = m.replace("P","").trim(); if(m === "50" || m === "500") m = "500"; document.getElementById("motivo").value = (m === "500" || m === "ARREGLO" || m === "ADELANTO") ? m : ""; } else { document.getElementById("servicio").value = ""; document.getElementById("turnoExtra").value = ""; document.getElementById("motivo").value = ""; } document.getElementById("modalGuardar").style.display = "flex"; }
+function abrirModal(iso, dia) { fechaSeleccionada = iso; const extras = getExtras(); const guardado = extras[iso]; if (guardado && getEstado(iso, guardado) !== "agendado") { abrirModalPagado(iso); return; } document.getElementById("tituloModal").innerText = "TIEMPO EXTRA - " + iso; if (guardado) { setCS('cs-servicio','cs-servicio-texto','servicio', guardado.servicio || "", guardado.servicio || "Selecciona servicio..."); let t = (guardado.turno || "").toLowerCase().trim(); if(t === "día" || t === "dia") t = "dia"; if(t === "noche") t = "noche"; setCS('cs-turno','cs-turno-texto','turnoExtra', t || "", t === "dia" ? "DÍA ☀️" : t === "noche" ? "NOCHE 🌙" : "Selecciona turno..."); let m = (guardado.motivo || guardado.cantidad || "").toString().toUpperCase().trim(); m = m.replace("P","").trim(); if(m === "50" || m === "500") m = "500"; setCS('cs-motivo','cs-motivo-texto','motivo', (m === "500" || m === "ARREGLO" || m === "ADELANTO") ? m : "", (m === "500" || m === "ARREGLO" || m === "ADELANTO") ? m : "Selecciona motivo..."); } else { setCS('cs-servicio','cs-servicio-texto','servicio','','Selecciona servicio...'); setCS('cs-turno','cs-turno-texto','turnoExtra','','Selecciona turno...'); setCS('cs-motivo','cs-motivo-texto','motivo','','Selecciona motivo...'); } document.getElementById("modalGuardar").style.display = "flex"; }
 function abrirModalPagado(iso){ fechaSeleccionada = iso; const extras = getExtras(); const e = extras[iso]; document.getElementById("tituloPagado").innerText = "EXTRA - " + iso; document.getElementById("textoPagado").innerHTML = "<b>" + textoDeExtra(e) + "</b><br><br>Estado actual: <b>" + textoEstado(iso, e) + "</b><br>¿Ya te pagaron este extra, carnal?"; document.getElementById("modalPagado").style.display = "flex"; }
 function marcarComoPagado(){ const extras = getExtras(); if(extras[fechaSeleccionada]){ extras[fechaSeleccionada].pagado = true; extras[fechaSeleccionada].estado = "pagado"; setExtras(extras); } cerrarModal(); render(); decirLuz("Listo, ya quedó como PAGADO 🔵", 2500); alert("Listo, carnal. Ya quedó como PAGADO 🔵."); }
 function regresarAPendiente(){ const extras = getExtras(); if(extras[fechaSeleccionada]){ extras[fechaSeleccionada].pagado = false; extras[fechaSeleccionada].estado = "pendiente"; setExtras(extras); } cerrarModal(); render(); }
-function editarExtraDesdePagado(){ document.getElementById("modalPagado").style.display = "none"; const extras = getExtras(); const guardado = extras[fechaSeleccionada]; document.getElementById("tituloModal").innerText = "EDITAR EXTRA - " + fechaSeleccionada; if(guardado){ document.getElementById("servicio").value = guardado.servicio || ""; let t = (guardado.turno || "").toLowerCase().trim(); if(t === "día" || t === "dia") t = "dia"; document.getElementById("turnoExtra").value = t || ""; let m = (guardado.motivo || guardado.cantidad || "").toString().toUpperCase().trim(); document.getElementById("motivo").value = (m === "500" || m === "ARREGLO" || m === "ADELANTO") ? m : ""; } document.getElementById("modalGuardar").style.display = "flex"; }
+function editarExtraDesdePagado(){ document.getElementById("modalPagado").style.display = "none"; const extras = getExtras(); const guardado = extras[fechaSeleccionada]; document.getElementById("tituloModal").innerText = "EDITAR EXTRA - " + fechaSeleccionada; if(guardado){ setCS('cs-servicio','cs-servicio-texto','servicio', guardado.servicio || "", guardado.servicio || "Selecciona servicio..."); let t = (guardado.turno || "").toLowerCase().trim(); if(t === "día" || t === "dia") t = "dia"; setCS('cs-turno','cs-turno-texto','turnoExtra', t || "", t === "dia" ? "DÍA ☀️" : "NOCHE 🌙"); let m = (guardado.motivo || guardado.cantidad || "").toString().toUpperCase().trim(); setCS('cs-motivo','cs-motivo-texto','motivo', (m === "500" || m === "ARREGLO" || m === "ADELANTO") ? m : "", (m === "500" || m === "ARREGLO" || m === "ADELANTO") ? m : "Selecciona motivo..."); } document.getElementById("modalGuardar").style.display = "flex"; }
 function hablar(texto){ const audio = document.getElementById("audioExtra"); if(audio){ audio.currentTime = 0; audio.play().catch(()=>{}); } decirLuz("Tiempo extra registrado, ingeniero Felipe...", 2500); }
 function reproducirAudioExtra(motivo) { hablar("Tiempo extra registrado"); }
 function reproducirAudioReporte() { const audio = document.getElementById("audioReporte"); if (audio) { audio.currentTime = 0; audio.play().catch(e => console.log("No se pudo reproducir reporte", e)); } decirLuz("Generando tu reporte, ingeniero...", 2500); }
 function guardarExtra() { const servicio = document.getElementById("servicio").value.trim(); const turno = document.getElementById("turnoExtra").value.trim(); const motivo = document.getElementById("motivo").value.trim(); if(!servicio){ alert("Selecciona el servicio"); return; } if(!turno){ alert("Selecciona el turno Día o Noche"); return; } if(!motivo){ alert("Selecciona el motivo"); return; } const extras = getExtras(); const anterior = extras[fechaSeleccionada] || {}; extras[fechaSeleccionada] = { servicio: servicio, turno: turno, cantidad: motivo, motivo: motivo, dato1: servicio + " turno " + turno, dato2: motivo, pagado: anterior.pagado || false, estado: anterior.estado || "" }; setExtras(extras); reproducirAudioExtra(motivo); cerrarModal(); render(); }
 function borrarExtra() { const extras = getExtras(); delete extras[fechaSeleccionada]; setExtras(extras); cerrarModal(); render(); }
 function textoDeExtra(e) { const mot = e.motivo || e.cantidad || e.dato2 || ""; if (e.servicio) return e.servicio + " - turno " + e.turno + " - " + mot; return (e.dato1 || "") + " | " + mot; }
-function abrirLista() { render(); const extras = getExtras(); const keys = Object.keys(extras).sort(); let html = ""; if(keys.length === 0) html = "<p style='text-align:center;'>No hay tiempos extras guardados</p>"; keys.forEach(k => { const estado = textoEstado(k, extras[k]); const color = colorEstado(k, extras[k]); html += `<div class="lista-item" style="background:${color};"><b>${k}</b> - ${estado}<br>1: ${textoDeExtra(extras[k])}<br><button onclick="borrarDesdeLista('${k}')" style="margin-top:5px; padding:4px 8px; background:#c00; color:white; border:none; border-radius:5px;">Borrar</button></div>`; }); document.getElementById("contenidoLista").innerHTML = html; document.getElementById("modalLista").style.display = "flex"; }
+function abrirLista() { render(); const extras = getExtras(); const keys = Object.keys(extras).sort(); let html = ""; if(keys.length === 0) html = "<p style='text-align:center;'>No hay tiempos extras guardados</p>"; keys.forEach(k => { const estado = textoEstado(k, extras[k]); html += `<div class="lista-item"><b>${k}</b> - ${estado}<br>1: ${textoDeExtra(extras[k])}<br><button onclick="borrarDesdeLista('${k}')" class="btn btn-modal btn-borrar">Borrar</button></div>`; }); document.getElementById("contenidoLista").innerHTML = html; document.getElementById("modalLista").style.display = "flex"; }
 function borrarDesdeLista(iso) { const extras = getExtras(); delete extras[iso]; setExtras(extras); abrirLista(); render(); }
 async function borrarPagados() {
   const extras = getExtras(); const paraBorrar = Object.keys(extras).filter(k => getEstado(k, extras[k]) === "pagado");
@@ -353,15 +406,15 @@ async function borrarPagados() {
 async function verHistorial(){
   var cache = leerCache(KEY_HISTORIAL);
   function pintarHist(hist){
-    let keys = Object.keys(hist).sort(); let html = "<h4 style='text-align:center;'>📚 HISTORIAL PAGADOS</h4>"; if(keys.length===0) html += "<p style='text-align:center;'>Aún no hay pagados movidos</p>"; keys.forEach(k=>{ html += `<div class="lista-item" style="background:#ede9fe;"><b>${k}</b><br>${textoDeExtra(hist[k])}<br><small>Movido: ${hist[k].fechaMovido || ''}</small></div>`; }); document.getElementById("contenidoLista").innerHTML = html;
+    let keys = Object.keys(hist).sort(); let html = "<h4 style='text-align:center;'>📚 HISTORIAL PAGADOS</h4>"; if(keys.length===0) html += "<p style='text-align:center;'>Aún no hay pagados movidos</p>"; keys.forEach(k=>{ html += `<div class="lista-item"><b>${k}</b><br>${textoDeExtra(hist[k])}<br><small>Movido: ${hist[k].fechaMovido || ''}</small></div>`; }); document.getElementById("contenidoLista").innerHTML = html;
   }
   if(cache) pintarHist(cache);
   try{ const r = await fetch(SCRIPT_URL + "?action=list&grupo=" + encodeURIComponent(GRUPO_HISTORIAL)); const data = await r.json(); let hist = (data && data.extras) ? data.extras : {}; if(Object.keys(hist).length){ guardarCache(KEY_HISTORIAL, hist); pintarHist(hist); } }catch(e){ if(!cache) alert("No se pudo cargar historial - Sin WiFi, Bro"); }
 }
 function borrarRealizados(){ borrarPagados(); }
-function cerrarModal() { document.getElementById("modalGuardar").style.display = "none"; document.getElementById("modalLista").style.display = "none"; document.getElementById("modalImagen").style.display = "none"; document.getElementById("modalPagado").style.display = "none"; render(); }
+function cerrarModal() { cerrarTodosCS(); document.getElementById("modalGuardar").style.display = "none"; document.getElementById("modalLista").style.display = "none"; document.getElementById("modalImagen").style.display = "none"; document.getElementById("modalPagado").style.display = "none"; render(); }
 function generarTextoLista() { const extras = getExtras(); const keys = Object.keys(extras).sort(); let txt = "⭐ TIEMPOS EXTRAS\n\n"; keys.forEach(k => { txt += k + " - " + textoDeExtra(extras[k]) + "\n"; }); return { txt, keys, extras }; }
-function descargarListaImagen() { const { keys, extras } = generarTextoLista(); if(keys.length === 0) { alert("No hay nada que descargar"); return; } reproducirAudioReporte(); setTimeout(() => { const canvas = document.createElement("canvas"); const ctx = canvas.getContext("2d"); canvas.width = 700; canvas.height = 90 + keys.length * 72; ctx.fillStyle = "white"; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle = "black"; ctx.font = "bold 30px Arial"; ctx.textAlign = "center"; ctx.fillText("⭐ TIEMPOS EXTRAS", 350, 55); ctx.textAlign = "left"; ctx.font = "20px Arial"; let y = 105; keys.forEach(k => { ctx.fillStyle = colorEstado(k, extras[k]); ctx.fillRect(20, y-28, 660, 58); ctx.fillStyle = "black"; ctx.fillText(k + "  -  " + textoDeExtra(extras[k]) + " - " + textoEstado(k, extras[k]), 30, y+8); y += 72; }); canvas.toBlob(function(blob){ ultimaImagenBlob = blob; ultimaImagenURL = URL.createObjectURL(blob); document.getElementById("imgGenerada").src = ultimaImagenURL; document.getElementById("modalLista").style.display = "none"; document.getElementById("modalImagen").style.display = "flex"; }, "image/png"); }, 800); }
+function descargarListaImagen() { const { keys, extras } = generarTextoLista(); if(keys.length === 0) { alert("No hay nada que descargar"); return; } reproducirAudioReporte(); setTimeout(() => { const canvas = document.createElement("canvas"); const ctx = canvas.getContext("2d"); canvas.width = 700; canvas.height = 90 + keys.length * 72; ctx.fillStyle = "white"; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle = "black"; ctx.font = "bold 30px Arial"; ctx.textAlign = "center"; ctx.fillText("⭐ TIEMPOS EXTRAS", 350, 55); ctx.textAlign = "left"; ctx.font = "20px Arial"; let y = 105; keys.forEach(k => { ctx.fillStyle = "#e9d5ff"; ctx.fillRect(20, y-28, 660, 58); ctx.fillStyle = "black"; ctx.fillText(k + "  -  " + textoDeExtra(extras[k]) + " - " + textoEstado(k, extras[k]), 30, y+8); y += 72; }); canvas.toBlob(function(blob){ ultimaImagenBlob = blob; ultimaImagenURL = URL.createObjectURL(blob); document.getElementById("imgGenerada").src = ultimaImagenURL; document.getElementById("modalLista").style.display = "none"; document.getElementById("modalImagen").style.display = "flex"; }, "image/png"); }, 800); }
 function compartirImagen() { if (!ultimaImagenBlob) { alert("Primero dale a VER COMO IMAGEN"); return; } reproducirAudioReporte(); setTimeout(() => { if (window.AppInventor) { try { window.AppInventor.setWebViewString("ABRIR_CHROME"); } catch(e) {} } try { const blobUrl = URL.createObjectURL(ultimaImagenBlob); const a = document.createElement("a"); a.href = blobUrl; a.download = "tiempos_extras.png"; document.body.appendChild(a); a.click(); a.remove(); } catch(e) {} }, 500); }
 var yaSalio = false;
 function salirApp(){
