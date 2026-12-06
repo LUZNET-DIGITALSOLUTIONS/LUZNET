@@ -14,21 +14,22 @@
 html, body { margin:0; padding:0; width:100%; height:100%; height:100dvh; overflow:hidden; overscroll-behavior:none; }
 body { display:flex; align-items:center; justify-content:center; height:100%; height:100dvh; background:#000000; overflow:hidden; position:fixed; top:0; left:0; width:100%; touch-action:none; color:white; }
 #cosmos{ position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
-.card { position:relative; z-index:10; width:100%; max-width:400px; max-height:100dvh; min-height:50vh; text-align:center; border-radius:28px; padding:18px 14px 20px; background: rgba(255,255,255,0.04); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); border:1px solid rgba(255,255,255,0.18); border-top:1px solid rgba(255,255,255,0.35); box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.25); overflow-y:auto; overflow-x:hidden; touch-action:pan-y; -webkit-overflow-scrolling:touch; }
+/* 👇 ARREGLO SIN SCROLL - TODO COMPLETO, BRO 👇 */
+.card { position:relative; z-index:10; width:100%; max-width:400px; height:100dvh; max-height:100dvh; min-height:0; text-align:center; border-radius:0; padding:6px 10px 6px; background: rgba(255,255,255,0.04); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); border:1px solid rgba(255,255,255,0.18); border-top:1px solid rgba(255,255,255,0.35); box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.25); overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; }
 .card::before{ content:""; position:absolute; top:0; left:10%; right:10%; height:1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent); }
-.titulo { color:#e9d5ff; font-size:19px; text-transform:uppercase; margin:6px 0; text-shadow:0 0 15px #a855f7; letter-spacing:2px; }
-.espectro-wrap{ width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; margin: 6px 0 10px; }
+.titulo { color:#e9d5ff; font-size:15px; text-transform:uppercase; margin:0; text-shadow:0 0 15px #a855f7; letter-spacing:2px; }
+.espectro-wrap{ width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; margin: 0 0 4px; }
 .barra{ width:270px; max-width:85vw; height:5px; background:#1e293b; border-radius:99px; overflow:hidden; }
 #progreso{ height:100%; width:0%; background:linear-gradient(90deg,#6366f1,#ec4899,#f59e0b,#22c55e); transition:width .12s; margin:0 auto; }
-#textoLuz{ font-size:13px; color:#e9d5ff; text-shadow:0 0 15px #a855f7; min-height:18px; margin-top:8px; padding:0 10px; text-align:center; }
-.calendario { background: rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.18); border-radius:14px; width:100%; padding:4px; overflow:hidden; }
+#textoLuz{ font-size:11px; color:#e9d5ff; text-shadow:0 0 15px #a855f7; min-height:14px; margin-top:2px; padding:0 10px; text-align:center; }
+.calendario { background: rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.18); border-radius:14px; width:100%; padding:2px; overflow:hidden; flex-shrink:0; }
 table { border-collapse:collapse; width:100%; table-layout:fixed; font-weight:bold; }
 th, td { border:1px solid rgba(255,255,255,0.15); text-align:center; overflow:hidden; }
-th { background:rgba(255,255,255,0.12); color:white; padding:3px 1px; font-size:11px; white-space:nowrap; }
-td { background:rgba(255,255,255,0.85); color:black; font-size:8px; height:44px; min-height:44px; max-height:44px; cursor:pointer; padding:1px; vertical-align:middle; line-height:1.1; }
-td .num { display:block; font-size:10px; line-height:1.1; }
-td .turno-txt { display:block; font-size:8px; line-height:1.1; white-space:nowrap; }
-td .extra-tag { display:block; font-size:7px; line-height:1.1; font-weight:700; white-space:nowrap; }
+th { background:rgba(255,255,255,0.12); color:white; padding:2px 1px; font-size:10px; white-space:nowrap; }
+td { background:rgba(255,255,255,0.85); color:black; font-size:7px; height:32px; min-height:32px; max-height:32px; cursor:pointer; padding:0; vertical-align:middle; line-height:1; }
+td .num { display:block; font-size:9px; line-height:1.1; }
+td .turno-txt { display:block; font-size:7px; line-height:1.1; white-space:nowrap; }
+td .extra-tag { display:block; font-size:6px; line-height:1.1; font-weight:700; white-space:nowrap; }
 td.vacio { background:rgba(255,255,255,0.25); border:1px solid rgba(255,255,255,0.15); cursor:default; }
 td.dia { background: rgba(255, 255, 255, 0.85) !important; color: black !important; }
 td.noche { background: rgba(137, 138, 142, 0.85) !important; color: white !important; }
@@ -36,13 +37,13 @@ td.descanso { background: rgba(70, 70, 72, 0.85) !important; color: white !impor
 td.extra { background: rgba(255, 215, 0, 0.95) !important; color: black !important; border: 2px solid gold !important; }
 td.extra-realizado { background: rgba(34, 197, 94, 0.95) !important; color: white !important; border: 2px solid #16a34a !important; }
 td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !important; border: 2px solid #1d4ed8 !important; }
-.controles { display:flex; justify-content:space-between; gap:6px; margin-top:8px; }
-.btn { flex:1; background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c); color:white; border:1px solid rgba(255,255,255,0.35); border-top:1px solid rgba(255,255,255,0.65); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 25px rgba(0,0,0,0.35); border-radius:50px; padding:10px 6px; cursor:pointer; font-size:14px; text-decoration:none; font-weight:800; letter-spacing:1px; }
+.controles { display:flex; justify-content:space-between; gap:6px; margin-top:4px; }
+.btn { flex:1; background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c); color:white; border:1px solid rgba(255,255,255,0.35); border-top:1px solid rgba(255,255,255,0.65); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 25px rgba(0,0,0,0.35); border-radius:50px; padding:7px 4px; cursor:pointer; font-size:12px; text-decoration:none; font-weight:800; letter-spacing:1px; }
 .btn:active { transform:scale(.95); }
 .btn.hoy { border:1px solid rgba(255,255,255,0.35); }
 .btn.extra-btn { background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c) !important; color:white !important; border:1px solid rgba(255,255,255,0.35) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 25px rgba(0,0,0,0.35) !important; font-weight:800 !important; }
-.btn.salir { background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c) !important; width:100%; flex:none; padding:12px; font-size:18px; font-weight:800; min-height:52px; letter-spacing:1px; }
-#nombreConsulta { line-height:1.1; font-size:24px; color:white; text-shadow:0 0 15px #a855f7; }
+.btn.salir { background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c) !important; width:100%; flex:none; padding:8px; font-size:15px; font-weight:800; min-height:38px; letter-spacing:1px; }
+#nombreConsulta { line-height:1; font-size:18px; color:white; text-shadow:0 0 15px #a855f7; }
 #nombreConsulta span { display:block; }
 .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); justify-content:center; align-items:center; z-index:99; }
 .modal-caja { background:white; color:black; width:90%; max-width:340px; padding:16px; border-radius:10px; text-align:left; max-height:85vh; overflow-y:auto; touch-action:pan-y; }
@@ -50,10 +51,10 @@ td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !
 .modal-caja label { font-size:14px; font-weight:bold; }
 .modal-caja input, .modal-caja select { width:100%; padding:8px; margin:5px 0 12px 0; border:1px solid #ccc; border-radius:5px; font-size:15px; }
 .lista-item { background:#f5f5f5; border:1px solid #ddd; border-radius:8px; padding:8px; margin-bottom:8px; font-size:14px; color:black; }
-.leyenda { display:flex; gap:5px; justify-content:center; margin-top:6px; font-size:10px; color:white; flex-wrap:wrap; }
+.leyenda { display:flex; gap:5px; justify-content:center; margin-top:3px; font-size:9px; color:white; flex-wrap:wrap; }
 .leyenda span { padding:2px 6px; border-radius:10px; font-weight:bold; white-space:nowrap; }
 .logo{ font-size:11px; letter-spacing:6px; color:#a78bfa; opacity:.95; text-align:center; width:100%; }
-.luz-titulo{ font-size:11px; letter-spacing:6px; color:#a78bfa; opacity:.95; text-align:center; width:100%; margin-top:8px; padding-left:6px; }
+.luz-titulo{ font-size:11px; letter-spacing:6px; color:#a78bfa; opacity:.95; text-align:center; width:100%; margin-top:2px; padding-left:6px; }
 </style>
 </head>
 <body>
@@ -82,14 +83,14 @@ td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !
     <button class="btn hoy" onclick="irHoy()">HOY</button>
     <button class="btn" onclick="cambiarMes(1)">SIGUIENTE ▶</button>
   </div>
-  <div style="margin-top:8px; display:flex; gap:6px;">
+  <div style="margin-top:4px; display:flex; gap:6px;">
     <button class="btn" onclick="irGrupos()" style="flex:1;">GRUPOS</button>
     <button class="btn" onclick="irInicio()" style="flex:1;">INICIO</button>
   </div>
-  <div style="margin-top:6px; display:flex; gap:6px;">
+  <div style="margin-top:4px; display:flex; gap:6px;">
     <button class="btn extra-btn" onclick="abrirLista()" style="flex:1;">⭐ VER TIEMPOS EXTRAS</button>
   </div>
-  <div style="margin-top:6px; display:flex; gap:6px;">
+  <div style="margin-top:4px; display:flex; gap:6px;">
     <button class="btn salir" onclick="salirApp()">SALIR</button>
   </div>
 </div>
@@ -141,15 +142,12 @@ function decirMesConVoz(){
   var nombreMes = mesesVoz[vista.getMonth()];
   var anio = vista.getFullYear();
   var frase = "Mes de " + nombreMes + " " + anio;
-  // Texto + barrita
   decirLuz(frase + ", ingeniero Felipe...", 2500);
-  // 1. MANDA A KODULAR PARA QUE LO DIGA CON SU VOZ, BRO
   try{
     if(window.AppInventor){
       window.AppInventor.setWebViewString("HABLAR|" + frase);
     }
   }catch(e){}
-  // 2. TAMBIEN INTENTA CON LA VOZ DE LA PAGINA, BRO
   try{
     if('speechSynthesis' in window){
       speechSynthesis.cancel();
@@ -197,8 +195,8 @@ let ultimaImagenBlob = null;
 let memoriaExtras = {};
 let ultimoWebViewString = "";
 const URL_AUDIO_DESPEDIDA = "https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
-var URL_INICIO = "index.html"; // 👈 NUEVO, BRO
-var URL_GRUPOS = "grupos.html"; // 👈 NUEVO, BRO
+var URL_INICIO = "index.html";
+var URL_GRUPOS = "grupos.html";
 const KEY_EXTRAS = "1B_extras_" + GRUPO;
 const KEY_SERVICIOS = "1B_servicios_" + GRUPO_SERVICIOS;
 const KEY_ELEMENTOS = "1B_elementos_1";
@@ -308,17 +306,13 @@ async function syncACloud() {
 function getTurno(fecha) { const diff = Math.floor((fecha - ANCLA) / (1000*60*60*24)); let index = diff % 6; if(index < 0) index += 6; return CICLO[index]; }
 function turnoCorto(turno){ if(turno === "descanso") return "DESC."; if(turno === "dia") return "DÍA"; if(turno === "noche") return "NOCHE"; return turno; }
 function render() { const año = vista.getFullYear(); const mes = vista.getMonth(); const mesesNombres = ["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"]; document.getElementById("titulo").innerText = `${mesesNombres[mes]} ${año}`; const diasSemana = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"]; const diasEnMes = new Date(año, mes + 1, 0).getDate(); let primerDia = new Date(año, mes, 1).getDay(); primerDia = primerDia === 0 ? 6 : primerDia - 1; const extras = getExtras(); let html = `<table><thead><tr>${diasSemana.map(d=>`<th>${d}</th>`).join("")}</tr></thead><tbody><tr>`; for(let i=0;i<primerDia;i++) html+=`<td class="vacio"></td>`; for(let d=1; d<=diasEnMes; d++){ const pos = (primerDia + d -1) % 7; if(pos===0 && d!==1) html+=`</tr><tr>`; const fecha = new Date(año, mes, d); const turno = getTurno(fecha); const iso = `${año}-${String(mes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; let claseExtra = ""; let estrella = ""; if(extras[iso]){ const estado = getEstado(iso, extras[iso]); if(estado === "pagado"){ claseExtra = "extra-pagado"; estrella = `<span class="extra-tag">★ EXTRA</span><span class="extra-tag">PAGADO</span>`; } else if(estado === "pendiente"){ claseExtra = "extra-realizado"; estrella = `<span class="extra-tag">★ EXTRA</span><span class="extra-tag">PEND. PAGO</span>`; } else { claseExtra = "extra"; estrella = `<span class="extra-tag">★ EXTRA</span><span class="extra-tag">AGENDADO</span>`; } } html+=`<td class="${turno} ${claseExtra}" onclick="abrirModal('${iso}', ${d})"><span class="num">${d}</span><span class="turno-txt">${turnoCorto(turno)}</span>${estrella}</td>`; } let total = primerDia + diasEnMes; while(total < 42){ const pos = total % 7; if(pos===0) html+=`</tr><tr>`; html+=`<td class="vacio"></td>`; total++; } html+=`</tr></tbody></table>`; document.getElementById("calendario").innerHTML = html; }
-// 👇 CAMBIAR MES - AHORA TAMBIEN DICE EL MES CON VOZ, BRO 👇
 function cambiarMes(dir){ vista.setMonth(vista.getMonth() + dir); render(); decirMesConVoz(); }
-// 👇 HOY - TAMBIEN DICE EL MES, BRO 👇
 function irHoy(){ vista = new Date(); render(); decirMesConVoz(); }
-// 👇 GRUPOS - AHORA CON TEXTAUDIO, BRO - MISMA DINAMICA, BRO 👇
 var yaVaGrupos = false;
 function irGrupos(){
   if(yaVaGrupos) return; yaVaGrupos = true;
   hablarYIr("Regresando a grupos, ingeniero...", URL_GRUPOS, "IR_GRUPOS");
 }
-// 👇 INICIO - NUEVO, BRO - MISMA DINAMICA, BRO 👇
 var yaVaInicio = false;
 function irInicio(){
   if(yaVaInicio) return; yaVaInicio = true;
@@ -392,7 +386,6 @@ function cerrarAppSinVentana(){
     document.title = "";
   }, 400);
 }
-// 👇 AL ENTRAR AL GRUPO, DICE EL MES, BRO - CON UN TOQUE DE RETRASO PARA QUE CARGUE BIEN 👇
 window.addEventListener("load", () => { cargarElementos(); cargarServicios(); cargarDeCloud(); render(); setTimeout(render, 800); procesarCola(); setTimeout(decirMesConVoz, 900); });
 window.cargarDatos = cargarDatos;
 window.cargarDeCloud = cargarDeCloud;
