@@ -81,7 +81,7 @@ td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !
 </head>
 <body>
 <canvas id="cosmos"></canvas>
-<audio id="audioExtra" preload="auto"><source src="https://www.dropbox.com/scl/fi/a9q0604piiaouihnt0pyd/tiempo-extra.mp3?rlkey=9h5cfi1wxogsqfd06nejefoia&st=j87tgdbb&dl=1" type="audio/mpeg"></audio>
+<!-- <audio id="audioExtra" preload="auto"><source src="https://www.dropbox.com/scl/fi/a9q0604piiaouihnt0pyd/tiempo-extra.mp3?rlkey=9h5cfi1wxogsqfd06nejefoia&st=j87tgdbb&dl=1" type="audio/mpeg"></audio> 👈 AUDIO TIEMPO EXTRA COMENTADO, BRO - PARA QUE NO SE EMPALME CON LA VOZ, BRO -->
 <audio id="audioReporte" preload="auto"><source src="https://www.dropbox.com/scl/fi/wuaot57701cg440zdh475/reporte.mp3?rlkey=iwi58jzszj8ulzh1a6zb4mf08&st=yi4emdve&dl=1" type="audio/mpeg"></audio>
 <audio id="audioDespedida" preload="auto"></audio>
 <div class="card">
@@ -216,11 +216,38 @@ function hablarTexto(frase){
     }
   }catch(e){}
 }
+/* 👇 FECHA EN PALABRAS, BRO - LUNES 2 DE DICIEMBRE, BRO - NO NUMERO POR NUMERO, BRO 👇 */
+function anioEnPalabras(anio){
+  anio = parseInt(anio);
+  if(anio === 2025) return "dos mil veinticinco";
+  if(anio === 2026) return "dos mil veintiséis";
+  if(anio === 2027) return "dos mil veintisiete";
+  if(anio === 2028) return "dos mil veintiocho";
+  if(anio === 2029) return "dos mil veintinueve";
+  if(anio === 2030) return "dos mil treinta";
+  var resto = anio - 2000;
+  if(resto === 0) return "dos mil";
+  if(resto > 0 && resto < 10) return "dos mil " + ["","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve"][resto];
+  if(resto >= 10 && resto < 30) return "dos mil " + ["diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte","veintiuno","veintidós","veintitrés","veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve"][resto-10];
+  return "dos mil " + resto;
+}
+function fechaVoz(iso, conAnio){
+  var dias = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+  var meses = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  var p = String(iso).split("-");
+  if(p.length < 3) return iso;
+  var anio = parseInt(p[0]), mes = parseInt(p[1]), dia = parseInt(p[2]);
+  var fecha = new Date(anio, mes-1, dia);
+  var txt = dias[fecha.getDay()] + " " + dia + " de " + meses[mes-1];
+  if(conAnio){ txt += " de " + anioEnPalabras(anio); }
+  return txt;
+}
+function fechaBonita(iso){ return fechaVoz(iso, false); }
 function decirMesConVoz(){
-  var mesesVoz = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+  var mesesVoz = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   var nombreMes = mesesVoz[vista.getMonth()];
   var anio = vista.getFullYear();
-  var frase = "Mes de " + nombreMes + " " + anio;
+  var frase = "Mes de " + nombreMes + " de " + anioEnPalabras(anio);
   decirLuz(frase + ", ingeniero Felipe...", 2500);
   try{ if(window.AppInventor){ window.AppInventor.setWebViewString("HABLAR|" + frase); } }catch(e){}
   try{
@@ -388,14 +415,14 @@ function irInicio(){
   hablarYIr("Regresando al menú principal, ingeniero...", URL_INICIO, "IR_INICIO");
 }
 function abrirModal(iso, dia) { fechaSeleccionada = iso; const extras = getExtras(); const guardado = extras[iso]; if (guardado && getEstado(iso, guardado) !== "agendado") { abrirModalPagado(iso); return; } document.getElementById("tituloModal").innerText = "TIEMPO EXTRA - " + iso; if (guardado) { setCS('cs-servicio','cs-servicio-texto','servicio', guardado.servicio || "", guardado.servicio || "Selecciona servicio..."); let t = (guardado.turno || "").toLowerCase().trim(); if(t === "día" || t === "dia") t = "dia"; if(t === "noche") t = "noche"; setCS('cs-turno','cs-turno-texto','turnoExtra', t || "", t === "dia" ? "DÍA ☀️" : t === "noche" ? "NOCHE 🌙" : "Selecciona turno..."); let m = (guardado.motivo || guardado.cantidad || "").toString().toUpperCase().trim(); m = m.replace("P","").trim(); if(m === "50" || m === "500") m = "500"; setCS('cs-motivo','cs-motivo-texto','motivo', (m === "500" || m === "ARREGLO" || m === "ADELANTO") ? m : "", (m === "500" || m === "ARREGLO" || m === "ADELANTO") ? m : "Selecciona motivo..."); } else { setCS('cs-servicio','cs-servicio-texto','servicio','','Selecciona servicio...'); setCS('cs-turno','cs-turno-texto','turnoExtra','','Selecciona turno...'); setCS('cs-motivo','cs-motivo-texto','motivo','','Selecciona motivo...'); } document.getElementById("modalGuardar").style.display = "flex"; }
-function abrirModalPagado(iso){ fechaSeleccionada = iso; const extras = getExtras(); const e = extras[iso]; document.getElementById("tituloPagado").innerText = "EXTRA - " + iso; document.getElementById("textoPagado").innerHTML = "<b>" + textoDeExtra(e) + "</b><br><br>Estado actual: <b>" + textoEstado(iso, e) + "</b><br>¿Ya te pagaron este extra, carnal?"; document.getElementById("modalPagado").style.display = "flex"; hablarTexto("Ingeniero Felipe, este tiempo extra del " + iso + ". ¿Ya fue pagado?"); }
-function marcarComoPagado(){ const extras = getExtras(); if(extras[fechaSeleccionada]){ extras[fechaSeleccionada].pagado = true; extras[fechaSeleccionada].estado = "pagado"; setExtras(extras); } cerrarModal(); render(); hablarTexto("Enhorabuena, ingeniero Felipe. Su tiempo extra del " + fechaSeleccionada + " ha sido registrado como pagado."); }
+function abrirModalPagado(iso){ fechaSeleccionada = iso; const extras = getExtras(); const e = extras[iso]; document.getElementById("tituloPagado").innerText = "EXTRA - " + iso; document.getElementById("textoPagado").innerHTML = "<b>" + textoDeExtra(e) + "</b><br><br>Estado actual: <b>" + textoEstado(iso, e) + "</b><br>¿Ya te pagaron este extra, carnal?"; document.getElementById("modalPagado").style.display = "flex"; hablarTexto("Ingeniero Felipe, este tiempo extra del " + fechaVoz(iso, false) + ". ¿Ya fue pagado?"); }
+function marcarComoPagado(){ const extras = getExtras(); if(extras[fechaSeleccionada]){ extras[fechaSeleccionada].pagado = true; extras[fechaSeleccionada].estado = "pagado"; setExtras(extras); } cerrarModal(); render(); hablarTexto("Enhorabuena, ingeniero Felipe. Su tiempo extra del " + fechaVoz(fechaSeleccionada, false) + " ha sido registrado como pagado."); }
 function regresarAPendiente(){ const extras = getExtras(); if(extras[fechaSeleccionada]){ extras[fechaSeleccionada].pagado = false; extras[fechaSeleccionada].estado = "pendiente"; setExtras(extras); } cerrarModal(); render(); hablarTexto("Entendido, ingeniero Felipe. Su tiempo extra queda pendiente de pago."); }
 function editarExtraDesdePagado(){ document.getElementById("modalPagado").style.display = "none"; const extras = getExtras(); const guardado = extras[fechaSeleccionada]; document.getElementById("tituloModal").innerText = "EDITAR EXTRA - " + fechaSeleccionada; if(guardado){ setCS('cs-servicio','cs-servicio-texto','servicio', guardado.servicio || "", guardado.servicio || "Selecciona servicio..."); let t = (guardado.turno || "").toLowerCase().trim(); if(t === "día" || t === "dia") t = "dia"; setCS('cs-turno','cs-turno-texto','turnoExtra', t || "", t === "dia" ? "DÍA ☀️" : "NOCHE 🌙"); let m = (guardado.motivo || guardado.cantidad || "").toString().toUpperCase().trim(); setCS('cs-motivo','cs-motivo-texto','motivo', (m === "500" || m === "ARREGLO" || m === "ADELANTO") ? m : "", (m === "500" || m === "ARREGLO" || m === "ADELANTO") ? m : "Selecciona motivo..."); } document.getElementById("modalGuardar").style.display = "flex"; }
-function hablar(texto){ const audio = document.getElementById("audioExtra"); if(audio){ audio.currentTime = 0; audio.play().catch(()=>{}); } decirLuz("Tiempo extra registrado, ingeniero Felipe...", 2500); }
-function reproducirAudioExtra(motivo) { hablar("Tiempo extra registrado"); }
+function hablar(texto){ /* const audio = document.getElementById("audioExtra"); if(audio){ audio.currentTime = 0; audio.play().catch(()=>{}); } 👈 AUDIO COMENTADO, BRO - PARA QUE NO SE EMPALME, BRO */ decirLuz("Tiempo extra registrado, ingeniero Felipe...", 2500); }
+function reproducirAudioExtra(motivo) { /* hablar("Tiempo extra registrado"); 👈 COMENTADO, BRO - SOLO VOZ, BRO */ }
 function reproducirAudioReporte() { const audio = document.getElementById("audioReporte"); if (audio) { audio.currentTime = 0; audio.play().catch(e => console.log("No se pudo reproducir reporte", e)); } decirLuz("Generando su reporte, ingeniero Felipe...", 2500); }
-function guardarExtra() { const servicio = document.getElementById("servicio").value.trim(); const turno = document.getElementById("turnoExtra").value.trim(); const motivo = document.getElementById("motivo").value.trim(); if(!servicio){ alert("Selecciona el servicio"); return; } if(!turno){ alert("Selecciona el turno Día o Noche"); return; } if(!motivo){ alert("Selecciona el motivo"); return; } const extras = getExtras(); const anterior = extras[fechaSeleccionada] || {}; extras[fechaSeleccionada] = { servicio: servicio, turno: turno, cantidad: motivo, motivo: motivo, dato1: servicio + " turno " + turno, dato2: motivo, pagado: anterior.pagado || false, estado: anterior.estado || "" }; setExtras(extras); reproducirAudioExtra(motivo); cerrarModal(); render(); hablarTexto("Enhorabuena, ingeniero Felipe. Tiempo extra registrado correctamente. " + servicio + ", turno " + turno + ", del " + fechaSeleccionada + "."); }
+function guardarExtra() { const servicio = document.getElementById("servicio").value.trim(); const turno = document.getElementById("turnoExtra").value.trim(); const motivo = document.getElementById("motivo").value.trim(); if(!servicio){ alert("Selecciona el servicio"); return; } if(!turno){ alert("Selecciona el turno Día o Noche"); return; } if(!motivo){ alert("Selecciona el motivo"); return; } const extras = getExtras(); const anterior = extras[fechaSeleccionada] || {}; extras[fechaSeleccionada] = { servicio: servicio, turno: turno, cantidad: motivo, motivo: motivo, dato1: servicio + " turno " + turno, dato2: motivo, pagado: anterior.pagado || false, estado: anterior.estado || "" }; setExtras(extras); /* reproducirAudioExtra(motivo); 👈 COMENTADO, BRO - SOLO VOZ, BRO */ cerrarModal(); render(); hablarTexto("Enhorabuena, ingeniero Felipe. Tiempo extra registrado el día " + fechaVoz(fechaSeleccionada, false) + ", servicio " + servicio + "."); }
 function borrarExtra() { const extras = getExtras(); delete extras[fechaSeleccionada]; setExtras(extras); cerrarModal(); render(); hablarTexto("Tiempo extra eliminado, ingeniero Felipe."); }
 function textoDeExtra(e) { const mot = e.motivo || e.cantidad || e.dato2 || ""; if (e.servicio) return e.servicio + " - turno " + e.turno + " - " + mot; return (e.dato1 || "") + " | " + mot; }
 function abrirLista() { render(); const extras = getExtras(); const keys = Object.keys(extras).sort(); let html = ""; if(keys.length === 0){ html = "<p style='text-align:center;'>No hay tiempos extras guardados</p>"; hablarTexto("Consulta realizada, ingeniero Felipe. Usted no tiene tiempos extras registrados."); } else { hablarTexto("Consulta realizada, ingeniero Felipe. Usted tiene " + keys.length + " tiempos extras registrados."); } keys.forEach(k => { const estado = textoEstado(k, extras[k]); html += `<div class="lista-item"><b>${k}</b> - ${estado}<br>1: ${textoDeExtra(extras[k])}<br><button onclick="borrarDesdeLista('${k}')" class="btn btn-modal btn-borrar">Borrar</button></div>`; }); document.getElementById("contenidoLista").innerHTML = html; document.getElementById("modalLista").style.display = "flex"; }
