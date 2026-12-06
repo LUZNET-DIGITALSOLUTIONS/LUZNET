@@ -384,11 +384,20 @@ function esRealizado(iso){ return iso <= hoyISO(); }
 function getEstado(iso, extra){ if(!extra) return ""; if(extra.pagado === true || extra.estado === "pagado") return "pagado"; if(esRealizado(iso)) return "pendiente"; return "agendado"; }
 function textoEstado(iso, extra){ const e = getEstado(iso, extra); if(e === "pagado") return "🔵 EXTRA PAGADO"; if(e === "pendiente") return "🟢 PENDIENTE DE PAGO"; return "🟡 EXTRA AGENDADO"; }
 function colorEstado(iso, extra){ const e = getEstado(iso, extra); if(e === "pagado") return "#2563eb"; if(e === "pendiente") return "#22c55e"; return "#FFD700"; }
-/* 👇 SEPARAR AGENDADO / REGISTRADO / PAGADO EN VOZ, BRO 👇 */
+/* 👇 ADELANTO Y ARREGLO NO SON PENDIENTES, BRO - SOLO EL TIEMPO EXTRA 500, BRO 👇 */
+function tipoMotivo(extra){
+  var m = ((extra && (extra.motivo || extra.cantidad || extra.dato2)) || "").toString().toUpperCase().trim();
+  if(m === "ADELANTO") return "ADELANTO";
+  if(m === "ARREGLO") return "ARREGLO";
+  return "EXTRA";
+}
 function fraseEstadoVoz(iso, extra){
   var e = getEstado(iso, extra);
   if(e === "pagado") return "pagado";
   if(e === "agendado") return "agendado";
+  var t = tipoMotivo(extra);
+  if(t === "ADELANTO") return "adelanto de turno";
+  if(t === "ARREGLO") return "arreglo";
   return "registrado, pendiente de pago";
 }
 /* 👇 TURNO EN VOZ - DÍA O NOCHE, BRO 👇 */
@@ -398,27 +407,37 @@ function turnoVoz(turno){
   if(t === "dia" || t === "día") return "turno de día";
   return "turno " + turno;
 }
-/* 👇 DETALLE UNO POR UNO, BRO - SIN 500, BRO - SOLO ARREGLO O ADELANTO, BRO 👇 */
+/* 👇 MOTIVO YA NO SE DICE EN VOZ, BRO - SOLO EN REGISTRO VISUAL, BRO 👇 */
+function motivoVoz(motivo){ return ""; }
+/* 👇 DETALLE UNO POR UNO, BRO - SIN MOTIVO EN VOZ, BRO 👇 */
 function detalleVoz(iso, extra){
-  var mot = (extra.motivo || extra.cantidad || extra.dato2 || "").toString().toUpperCase().trim();
-  var parteMotivo = "";
-  if(mot === "ARREGLO") parteMotivo = ", motivo arreglo";
-  if(mot === "ADELANTO") parteMotivo = ", motivo adelanto";
-  // 👆 SI ES 500, BRO, NO SE DICE, BRO - ESO YA ES EXAGERAR, BRO 👆
-  return "El " + fechaVoz(iso, false) + ", servicio " + (extra.servicio || "") + ", " + turnoVoz(extra.turno) + parteMotivo + ", " + fraseEstadoVoz(iso, extra);
+  return "El " + fechaVoz(iso, false) + ", servicio " + (extra.servicio || "") + ", " + turnoVoz(extra.turno) + ", " + fraseEstadoVoz(iso, extra);
 }
 function resumenVoz(extras){
   var keys = Object.keys(extras);
-  var ag = 0, reg = 0, pag = 0;
-  keys.forEach(function(k){ var e = getEstado(k, extras[k]); if(e === "agendado") ag++; else if(e === "pagado") pag++; else reg++; });
+  var ag = 0, reg = 0, pag = 0, ade = 0, arr = 0;
+  keys.forEach(function(k){
+    var e = getEstado(k, extras[k]);
+    if(e === "agendado") ag++;
+    else if(e === "pagado") pag++;
+    else {
+      var t = tipoMotivo(extras[k]);
+      if(t === "ADELANTO") ade++;
+      else if(t === "ARREGLO") arr++;
+      else reg++;
+    }
+  });
   var partes = [];
   if(ag > 0) partes.push(ag + " agendado" + (ag > 1 ? "s" : ""));
   if(reg > 0) partes.push(reg + " registrado" + (reg > 1 ? "s" : "") + " pendiente de pago");
+  if(ade > 0) partes.push(ade + " adelanto" + (ade > 1 ? "s" : "") + " de turno");
+  if(arr > 0) partes.push(arr + " arreglo" + (arr > 1 ? "s" : ""));
   if(pag > 0) partes.push(pag + " pagado" + (pag > 1 ? "s" : ""));
   if(partes.length === 0) return "Usted no tiene tiempos extras registrados.";
   if(partes.length === 1) return "Usted tiene " + partes[0] + ".";
   if(partes.length === 2) return "Usted tiene " + partes[0] + " y " + partes[1] + ".";
-  return "Usted tiene " + partes[0] + ", " + partes[1] + " y " + partes[2] + ".";
+  var ultimo = partes.pop();
+  return "Usted tiene " + partes.join(", ") + " y " + ultimo + ".";
 }
 /* 👇 CONSULTA COMPLETA UNO POR UNO, BRO 👇 */
 function hablarListaUnoPorUno(extras){
@@ -463,14 +482,14 @@ function irInicio(){
   hablarYIr("Regresando al menú principal, ingeniero...", URL_INICIO, "IR_INICIO");
 }
 function abrirModal(iso, dia) { fechaSeleccionada = iso; const extras = getExtras(); const guardado = extras[iso]; if (guardado && getEstado(iso, guardado) !== "agendado") { abrirModalPagado(iso); return; } document.getElementById("tituloModal").innerText = "TIEMPO EXTRA - " + iso; if (guardado) { setCS('cs-servicio','cs-servicio-texto','servicio', guardado.servicio || "", guardado.servicio || "Selecciona servicio..."); let t = (guardado.turno || "").toLowerCase().trim(); if(t === "día" || t === "dia") t = "dia"; if(t === "noche") t = "noche"; setCS('cs-turno','cs-turno-texto','turnoExtra', t || "", t === "dia" ? "DÍA ☀️" : t === "noche" ? "NOCHE 🌙" : "Selecciona turno..."); let m = (guardado.motivo || guardado.cantidad || "").toString().toUpperCase().trim(); m = m.replace("P","").trim(); if(m === "50" || m === "500") m = "500"; setCS('cs-motivo','cs-motivo-texto','motivo', (m === "500" || m === "ARREGLO" || m === "ADELANTO") ? m : "", (m === "500" || m === "ARREGLO" || m === "ADELANTO") ? m : "Selecciona motivo..."); hablarTexto("Ingeniero Felipe, este tiempo extra del " + fechaVoz(iso, false) + " está agendado, servicio " + (guardado.servicio || "") + ", " + turnoVoz(guardado.turno) + "."); } else { setCS('cs-servicio','cs-servicio-texto','servicio','','Selecciona servicio...'); setCS('cs-turno','cs-turno-texto','turnoExtra','','Selecciona turno...'); setCS('cs-motivo','cs-motivo-texto','motivo','','Selecciona motivo...'); } document.getElementById("modalGuardar").style.display = "flex"; }
-function abrirModalPagado(iso){ fechaSeleccionada = iso; const extras = getExtras(); const e = extras[iso]; document.getElementById("tituloPagado").innerText = "EXTRA - " + iso; document.getElementById("textoPagado").innerHTML = "<b>" + textoDeExtra(e) + "</b><br><br>Estado actual: <b>" + textoEstado(iso, e) + "</b><br>¿Ya te pagaron este extra, carnal?"; document.getElementById("modalPagado").style.display = "flex"; if(getEstado(iso, e) === "pagado"){ hablarTexto("Ingeniero Felipe, este tiempo extra del " + fechaVoz(iso, false) + ", servicio " + (e.servicio || "") + ", " + turnoVoz(e.turno) + ", ya está pagado."); } else { hablarTexto("Ingeniero Felipe, este tiempo extra del " + fechaVoz(iso, false) + ", servicio " + (e.servicio || "") + ", " + turnoVoz(e.turno) + ", está registrado, pendiente de pago. ¿Ya fue pagado?"); } }
+function abrirModalPagado(iso){ fechaSeleccionada = iso; const extras = getExtras(); const e = extras[iso]; document.getElementById("tituloPagado").innerText = "EXTRA - " + iso; document.getElementById("textoPagado").innerHTML = "<b>" + textoDeExtra(e) + "</b><br><br>Estado actual: <b>" + textoEstado(iso, e) + "</b><br>¿Ya te pagaron este extra, carnal?"; document.getElementById("modalPagado").style.display = "flex"; if(getEstado(iso, e) === "pagado"){ hablarTexto("Ingeniero Felipe, este tiempo extra del " + fechaVoz(iso, false) + ", servicio " + (e.servicio || "") + ", " + turnoVoz(e.turno) + ", ya está pagado."); } else if(tipoMotivo(e) === "ADELANTO"){ hablarTexto("Ingeniero Felipe, este tiempo extra del " + fechaVoz(iso, false) + ", servicio " + (e.servicio || "") + ", " + turnoVoz(e.turno) + ", es un adelanto de turno."); } else if(tipoMotivo(e) === "ARREGLO"){ hablarTexto("Ingeniero Felipe, este tiempo extra del " + fechaVoz(iso, false) + ", servicio " + (e.servicio || "") + ", " + turnoVoz(e.turno) + ", es un arreglo."); } else { hablarTexto("Ingeniero Felipe, este tiempo extra del " + fechaVoz(iso, false) + ", servicio " + (e.servicio || "") + ", " + turnoVoz(e.turno) + ", está registrado, pendiente de pago. ¿Ya fue pagado?"); } }
 function marcarComoPagado(){ const extras = getExtras(); if(extras[fechaSeleccionada]){ extras[fechaSeleccionada].pagado = true; extras[fechaSeleccionada].estado = "pagado"; setExtras(extras); } cerrarModal(); render(); hablarTexto("Enhorabuena, ingeniero Felipe. Su tiempo extra del " + fechaVoz(fechaSeleccionada, false) + ", " + turnoVoz(getExtras()[fechaSeleccionada] ? getExtras()[fechaSeleccionada].turno : "") + ", ha sido registrado como pagado."); }
 function regresarAPendiente(){ const extras = getExtras(); if(extras[fechaSeleccionada]){ extras[fechaSeleccionada].pagado = false; extras[fechaSeleccionada].estado = "pendiente"; setExtras(extras); } cerrarModal(); render(); hablarTexto("Entendido, ingeniero Felipe. Su tiempo extra queda registrado, pendiente de pago."); }
 function editarExtraDesdePagado(){ document.getElementById("modalPagado").style.display = "none"; const extras = getExtras(); const guardado = extras[fechaSeleccionada]; document.getElementById("tituloModal").innerText = "EDITAR EXTRA - " + fechaSeleccionada; if(guardado){ setCS('cs-servicio','cs-servicio-texto','servicio', guardado.servicio || "", guardado.servicio || "Selecciona servicio..."); let t = (guardado.turno || "").toLowerCase().trim(); if(t === "día" || t === "dia") t = "dia"; setCS('cs-turno','cs-turno-texto','turnoExtra', t || "", t === "dia" ? "DÍA ☀️" : "NOCHE 🌙"); let m = (guardado.motivo || guardado.cantidad || "").toString().toUpperCase().trim(); setCS('cs-motivo','cs-motivo-texto','motivo', (m === "500" || m === "ARREGLO" || m === "ADELANTO") ? m : "", (m === "500" || m === "ARREGLO" || m === "ADELANTO") ? m : "Selecciona motivo..."); } document.getElementById("modalGuardar").style.display = "flex"; }
 function hablar(texto){ /* const audio = document.getElementById("audioExtra"); if(audio){ audio.currentTime = 0; audio.play().catch(()=>{}); } 👈 AUDIO COMENTADO, BRO - PARA QUE NO SE EMPALME, BRO */ decirLuz("Tiempo extra registrado, ingeniero Felipe...", 2500); }
 function reproducirAudioExtra(motivo) { /* hablar("Tiempo extra registrado"); 👈 COMENTADO, BRO - SOLO VOZ, BRO */ }
 function reproducirAudioReporte() { /* const audio = document.getElementById("audioReporte"); if (audio) { audio.currentTime = 0; audio.play().catch(e => console.log("No se pudo reproducir reporte", e)); } 👈 AUDIO REPORTE COMENTADO, BRO - SOLO VOZ, BRO */ decirLuz("Generando su reporte, ingeniero Felipe...", 2500); }
-function guardarExtra() { const servicio = document.getElementById("servicio").value.trim(); const turno = document.getElementById("turnoExtra").value.trim(); const motivo = document.getElementById("motivo").value.trim(); if(!servicio){ alert("Selecciona el servicio"); return; } if(!turno){ alert("Selecciona el turno Día o Noche"); return; } if(!motivo){ alert("Selecciona el motivo"); return; } const extras = getExtras(); const anterior = extras[fechaSeleccionada] || {}; extras[fechaSeleccionada] = { servicio: servicio, turno: turno, cantidad: motivo, motivo: motivo, dato1: servicio + " turno " + turno, dato2: motivo, pagado: anterior.pagado || false, estado: anterior.estado || "" }; setExtras(extras); /* reproducirAudioExtra(motivo); 👈 COMENTADO, BRO - SOLO VOZ, BRO */ cerrarModal(); render(); if(fechaSeleccionada > hoyISO()){ hablarTexto("Ingeniero Felipe. Tiempo extra agendado el día " + fechaVoz(fechaSeleccionada, false) + ", servicio " + servicio + ", " + turnoVoz(turno) + ", motivo " + motivo + "."); } else { hablarTexto("Ingeniero Felipe. Tiempo extra registrado el día " + fechaVoz(fechaSeleccionada, false) + ", servicio " + servicio + ", " + turnoVoz(turno) + ", motivo " + motivo + ". Queda pendiente de pago."); } }
+function guardarExtra() { const servicio = document.getElementById("servicio").value.trim(); const turno = document.getElementById("turnoExtra").value.trim(); const motivo = document.getElementById("motivo").value.trim(); if(!servicio){ alert("Selecciona el servicio"); return; } if(!turno){ alert("Selecciona el turno Día o Noche"); return; } if(!motivo){ alert("Selecciona el motivo"); return; } const extras = getExtras(); const anterior = extras[fechaSeleccionada] || {}; extras[fechaSeleccionada] = { servicio: servicio, turno: turno, cantidad: motivo, motivo: motivo, dato1: servicio + " turno " + turno, dato2: motivo, pagado: anterior.pagado || false, estado: anterior.estado || "" }; setExtras(extras); /* reproducirAudioExtra(motivo); 👈 COMENTADO, BRO - SOLO VOZ, BRO */ cerrarModal(); render(); if(fechaSeleccionada > hoyISO()){ hablarTexto("Ingeniero Felipe. Tiempo extra agendado el día " + fechaVoz(fechaSeleccionada, false) + ", servicio " + servicio + ", " + turnoVoz(turno) + "."); } else if(motivo.toUpperCase() === "ADELANTO"){ hablarTexto("Ingeniero Felipe. Tiempo extra registrado el día " + fechaVoz(fechaSeleccionada, false) + ", servicio " + servicio + ", " + turnoVoz(turno) + ". Es un adelanto de turno."); } else if(motivo.toUpperCase() === "ARREGLO"){ hablarTexto("Ingeniero Felipe. Tiempo extra registrado el día " + fechaVoz(fechaSeleccionada, false) + ", servicio " + servicio + ", " + turnoVoz(turno) + ". Es un arreglo."); } else { hablarTexto("Ingeniero Felipe. Tiempo extra registrado el día " + fechaVoz(fechaSeleccionada, false) + ", servicio " + servicio + ", " + turnoVoz(turno) + ". Queda pendiente de pago."); } }
 function borrarExtra() { const extras = getExtras(); delete extras[fechaSeleccionada]; setExtras(extras); cerrarModal(); render(); hablarTexto("Tiempo extra eliminado, ingeniero Felipe."); }
 function textoDeExtra(e) { const mot = e.motivo || e.cantidad || e.dato2 || ""; if (e.servicio) return e.servicio + " - turno " + e.turno + " - " + mot; return (e.dato1 || "") + " | " + mot; }
 function abrirLista() { render(); const extras = getExtras(); const keys = Object.keys(extras).sort(); let html = ""; if(keys.length === 0){ html = "<p style='text-align:center;'>No hay tiempos extras guardados</p>"; hablarTexto("Consulta realizada, ingeniero Felipe. Usted no tiene tiempos extras registrados."); } else { hablarListaUnoPorUno(extras); } keys.forEach(k => { const estado = textoEstado(k, extras[k]); html += `<div class="lista-item"><b>${k}</b> - ${estado}<br>1: ${textoDeExtra(extras[k])}<br><button onclick="borrarDesdeLista('${k}')" class="btn btn-modal btn-borrar">Borrar</button></div>`; }); document.getElementById("contenidoLista").innerHTML = html; document.getElementById("modalLista").style.display = "flex"; }
