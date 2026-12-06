@@ -203,9 +203,10 @@ var URL_AUDIO = "https://dl.dropboxusercontent.com/scl/fi/49r5qrc8wh6ur3m6v0wnt/
 var URL_AUDIO_DESPEDIDA = "https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
 var URL_AUDIO_BIENVENIDA = "https://dl.dropboxusercontent.com/scl/fi/nt4i2suivmea0ocetcn2r/grupos.mp3?rlkey=37cz9p21z2ur4ftgqgo70jw1r&st=dfzzh3ae";
 var yaCambio = false;
+// 👇 MODIFICACION KODULAR - SIN RETURN, BRO - AVISA Y TAMBIEN ABRE 👇
 function cambiar(){
   if(!yaCambio){ yaCambio = true;
-    if(window.AppInventor){ try{ window.AppInventor.setWebViewString("IR_CONFIG|"+URL_CONFIG); return; }catch(e){} }
+    if(window.AppInventor){ try{ window.AppInventor.setWebViewString("IR_CONFIG|"+URL_CONFIG); }catch(e){} }
     window.location.href = URL_CONFIG;
   }
 }
@@ -225,8 +226,9 @@ function irRoles(){
     setTimeout(irAGrupos, 4000);
   }catch(e){ irAGrupos(); }
 }
+// 👇 MODIFICACION KODULAR - SIN RETURN, BRO - AVISA Y TAMBIEN ABRE 👇
 function irAGrupos(){
-  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("IR_GRUPOS|grupos.html"); return; }catch(e){} }
+  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("IR_GRUPOS|grupos.html"); }catch(e){} }
   window.location.href = "grupos.html";
 }
 var yaSalio = false;
@@ -238,8 +240,9 @@ function salirApp(){
     setTimeout(cerrarAppSinVentana, 6000);
   }catch(e){ cerrarAppSinVentana(); }
 }
+// 👇 MODIFICACION KODULAR - SIN RETURN, BRO - AVISA Y TAMBIEN CIERRA / PONE NEGRO 👇
 function cerrarAppSinVentana(){
-  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("CERRAR_APP"); return; }catch(e){} }
+  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("CERRAR_APP"); }catch(e){} }
   try{ window.open('', '_self').close(); }catch(e){}
   try{ window.close(); }catch(e){}
   setTimeout(function(){
