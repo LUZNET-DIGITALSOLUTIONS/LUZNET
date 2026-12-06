@@ -84,6 +84,9 @@ td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !
   </div>
   <div style="margin-top:8px; display:flex; gap:6px;">
     <button class="btn" onclick="irGrupos()" style="flex:1;">GRUPOS</button>
+    <button class="btn" onclick="irInicio()" style="flex:1;">INICIO</button>
+  </div>
+  <div style="margin-top:6px; display:flex; gap:6px;">
     <button class="btn extra-btn" onclick="abrirLista()" style="flex:1;">⭐ VER TIEMPOS EXTRAS</button>
   </div>
   <div style="margin-top:6px; display:flex; gap:6px;">
@@ -158,6 +161,27 @@ function decirMesConVoz(){
     }
   }catch(e){}
 }
+// 👇 FUNCION GENERICA PARA HABLAR Y LUEGO IR A OTRA PAGINA, BRO - MISMA DINAMICA, BRO 👇
+function hablarYIr(frase, urlDestino, codigoKodular){
+  textoLuz.innerText = frase;
+  hablando = true;
+  progresoEl.style.width = '60%';
+  if(window.AppInventor){
+    try{ window.AppInventor.setWebViewString("HABLAR|" + frase); }catch(e){}
+  } else {
+    try{
+      speechSynthesis.cancel();
+      var v = new SpeechSynthesisUtterance(frase);
+      v.lang = 'es-MX'; v.rate = 1; v.pitch = 1;
+      speechSynthesis.speak(v);
+    }catch(e){}
+  }
+  setTimeout(function(){
+    hablando = false;
+    if(window.AppInventor){ try{ window.AppInventor.setWebViewString(codigoKodular + "|" + urlDestino); }catch(e){} }
+    window.location.href = urlDestino;
+  }, 1800);
+}
 </script>
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzvr06FZ7vATePu_41HVRH_aUPigg-V8rUrU8ZK7yeAOxv72PO1X65nEb6EGlZ67mA/exec";
@@ -173,6 +197,8 @@ let ultimaImagenBlob = null;
 let memoriaExtras = {};
 let ultimoWebViewString = "";
 const URL_AUDIO_DESPEDIDA = "https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
+var URL_INICIO = "index.html"; // 👈 NUEVO, BRO
+var URL_GRUPOS = "grupos.html"; // 👈 NUEVO, BRO
 const KEY_EXTRAS = "1B_extras_" + GRUPO;
 const KEY_SERVICIOS = "1B_servicios_" + GRUPO_SERVICIOS;
 const KEY_ELEMENTOS = "1B_elementos_1";
@@ -286,9 +312,17 @@ function render() { const año = vista.getFullYear(); const mes = vista.getMonth
 function cambiarMes(dir){ vista.setMonth(vista.getMonth() + dir); render(); decirMesConVoz(); }
 // 👇 HOY - TAMBIEN DICE EL MES, BRO 👇
 function irHoy(){ vista = new Date(); render(); decirMesConVoz(); }
+// 👇 GRUPOS - AHORA CON TEXTAUDIO, BRO - MISMA DINAMICA, BRO 👇
+var yaVaGrupos = false;
 function irGrupos(){
-  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("IR_GRUPOS|grupos.html"); }catch(e){} }
-  window.location.href = "grupos.html";
+  if(yaVaGrupos) return; yaVaGrupos = true;
+  hablarYIr("Regresando a grupos, ingeniero...", URL_GRUPOS, "IR_GRUPOS");
+}
+// 👇 INICIO - NUEVO, BRO - MISMA DINAMICA, BRO 👇
+var yaVaInicio = false;
+function irInicio(){
+  if(yaVaInicio) return; yaVaInicio = true;
+  hablarYIr("Regresando al menú principal, ingeniero...", URL_INICIO, "IR_INICIO");
 }
 function abrirModal(iso, dia) { fechaSeleccionada = iso; const extras = getExtras(); const guardado = extras[iso]; if (guardado && getEstado(iso, guardado) !== "agendado") { abrirModalPagado(iso); return; } document.getElementById("tituloModal").innerText = "TIEMPO EXTRA - " + iso; if (guardado) { document.getElementById("servicio").value = guardado.servicio || ""; let t = (guardado.turno || "").toLowerCase().trim(); if(t === "día" || t === "dia") t = "dia"; if(t === "noche") t = "noche"; document.getElementById("turnoExtra").value = t || ""; let m = (guardado.motivo || guardado.cantidad || "").toString().toUpperCase().trim(); m = m.replace("P","").trim(); if(m === "50" || m === "500") m = "500"; document.getElementById("motivo").value = (m === "500" || m === "ARREGLO" || m === "ADELANTO") ? m : ""; } else { document.getElementById("servicio").value = ""; document.getElementById("turnoExtra").value = ""; document.getElementById("motivo").value = ""; } document.getElementById("modalGuardar").style.display = "flex"; }
 function abrirModalPagado(iso){ fechaSeleccionada = iso; const extras = getExtras(); const e = extras[iso]; document.getElementById("tituloPagado").innerText = "EXTRA - " + iso; document.getElementById("textoPagado").innerHTML = "<b>" + textoDeExtra(e) + "</b><br><br>Estado actual: <b>" + textoEstado(iso, e) + "</b><br>¿Ya te pagaron este extra, carnal?"; document.getElementById("modalPagado").style.display = "flex"; }
