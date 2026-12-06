@@ -48,11 +48,17 @@ td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !
 #nombreConsulta { line-height:1; font-size:18px; color:white; text-shadow:0 0 15px #a855f7; }
 #nombreConsulta span { display:block; }
 .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); justify-content:center; align-items:center; z-index:99; }
-.modal-caja { background: rgba(255,255,255,0.08); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color:white; width:92%; max-width:340px; padding:18px 14px 14px; border-radius:28px; text-align:left; max-height:88vh; overflow-y:auto; touch-action:pan-y; border:1px solid rgba(255,255,255,0.22); border-top:1px solid rgba(255,255,255,0.45); box-shadow: 0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.25); position:relative; overflow:visible; }
+.modal-caja { background: rgba(255,255,255,0.08); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color:white; width:92%; max-width:340px; padding:18px 14px 14px; border-radius:28px; text-align:left; max-height:88vh; max-height:88dvh; overflow:hidden; display:flex; flex-direction:column; touch-action:pan-y; border:1px solid rgba(255,255,255,0.22); border-top:1px solid rgba(255,255,255,0.45); box-shadow: 0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.25); position:relative; }
 .modal-caja::before{ content:""; position:absolute; top:0; left:10%; right:10%; height:1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent); }
-.modal-caja h3 { text-align:center; margin-bottom:12px; color:#e9d5ff; text-shadow:0 0 15px #a855f7; letter-spacing:1px; font-size:17px; text-transform:uppercase; }
+.modal-caja h3 { text-align:center; margin-bottom:12px; color:#e9d5ff; text-shadow:0 0 15px #a855f7; letter-spacing:1px; font-size:17px; text-transform:uppercase; flex:none; }
 .modal-caja label { font-size:13px; font-weight:700; color:#e9d5ff; letter-spacing:0.5px; display:block; margin-top:2px; }
 .modal-caja p { color:#e9d5ff; }
+/* 👇 SCROLL DEL REPORTE, BRO - CON GRADIENTE COMO LOS BOTONES, 6PX, BRO 👇 */
+#contenidoLista{ flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; touch-action:pan-y; -webkit-overflow-scrolling:touch; padding-right:2px; padding-bottom:6px; margin-bottom:8px; scrollbar-width:thin; scrollbar-color:#db2777 rgba(255,255,255,0.08); }
+#contenidoLista::-webkit-scrollbar{ width:6px; }
+#contenidoLista::-webkit-scrollbar-track{ background: rgba(255,255,255,0.08); border-radius:99px; }
+#contenidoLista::-webkit-scrollbar-thumb{ background: linear-gradient(180deg,#7c3aed,#db2777,#ea580c); border-radius:99px; border:1px solid rgba(255,255,255,0.35); box-shadow: 0 0 10px rgba(219,39,119,0.6); }
+.modal-botones-fijos{ flex:none; display:flex; flex-direction:column; }
 .lista-item { background: rgba(255,255,255,0.08); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border:1px solid rgba(255,255,255,0.22); border-left:2px solid rgba(255,255,255,0.65); border-radius:14px; padding:10px; margin-bottom:8px; font-size:14px; color:white; box-shadow: inset 0 1px 0 rgba(255,255,255,0.15); }
 .lista-item b { color:white; }
 .lista-item small { color:#c4b5fd; }
@@ -68,7 +74,10 @@ td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !
 .cs-btn span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .cs-btn b{ background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c); -webkit-background-clip: text; background-clip: text; color: transparent; font-size:20px; font-weight:900; line-height:1; transition: transform .2s; }
 .cs-wrap.abierto .cs-btn b{ transform: rotate(180deg); }
-.cs-lista{ display:none; position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:50; border-radius:16px; overflow:hidden; padding:6px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.25); background: #1e1b2e; max-height:220px; overflow-y:auto; }
+.cs-lista{ display:none; position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:50; border-radius:16px; overflow:hidden; padding:6px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.25); background: #1e1b2e; max-height:220px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#db2777 rgba(255,255,255,0.08); }
+.cs-lista::-webkit-scrollbar{ width:6px; }
+.cs-lista::-webkit-scrollbar-track{ background: rgba(255,255,255,0.08); border-radius:99px; }
+.cs-lista::-webkit-scrollbar-thumb{ background: linear-gradient(180deg,#7c3aed,#db2777,#ea580c); border-radius:99px; border:1px solid rgba(255,255,255,0.35); }
 .cs-wrap.abierto .cs-lista{ display:block; }
 .cs-opcion{ display:flex; justify-content:space-between; align-items:center; padding:13px 12px; font-size:16px; font-weight:700; cursor:pointer; border-radius:12px; border-bottom:1px solid rgba(255,255,255,0.12); color:white; }
 .cs-opcion:last-child{ border-bottom:none; }
@@ -81,8 +90,6 @@ td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !
 </head>
 <body>
 <canvas id="cosmos"></canvas>
-<!-- <audio id="audioExtra" preload="auto"><source src="https://www.dropbox.com/scl/fi/a9q0604piiaouihnt0pyd/tiempo-extra.mp3?rlkey=9h5cfi1wxogsqfd06nejefoia&st=j87tgdbb&dl=1" type="audio/mpeg"></audio> 👈 AUDIO TIEMPO EXTRA COMENTADO, BRO - PARA QUE NO SE EMPALME CON LA VOZ, BRO -->
-<!-- <audio id="audioReporte" preload="auto"><source src="https://www.dropbox.com/scl/fi/wuaot57701cg440zdh475/reporte.mp3?rlkey=iwi58jzszj8ulzh1a6zb4mf08&st=yi4emdve&dl=1" type="audio/mpeg"></audio> 👈 AUDIO REPORTE COMENTADO, BRO - PARA QUE NO SE EMPALME CON LA VOZ, BRO -->
 <audio id="audioDespedida" preload="auto"></audio>
 <div class="card">
 <div class="logo">✦ ASISTENTE PERSONAL ✦</div>
@@ -128,7 +135,7 @@ td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !
 <input type="hidden" id="motivo" value="">
 <div style="display:flex; gap:8px; margin-top:6px;"><button class="btn btn-modal-row" onclick="guardarExtra()">GUARDAR</button><button class="btn btn-modal-row" onclick="borrarExtra()">BORRAR</button><button class="btn btn-modal-row" onclick="cerrarModal()">CERRAR</button></div></div></div>
 <div class="modal" id="modalPagado"><div class="modal-caja" style="text-align:center;"><h3 id="tituloPagado">EXTRA REALIZADO</h3><p id="textoPagado" style="font-size:14px; margin-bottom:12px;"></p><button class="btn btn-modal" onclick="marcarComoPagado()">🔵 SÍ, YA ME LO PAGARON</button><button class="btn btn-modal" onclick="regresarAPendiente()">🟢 TODAVÍA NO ME LO PAGAN</button><button class="btn btn-modal" onclick="editarExtraDesdePagado()">✏️ EDITAR DATOS DEL EXTRA</button><button class="btn btn-modal" onclick="cerrarModal()">CERRAR</button></div></div>
-<div class="modal" id="modalLista"><div class="modal-caja"><h3>⭐ TIEMPOS EXTRAS GUARDADOS</h3><div id="contenidoLista"></div><button class="btn btn-modal" onclick="descargarListaImagen()">📸 VER COMO IMAGEN</button><button class="btn btn-modal" onclick="borrarPagados()">✂️ CORTAR Y PEGAR PAGADOS (AZULES)</button><button class="btn btn-modal" onclick="verHistorial()">📚 VER HISTORIAL PAGADOS</button><button class="btn btn-modal" onclick="cerrarModal()">CERRAR</button></div></div>
+<div class="modal" id="modalLista"><div class="modal-caja"><h3>⭐ TIEMPOS EXTRAS GUARDADOS</h3><div id="contenidoLista"></div><div class="modal-botones-fijos"><button class="btn btn-modal" onclick="descargarListaImagen()">📸 VER COMO IMAGEN</button><button class="btn btn-modal" onclick="borrarPagados()">✂️ CORTAR Y PEGAR PAGADOS (AZULES)</button><button class="btn btn-modal" onclick="verHistorial()">📚 VER HISTORIAL PAGADOS</button><button class="btn btn-modal" onclick="cerrarModal()">CERRAR</button></div></div></div>
 <div class="modal" id="modalImagen"><div class="modal-caja" style="text-align:center;"><h3>📸 TU LISTA COMO IMAGEN</h3><p style="font-size:13px; margin-bottom:10px;">Mantén presionada la imagen para guardarla:</p><img id="imgGenerada" style="width:100%; border:1px solid rgba(255,255,255,0.35); border-radius:14px;"><button class="btn btn-modal" onclick="compartirImagen()">📤 COMPARTIR IMAGEN A WHATSAPP</button><button class="btn btn-modal" onclick="cerrarModal()">CERRAR</button></div></div>
 <script>
 function toggleCS(id){
@@ -201,7 +208,6 @@ function decirLuz(texto, ms){
   textoLuz.innerText = texto; hablando = true;
   setTimeout(function(){ hablando = false; textoLuz.innerText = "Hola ingeniero Felipe, ¿qué extra guardamos hoy?"; }, ms || 2500);
 }
-/* 👇 VOZ PROFESIONAL - LUZ - ASISTENTE PERSONAL 👇 */
 function hablarTexto(frase){
   decirLuz(frase, 3200);
   try{ if(window.AppInventor){ window.AppInventor.setWebViewString("HABLAR|" + frase); return; } }catch(e){}
@@ -216,7 +222,6 @@ function hablarTexto(frase){
     }
   }catch(e){}
 }
-/* 👇 FECHA EN PALABRAS, BRO - LUNES 2 DE DICIEMBRE, BRO - NO NUMERO POR NUMERO, BRO 👇 */
 function anioEnPalabras(anio){
   anio = parseInt(anio);
   if(anio === 2025) return "dos mil veinticinco";
@@ -384,14 +389,12 @@ function esRealizado(iso){ return iso <= hoyISO(); }
 function getEstado(iso, extra){ if(!extra) return ""; if(extra.pagado === true || extra.estado === "pagado") return "pagado"; if(esRealizado(iso)) return "pendiente"; return "agendado"; }
 function textoEstado(iso, extra){ const e = getEstado(iso, extra); if(e === "pagado") return "🔵 EXTRA PAGADO"; if(e === "pendiente") return "🟢 PENDIENTE DE PAGO"; return "🟡 EXTRA AGENDADO"; }
 function colorEstado(iso, extra){ const e = getEstado(iso, extra); if(e === "pagado") return "#2563eb"; if(e === "pendiente") return "#22c55e"; return "#FFD700"; }
-/* 👇 TIPO MOTIVO, BRO 👇 */
 function tipoMotivo(extra){
   var m = ((extra && (extra.motivo || extra.cantidad || extra.dato2)) || "").toString().toUpperCase().trim();
   if(m === "ADELANTO") return "ADELANTO";
   if(m === "ARREGLO") return "ARREGLO";
   return "EXTRA";
 }
-/* 👇 ESTADO EN VOZ, BRO - ADELANTO Y ARREGLO NO SON PENDIENTES, BRO 👇 */
 function fraseEstadoVoz(iso, extra){
   var e = getEstado(iso, extra);
   if(e === "pagado") return "pagado";
@@ -401,21 +404,18 @@ function fraseEstadoVoz(iso, extra){
   if(t === "ARREGLO") return "arreglo";
   return "registrado, pendiente de pago";
 }
-/* 👇 TURNO EN VOZ - DÍA O NOCHE, BRO 👇 */
 function turnoVoz(turno){
   var t = (turno || "").toString().toLowerCase().trim();
   if(t === "noche") return "turno de noche";
   if(t === "dia" || t === "día") return "turno de día";
   return "turno " + turno;
 }
-/* 👇 FILTRO MOTIVO EN VOZ, BRO - SOLO SE OMITE 500, BRO - ARREGLO Y ADELANTO SÍ SE DICEN, BRO 👇 */
 function motivoVoz(motivo){
   var m = (motivo || "").toString().toUpperCase().trim();
   if(m === "ARREGLO") return ", motivo arreglo";
   if(m === "ADELANTO") return ", motivo adelanto";
   return "";
 }
-/* 👇 DETALLE UNO POR UNO, BRO - CON MOTIVO ARREGLO / ADELANTO, BRO - SIN 500, BRO 👇 */
 function detalleVoz(iso, extra){
   var t = tipoMotivo(extra);
   var base = "El " + fechaVoz(iso, false) + ", servicio " + (extra.servicio || "") + ", " + turnoVoz(extra.turno);
@@ -451,7 +451,6 @@ function resumenVoz(extras){
   var ultimo = partes.pop();
   return "Usted tiene " + partes.join(", ") + " y " + ultimo + ".";
 }
-/* 👇 CONSULTA COMPLETA UNO POR UNO, BRO 👇 */
 function hablarListaUnoPorUno(extras){
   var keys = Object.keys(extras).sort();
   if(keys.length === 0){ hablarTexto("Consulta realizada, ingeniero Felipe. Usted no tiene tiempos extras registrados."); return; }
@@ -498,13 +497,13 @@ function abrirModalPagado(iso){ fechaSeleccionada = iso; const extras = getExtra
 function marcarComoPagado(){ const extras = getExtras(); if(extras[fechaSeleccionada]){ extras[fechaSeleccionada].pagado = true; extras[fechaSeleccionada].estado = "pagado"; setExtras(extras); } cerrarModal(); render(); hablarTexto("Enhorabuena, ingeniero Felipe. Su tiempo extra del " + fechaVoz(fechaSeleccionada, false) + ", " + turnoVoz(getExtras()[fechaSeleccionada] ? getExtras()[fechaSeleccionada].turno : "") + ", ha sido registrado como pagado."); }
 function regresarAPendiente(){ const extras = getExtras(); if(extras[fechaSeleccionada]){ extras[fechaSeleccionada].pagado = false; extras[fechaSeleccionada].estado = "pendiente"; setExtras(extras); } cerrarModal(); render(); hablarTexto("Entendido, ingeniero Felipe. Su tiempo extra queda registrado, pendiente de pago."); }
 function editarExtraDesdePagado(){ document.getElementById("modalPagado").style.display = "none"; const extras = getExtras(); const guardado = extras[fechaSeleccionada]; document.getElementById("tituloModal").innerText = "EDITAR EXTRA - " + fechaSeleccionada; if(guardado){ setCS('cs-servicio','cs-servicio-texto','servicio', guardado.servicio || "", guardado.servicio || "Selecciona servicio..."); let t = (guardado.turno || "").toLowerCase().trim(); if(t === "día" || t === "dia") t = "dia"; setCS('cs-turno','cs-turno-texto','turnoExtra', t || "", t === "dia" ? "DÍA ☀️" : "NOCHE 🌙"); let m = (guardado.motivo || guardado.cantidad || "").toString().toUpperCase().trim(); setCS('cs-motivo','cs-motivo-texto','motivo', (m === "500" || m === "ARREGLO" || m === "ADELANTO") ? m : "", (m === "500" || m === "ARREGLO" || m === "ADELANTO") ? m : "Selecciona motivo..."); } document.getElementById("modalGuardar").style.display = "flex"; }
-function hablar(texto){ /* const audio = document.getElementById("audioExtra"); if(audio){ audio.currentTime = 0; audio.play().catch(()=>{}); } 👈 AUDIO COMENTADO, BRO - PARA QUE NO SE EMPALME, BRO */ decirLuz("Tiempo extra registrado, ingeniero Felipe...", 2500); }
-function reproducirAudioExtra(motivo) { /* hablar("Tiempo extra registrado"); 👈 COMENTADO, BRO - SOLO VOZ, BRO */ }
-function reproducirAudioReporte() { /* const audio = document.getElementById("audioReporte"); if (audio) { audio.currentTime = 0; audio.play().catch(e => console.log("No se pudo reproducir reporte", e)); } 👈 AUDIO REPORTE COMENTADO, BRO - SOLO VOZ, BRO */ decirLuz("Generando su reporte, ingeniero Felipe...", 2500); }
-function guardarExtra() { const servicio = document.getElementById("servicio").value.trim(); const turno = document.getElementById("turnoExtra").value.trim(); const motivo = document.getElementById("motivo").value.trim(); if(!servicio){ alert("Selecciona el servicio"); return; } if(!turno){ alert("Selecciona el turno Día o Noche"); return; } if(!motivo){ alert("Selecciona el motivo"); return; } const extras = getExtras(); const anterior = extras[fechaSeleccionada] || {}; extras[fechaSeleccionada] = { servicio: servicio, turno: turno, cantidad: motivo, motivo: motivo, dato1: servicio + " turno " + turno, dato2: motivo, pagado: anterior.pagado || false, estado: anterior.estado || "" }; setExtras(extras); /* reproducirAudioExtra(motivo); 👈 COMENTADO, BRO - SOLO VOZ, BRO */ cerrarModal(); render(); if(fechaSeleccionada > hoyISO()){ hablarTexto("Ingeniero Felipe. Tiempo extra agendado el día " + fechaVoz(fechaSeleccionada, false) + ", servicio " + servicio + ", " + turnoVoz(turno) + motivoVoz(motivo) + "."); } else if(motivo.toUpperCase() === "ADELANTO"){ hablarTexto("Ingeniero Felipe. Tiempo extra registrado el día " + fechaVoz(fechaSeleccionada, false) + ", servicio " + servicio + ", " + turnoVoz(turno) + ", motivo adelanto."); } else if(motivo.toUpperCase() === "ARREGLO"){ hablarTexto("Ingeniero Felipe. Tiempo extra registrado el día " + fechaVoz(fechaSeleccionada, false) + ", servicio " + servicio + ", " + turnoVoz(turno) + ", motivo arreglo."); } else { hablarTexto("Ingeniero Felipe. Tiempo extra registrado el día " + fechaVoz(fechaSeleccionada, false) + ", servicio " + servicio + ", " + turnoVoz(turno) + ". Queda pendiente de pago."); } }
+function hablar(texto){ decirLuz("Tiempo extra registrado, ingeniero Felipe...", 2500); }
+function reproducirAudioExtra(motivo) { }
+function reproducirAudioReporte() { decirLuz("Generando su reporte, ingeniero Felipe...", 2500); }
+function guardarExtra() { const servicio = document.getElementById("servicio").value.trim(); const turno = document.getElementById("turnoExtra").value.trim(); const motivo = document.getElementById("motivo").value.trim(); if(!servicio){ alert("Selecciona el servicio"); return; } if(!turno){ alert("Selecciona el turno Día o Noche"); return; } if(!motivo){ alert("Selecciona el motivo"); return; } const extras = getExtras(); const anterior = extras[fechaSeleccionada] || {}; extras[fechaSeleccionada] = { servicio: servicio, turno: turno, cantidad: motivo, motivo: motivo, dato1: servicio + " turno " + turno, dato2: motivo, pagado: anterior.pagado || false, estado: anterior.estado || "" }; setExtras(extras); cerrarModal(); render(); if(fechaSeleccionada > hoyISO()){ hablarTexto("Ingeniero Felipe. Tiempo extra agendado el día " + fechaVoz(fechaSeleccionada, false) + ", servicio " + servicio + ", " + turnoVoz(turno) + motivoVoz(motivo) + "."); } else if(motivo.toUpperCase() === "ADELANTO"){ hablarTexto("Ingeniero Felipe. Tiempo extra registrado el día " + fechaVoz(fechaSeleccionada, false) + ", servicio " + servicio + ", " + turnoVoz(turno) + ", motivo adelanto."); } else if(motivo.toUpperCase() === "ARREGLO"){ hablarTexto("Ingeniero Felipe. Tiempo extra registrado el día " + fechaVoz(fechaSeleccionada, false) + ", servicio " + servicio + ", " + turnoVoz(turno) + ", motivo arreglo."); } else { hablarTexto("Ingeniero Felipe. Tiempo extra registrado el día " + fechaVoz(fechaSeleccionada, false) + ", servicio " + servicio + ", " + turnoVoz(turno) + ". Queda pendiente de pago."); } }
 function borrarExtra() { const extras = getExtras(); delete extras[fechaSeleccionada]; setExtras(extras); cerrarModal(); render(); hablarTexto("Tiempo extra eliminado, ingeniero Felipe."); }
 function textoDeExtra(e) { const mot = e.motivo || e.cantidad || e.dato2 || ""; if (e.servicio) return e.servicio + " - turno " + e.turno + " - " + mot; return (e.dato1 || "") + " | " + mot; }
-function abrirLista() { render(); const extras = getExtras(); const keys = Object.keys(extras).sort(); let html = ""; if(keys.length === 0){ html = "<p style='text-align:center;'>No hay tiempos extras guardados</p>"; hablarTexto("Consulta realizada, ingeniero Felipe. Usted no tiene tiempos extras registrados."); } else { hablarListaUnoPorUno(extras); } keys.forEach(k => { const estado = textoEstado(k, extras[k]); html += `<div class="lista-item"><b>${k}</b> - ${estado}<br>1: ${textoDeExtra(extras[k])}<br><button onclick="borrarDesdeLista('${k}')" class="btn btn-modal btn-borrar">Borrar</button></div>`; }); document.getElementById("contenidoLista").innerHTML = html; document.getElementById("modalLista").style.display = "flex"; }
+function abrirLista() { render(); const extras = getExtras(); const keys = Object.keys(extras).sort(); let html = ""; if(keys.length === 0){ html = "<p style='text-align:center;'>No hay tiempos extras guardados</p>"; hablarTexto("Consulta realizada, ingeniero Felipe. Usted no tiene tiempos extras registrados."); } else { hablarListaUnoPorUno(extras); } keys.forEach(k => { const estado = textoEstado(k, extras[k]); html += `<div class="lista-item"><b>${k}</b> - ${estado}<br>1: ${textoDeExtra(extras[k])}<br><button onclick="borrarDesdeLista('${k}')" class="btn btn-modal btn-borrar">Borrar</button></div>`; }); document.getElementById("contenidoLista").innerHTML = html; document.getElementById("modalLista").style.display = "flex"; document.getElementById("contenidoLista").scrollTop = 0; }
 function borrarDesdeLista(iso) { const extras = getExtras(); delete extras[iso]; setExtras(extras); abrirLista(); render(); }
 async function borrarPagados() {
   const extras = getExtras(); const paraBorrar = Object.keys(extras).filter(k => getEstado(k, extras[k]) === "pagado");
@@ -536,8 +535,8 @@ async function verHistorial(){
 function borrarRealizados(){ borrarPagados(); }
 function cerrarModal() { cerrarTodosCS(); document.getElementById("modalGuardar").style.display = "none"; document.getElementById("modalLista").style.display = "none"; document.getElementById("modalImagen").style.display = "none"; document.getElementById("modalPagado").style.display = "none"; render(); }
 function generarTextoLista() { const extras = getExtras(); const keys = Object.keys(extras).sort(); let txt = "⭐ TIEMPOS EXTRAS\n\n"; keys.forEach(k => { txt += k + " - " + textoDeExtra(extras[k]) + "\n"; }); return { txt, keys, extras }; }
-function descargarListaImagen() { const { keys, extras } = generarTextoLista(); if(keys.length === 0) { alert("No hay nada que descargar"); return; } /* reproducirAudioReporte(); 👈 COMENTADO, BRO - SOLO VOZ, BRO */ hablarTexto("Generando su reporte de tiempos extras, ingeniero Felipe."); setTimeout(() => { const canvas = document.createElement("canvas"); const ctx = canvas.getContext("2d"); canvas.width = 700; canvas.height = 90 + keys.length * 72; ctx.fillStyle = "white"; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle = "black"; ctx.font = "bold 30px Arial"; ctx.textAlign = "center"; ctx.fillText("⭐ TIEMPOS EXTRAS", 350, 55); ctx.textAlign = "left"; ctx.font = "20px Arial"; let y = 105; keys.forEach(k => { ctx.fillStyle = "#e9d5ff"; ctx.fillRect(20, y-28, 660, 58); ctx.fillStyle = "black"; ctx.fillText(k + "  -  " + textoDeExtra(extras[k]) + " - " + textoEstado(k, extras[k]), 30, y+8); y += 72; }); canvas.toBlob(function(blob){ ultimaImagenBlob = blob; ultimaImagenURL = URL.createObjectURL(blob); document.getElementById("imgGenerada").src = ultimaImagenURL; document.getElementById("modalLista").style.display = "none"; document.getElementById("modalImagen").style.display = "flex"; }, "image/png"); }, 800); }
-function compartirImagen() { if (!ultimaImagenBlob) { alert("Primero dale a VER COMO IMAGEN"); return; } /* reproducirAudioReporte(); 👈 COMENTADO, BRO - SOLO VOZ, BRO */ setTimeout(() => { if (window.AppInventor) { try { window.AppInventor.setWebViewString("ABRIR_CHROME"); } catch(e) {} } try { const blobUrl = URL.createObjectURL(ultimaImagenBlob); const a = document.createElement("a"); a.href = blobUrl; a.download = "tiempos_extras.png"; document.body.appendChild(a); a.click(); a.remove(); } catch(e) {} }, 500); }
+function descargarListaImagen() { const { keys, extras } = generarTextoLista(); if(keys.length === 0) { alert("No hay nada que descargar"); return; } hablarTexto("Generando su reporte de tiempos extras, ingeniero Felipe."); setTimeout(() => { const canvas = document.createElement("canvas"); const ctx = canvas.getContext("2d"); canvas.width = 700; canvas.height = 90 + keys.length * 72; ctx.fillStyle = "white"; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle = "black"; ctx.font = "bold 30px Arial"; ctx.textAlign = "center"; ctx.fillText("⭐ TIEMPOS EXTRAS", 350, 55); ctx.textAlign = "left"; ctx.font = "20px Arial"; let y = 105; keys.forEach(k => { ctx.fillStyle = "#e9d5ff"; ctx.fillRect(20, y-28, 660, 58); ctx.fillStyle = "black"; ctx.fillText(k + "  -  " + textoDeExtra(extras[k]) + " - " + textoEstado(k, extras[k]), 30, y+8); y += 72; }); canvas.toBlob(function(blob){ ultimaImagenBlob = blob; ultimaImagenURL = URL.createObjectURL(blob); document.getElementById("imgGenerada").src = ultimaImagenURL; document.getElementById("modalLista").style.display = "none"; document.getElementById("modalImagen").style.display = "flex"; }, "image/png"); }, 800); }
+function compartirImagen() { if (!ultimaImagenBlob) { alert("Primero dale a VER COMO IMAGEN"); return; } setTimeout(() => { if (window.AppInventor) { try { window.AppInventor.setWebViewString("ABRIR_CHROME"); } catch(e) {} } try { const blobUrl = URL.createObjectURL(ultimaImagenBlob); const a = document.createElement("a"); a.href = blobUrl; a.download = "tiempos_extras.png"; document.body.appendChild(a); a.click(); a.remove(); } catch(e) {} }, 500); }
 var yaSalio = false;
 function salirApp(){
   if(yaSalio) return; yaSalio = true;
@@ -565,6 +564,7 @@ window.addEventListener("load", () => { cargarElementos(); cargarServicios(); ca
 window.cargarDatos = cargarDatos;
 window.cargarDeCloud = cargarDeCloud;
 document.addEventListener('touchmove', function(e){
+  if(e.target.closest('#contenidoLista')) return;
   if(e.target.closest('.modal-caja')) return;
   if(e.target.closest('.card')) return;
   e.preventDefault();
