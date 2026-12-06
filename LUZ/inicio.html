@@ -191,6 +191,7 @@ function hablarConAudio(audioEl, urlAudio, texto, alTerminar){
 
 <script>
 var URL_CONFIG = "configuracion.html";
+var URL_INICIO = "index.html"; // 👈 NUEVO, BRO - IGUAL QUE GRUPOS, BRO - AQUÍ SE CONFIGURA EL HTML DE INICIO, BRO
 var URL_AUDIO = "https://dl.dropboxusercontent.com/scl/fi/49r5qrc8wh6ur3m6v0wnt/configuraci-n.mp3?rlkey=7rc3we5fo6e77jxcrth402dxt&st=4srxvo5r";
 var URL_AUDIO_DESPEDIDA = "https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
 var URL_AUDIO_BIENVENIDA = "https://dl.dropboxusercontent.com/scl/fi/nt4i2suivmea0ocetcn2r/grupos.mp3?rlkey=37cz9p21z2ur4ftgqgo70jw1r&st=dfzzh3ae";
@@ -210,28 +211,24 @@ function irConfig(){
   }catch(e){ cambiar(); }
 }
 
-// 👇 BOTON INICIO - SOLO TEXT TO SPEECH, SIN AUDIO, BRO - PARA QUE NO SE EMPALME, BRO 👇
+// 👇 BOTON INICIO - IGUAL QUE ROLES, BRO - AHORA SÍ VA A index.html, BRO 👇
 var yaVaInicio = false;
 function irInicio(){
   if(yaVaInicio) return; yaVaInicio = true;
 
-  // Apaga audios por si alguno quedó sonando, Bro
   try{
     document.getElementById("audioBienvenida").pause();
     document.getElementById("audioConfig").pause();
     document.getElementById("audioDespedida").pause();
   }catch(e){}
 
-  // Texto que va a decir, Bro
   textoLuz.innerText = "Regresando al menú principal, ingeniero...";
   hablando = true;
   progresoEl.style.width = '60%';
 
-  // Si estás en Kodular, Bro, que hable Kodular, Bro
   if(window.AppInventor){
     try{ window.AppInventor.setWebViewString("HABLAR|Regresando al menú principal, ingeniero"); }catch(e){}
   } else {
-    // Si estás en PWA de Chrome, Bro, usa la voz del navegador, Bro - NO MP3, Bro
     try{
       var voz = new SpeechSynthesisUtterance("Regresando al menú principal, ingeniero");
       voz.lang = "es-MX";
@@ -239,12 +236,12 @@ function irInicio(){
     }catch(e){}
   }
 
-  setTimeout(function(){
-    hablando = false;
-    progresoEl.style.width = '0%';
-    textoLuz.innerText = "Hola ingeniero Felipe, ¿a dónde vamos?";
-    yaVaInicio = false;
-  }, 2500);
+  // 👇 IGUAL QUE irAGrupos(), BRO - ESPERA Y LUEGO CAMBIA, BRO 👇
+  setTimeout(irAIndex, 1800);
+}
+function irAIndex(){
+  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("IR_INICIO|"+URL_INICIO); }catch(e){} }
+  window.location.href = URL_INICIO;
 }
 
 var yaVaRoles = false;
