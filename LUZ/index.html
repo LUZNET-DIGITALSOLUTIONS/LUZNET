@@ -101,15 +101,15 @@ function dibujar(){
   requestAnimationFrame(dibujar); t += 0.06; ctx.clearRect(0,0,canvas.width,canvas.height);
   nivel += (objetivo - nivel)*0.12;
   if(hablando){
+    // 👇 CUANDO LUZ HABLA, BRO - TODO EL ESPECTRO, BRO - ONDAS + SOL + BARRA, BRO 👇
     objetivo = 55 + Math.abs(Math.sin(t*2.5))*110 + Math.random()*40;
     nucleo.style.width = (90 + nivel)+'px'; nucleo.style.height = (90 + nivel)+'px'; nucleo.style.opacity = 1;
     progresoEl.style.width = (40 + Math.random()*60)+'%';
   } else if(escuchando){
-    // 👇 ARREGLADO, BRO - AHORA SÍ SE MUEVE CUANDO ESCUCHA, BRO - MÁS FUERTE, BRO 👇
-    objetivo = 55 + Math.sin(t*3)*35 + Math.random()*20;
-    nucleo.style.width = (90 + nivel)+'px'; nucleo.style.height = (90 + nivel)+'px';
-    nucleo.style.opacity = .85;
-    progresoEl.style.width = (30 + Math.random()*40)+'%';
+    // 👇 CUANDO LUZ ESCUCHA, BRO - SOLO LA BARRITA, BRO - ESPECTRO TRANQUILO, BRO 👇
+    objetivo = 10 + Math.sin(t)*4; // 👈 Espectro en calma, Bro, como en espera, Bro
+    nucleo.style.width = '80px'; nucleo.style.height = '80px'; nucleo.style.opacity = .45;
+    progresoEl.style.width = (30 + Math.random()*50)+'%'; // 👈 Solo la barra se mueve, Bro
   } else {
     objetivo = 10 + Math.sin(t)*4; nucleo.style.width = '80px'; nucleo.style.height='80px'; nucleo.style.opacity = .45; progresoEl.style.width = '0%';
   }
@@ -124,7 +124,7 @@ function reproducirAudio(url, texto, estadoTexto, alTerminar){
   if(audioActual){ audioActual.pause(); audioActual = null; }
   textoEl.innerText = texto;
   estadoEl.innerText = estadoTexto; estadoEl.style.color = "#f59e0b";
-  hablando = true; escuchando = false;
+  hablando = true; escuchando = false; // 👈 Cuando habla, Bro, apaga el modo escucha, Bro
   if(!url || url.includes("XXXXXX")){
     let v = new SpeechSynthesisUtterance(texto); v.lang='es-MX';
     v.onend = ()=>{ hablando=false; if(alTerminar) alTerminar(); };
@@ -148,7 +148,6 @@ function mostrarReporte(html){
   setTimeout(()=>{ reporteEl.style.display='none'; }, 6000);
 }
 
-// 👇 ESPECTRO DE BIENVENIDA - REGRESADO, BRO - AHORA SI SE MUEVE AL ABRIR 👇
 function bienvenida(){
   if(bienvenidaSonada) return;
   bienvenidaSonada = true;
@@ -163,7 +162,6 @@ function bienvenida(){
 window.addEventListener('load', ()=>{ setTimeout(bienvenida, 600); });
 document.addEventListener('click', ()=>{ bienvenida(); }, {once:true});
 
-// 👇 CORREGIDO PARA KODULAR - ABRE DIRECTO, SIN ESPERAR BLOQUES 👇
 function activarManual(){
   btnManual.classList.add('activo'); btnAI.classList.remove('activo');
   reproducirAudio(AUDIO_MANUAL, "Modo manual activado, ingeniero Felipe.", "● MODO MANUAL ACTIVADO", ()=>{
@@ -174,17 +172,17 @@ function activarManual(){
   });
 }
 
-// 👇 MODO LUZ IA - ARREGLADO, BRO - PRENDE EL ESPECTRO DESDE YA, BRO 👇
+// 👇 MODO LUZ IA - ASÍ QUEDA, BRO 👇
+// 1. Primero habla el audio de bienvenida al modo IA, Bro -> ESPECTRO COMPLETO, Bro
+// 2. Después se pone a escucharte, Bro -> SOLO LA BARRITA, Bro
+// 3. Cuando te responde, Bro -> OTRA VEZ ESPECTRO COMPLETO, Bro
 function activarAI(){
   btnAI.classList.add('activo'); btnManual.classList.remove('activo');
-  escuchando = true;
-  hablando = false;
   reproducirAudio(AUDIO_AI, "Modo LUZ IA activado, ingeniero Felipe. Te escucho.", "● MODO LUZ IA ACTIVADO", ()=>{
     escuchar();
   });
 }
 
-// 👇 SALIR - KODULAR - MANDA CERRAR_APP PARA QUE KODULAR CIERRE CON BLOQUES 👇
 function salirApp(){
   btnSalir.classList.add('activo');
   reproducirAudio(AUDIO_SALIDA, "Hasta luego ingeniero Felipe, LUZ se despide.", "● LUZ SE DESPIDE", ()=>{
@@ -193,34 +191,30 @@ function salirApp(){
   });
 }
 
-// 👇 ESCUCHAR - ARREGLADO, BRO - AHORA SÍ PRENDE EL ESPECTRO EN KODULAR, BRO 👇
 function escuchar(){
   escuchando = true;
-  hablando = false;
+  hablando = false; // 👈 Importante, Bro - cuando escucha NO habla, Bro, por eso no se prende el espectro, Bro
   estadoEl.innerText = "● ESCUCHÁNDOTE... HABLA"; estadoEl.style.color = "#06b6d4";
   textoEl.innerText = "Te estoy escuchando...";
 
   if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){
     textoEl.innerText = "Háblame, ingeniero... Kodular te está escuchando";
     estadoEl.innerText = "● ESCUCHÁNDOTE... HABLA"; estadoEl.style.color = "#06b6d4";
-    // 👇 NO hacemos return apagando el espectro, Bro - lo dejamos prendido, Bro
-    // En Kodular, Bro, el que escucha es Kodular con bloques, Bro, no el navegador, Bro
     return;
   }
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   const rec = new Rec(); rec.lang='es-MX'; rec.interimResults=false;
-  escuchando = true; estadoEl.innerText="● ESCUCHÁNDOTE... HABLA"; estadoEl.style.color="#06b6d4";
-  textoEl.innerText="Te estoy escuchando...";
+  escuchando = true;
   rec.onresult = (e)=>{
     let dicho = e.results[0][0].transcript;
-    escuchando=false;
+    escuchando = false;
     textoEl.innerText = "Dijiste: "+dicho;
     if(dicho.toLowerCase().includes("manual")) activarManual();
     else if(dicho.toLowerCase().includes("salir") || dicho.toLowerCase().includes("cerrar")) salirApp();
     else reproducirAudio(AUDIO_AI, "Te escuché: "+dicho, "● LUZ ESTÁ HABLANDO", ()=>{ escuchar(); });
   };
   rec.onerror = ()=>{
-    escuchando = true; // 👇 Aunque falle, Bro, dejamos el espectro prendido, Bro
+    escuchando = true; // 👈 Se queda solo con la barrita, Bro, no con el espectro, Bro
     estadoEl.innerText = "● ESCUCHÁNDOTE... HABLA";
   };
   rec.start();
