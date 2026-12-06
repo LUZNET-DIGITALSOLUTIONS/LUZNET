@@ -112,6 +112,7 @@
     <li><a href="javascript:void(0)" onclick="sonar(event, 'grupo1', 'grupo1.html')" class="btn-luz">GRUPO 1</a></li>
     <li><a href="javascript:void(0)" onclick="sonar(event, 'grupo2', 'grupo2.html')" class="btn-luz">GRUPO 2</a></li>
     <li><a href="javascript:void(0)" onclick="sonar(event, 'grupo3', 'grupo3.html')" class="btn-luz">GRUPO 3</a></li>
+    <li><a href="javascript:void(0)" onclick="irInicio()" class="btn-luz">INICIO</a></li>
     <li><a href="javascript:void(0)" onclick="salirApp()" class="btn-luz salir">SALIR</a></li>
   </ul>
 </div>
@@ -180,6 +181,8 @@ const AUDIOS = {
   salir: "https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010"
 };
 
+var URL_INICIO = "index.html"; // 👈 NUEVO, BRO - MISMA RUTA QUE EN INICIO, BRO
+
 let audioActual = document.getElementById("audioPrincipal");
 let yaAbriendo = false;
 
@@ -202,6 +205,34 @@ function sonar(event, cual, urlDestino) {
     abrirEnKodular(urlDestino, cual);
   });
   setTimeout(function(){ abrirEnKodular(urlDestino, cual); }, 3000);
+}
+
+// 👇 BOTON INICIO - IGUAL QUE EN INICIO.HTML, BRO - MISMO TEXTO / AUDIO, BRO 👇
+var yaVaInicio = false;
+function irInicio(){
+  if(yaVaInicio) return; yaVaInicio = true;
+
+  try{ audioActual.pause(); }catch(e){}
+
+  textoLuz.innerText = "Regresando al menú principal, ingeniero...";
+  hablando = true;
+  progresoEl.style.width = '60%';
+
+  if(window.AppInventor){
+    try{ window.AppInventor.setWebViewString("HABLAR|Regresando al menú principal, ingeniero"); }catch(e){}
+  } else {
+    try{
+      var voz = new SpeechSynthesisUtterance("Regresando al menú principal, ingeniero");
+      voz.lang = "es-MX";
+      speechSynthesis.speak(voz);
+    }catch(e){}
+  }
+
+  setTimeout(irAIndex, 1800);
+}
+function irAIndex(){
+  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("IR_INICIO|"+URL_INICIO); }catch(e){} }
+  window.location.href = URL_INICIO;
 }
 
 var yaSalio = false;
