@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <!-- creado por Felipe Jiménez - LUZ PRO GLASS - GRUPOS - ESTILO GLASS - SIN ENGRANE -->
 <html lang="es">
@@ -184,19 +183,25 @@ const AUDIOS = {
 let audioActual = document.getElementById("audioPrincipal");
 let yaAbriendo = false;
 
+// 👇 MODIFICACION KODULAR - AVISA Y TAMBIEN ABRE, SIN RETURN, BRO 👇
+function abrirEnKodular(urlDestino, cual){
+  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("IR_" + cual.toUpperCase() + "|" + urlDestino); }catch(e){} }
+  window.location.href = urlDestino;
+}
+
 function sonar(event, cual, urlDestino) {
   if(event) event.preventDefault();
   if(yaAbriendo) return; yaAbriendo = true;
   var urlAudio = AUDIOS[cual];
   if (!urlAudio || urlAudio.includes("PEGA AQUÍ")) {
-    window.location.href = urlDestino;
+    abrirEnKodular(urlDestino, cual);
     return;
   }
   var textoGrupo = "Vamos al " + cual.toUpperCase() + ", ingeniero Felipe...";
   hablarConAudio(audioActual, urlAudio, textoGrupo, function(){
-    window.location.href = urlDestino;
+    abrirEnKodular(urlDestino, cual);
   });
-  setTimeout(function(){ window.location.href = urlDestino; }, 3000);
+  setTimeout(function(){ abrirEnKodular(urlDestino, cual); }, 3000);
 }
 
 var yaSalio = false;
@@ -208,6 +213,7 @@ function salirApp(){
   setTimeout(cerrarAppSinVentana, 6000);
 }
 
+// 👇 MODIFICACION KODULAR - SIN RETURN, BRO - AVISA Y TAMBIEN CIERRA / PONE NEGRO 👇
 function cerrarAppSinVentana(){
   if(window.AppInventor){ try{ window.AppInventor.setWebViewString("CERRAR_APP"); }catch(e){} }
   try{ window.open('', '_self').close(); }catch(e){}
