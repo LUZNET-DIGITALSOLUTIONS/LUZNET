@@ -532,8 +532,31 @@ function borrarRealizados(){ borrarPagados(); }
 function cerrarModal() { cerrarTodosCS(); document.getElementById("modalGuardar").style.display = "none"; document.getElementById("modalLista").style.display = "none"; document.getElementById("modalImagen").style.display = "none"; document.getElementById("modalPagado").style.display = "none"; render(); }
 function generarTextoLista() { const extras = getExtras(); const keys = Object.keys(extras).sort(); let txt = "⭐ TIEMPOS EXTRAS\n\n"; keys.forEach(k => { txt += k + " - " + textoDeExtra(extras[k]) + "\n"; }); return { txt, keys, extras }; }
 function descargarListaImagen() { const { keys, extras } = generarTextoLista(); if(keys.length === 0) { alert("No hay nada que descargar"); return; } hablarTexto("Generando su reporte de tiempos extras, ingeniero Felipe."); setTimeout(() => { const canvas = document.createElement("canvas"); const ctx = canvas.getContext("2d"); canvas.width = 700; canvas.height = 90 + keys.length * 72; ctx.fillStyle = "white"; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle = "black"; ctx.font = "bold 30px Arial"; ctx.textAlign = "center"; ctx.fillText("⭐ TIEMPOS EXTRAS", 350, 55); ctx.textAlign = "left"; ctx.font = "20px Arial"; let y = 105; keys.forEach(k => { ctx.fillStyle = "#e9d5ff"; ctx.fillRect(20, y-28, 660, 58); ctx.fillStyle = "black"; ctx.fillText(k + "  -  " + textoDeExtra(extras[k]) + " - " + textoEstado(k, extras[k]), 30, y+8); y += 72; }); canvas.toBlob(function(blob){ ultimaImagenBlob = blob; ultimaImagenURL = URL.createObjectURL(blob); document.getElementById("imgGenerada").src = ultimaImagenURL; document.getElementById("modalLista").style.display = "none"; document.getElementById("modalImagen").style.display = "flex"; }, "image/png"); }, 800); }
-function descargarImagen() { if (!ultimaImagenBlob) { alert("Primero dale a VER COMO IMAGEN"); return; } try { var url = URL.createObjectURL(ultimaImagenBlob); var a = document.createElement("a"); a.href = url; a.download = "tiempos_extras.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 2000); hablarTexto("Imagen descargada, ingeniero Felipe."); } catch(e) { alert("No se pudo descargar, Bro. Mantén presionada la imagen para guardarla."); } }
-async function compartirImagen() { if (!ultimaImagenBlob) { alert("Primero dale a VER COMO IMAGEN"); return; } try { var archivo = new File([ultimaImagenBlob], "tiempos_extras.png", {type:"image/png"}); if (navigator.canShare && navigator.canShare({files:[archivo]})) { await navigator.share({ files:[archivo], title:"Tiempos Extras", text:"⭐ TIEMPOS EXTRAS" }); return; } } catch(e) {} descargarImagen(); try { if (window.AppInventor) window.AppInventor.setWebViewString("ABRIR_CHROME"); } catch(e) {} }
+function descargarImagen() {
+  if (!ultimaImagenBlob) { alert("Primero dale a VER COMO IMAGEN"); return; }
+  var reader = new FileReader();
+  reader.onload = function(){
+    var base64 = reader.result;
+    try { window.AppInventor.setWebViewString("ACTIVAR_GUARDAR"); } catch(e){}
+    setTimeout(function(){
+      try { window.AppInventor.setWebViewString(base64); } catch(e){}
+    }, 300);
+    hablarTexto("Guardando imagen, ingeniero Felipe.");
+  };
+  reader.readAsDataURL(ultimaImagenBlob);
+}
+function compartirImagen() {
+  if (!ultimaImagenBlob) { alert("Primero dale a VER COMO IMAGEN"); return; }
+  var reader = new FileReader();
+  reader.onload = function(){
+    var base64 = reader.result;
+    try { window.AppInventor.setWebViewString("ACTIVAR_COMPARTIR"); } catch(e){}
+    setTimeout(function(){
+      try { window.AppInventor.setWebViewString(base64); } catch(e){}
+    }, 300);
+  };
+  reader.readAsDataURL(ultimaImagenBlob);
+}
 var yaSalio = false;
 function salirApp(){
   if(yaSalio) return; yaSalio = true;
