@@ -537,10 +537,7 @@ function descargarImagen() {
   var reader = new FileReader();
   reader.onload = function(){
     var base64 = reader.result;
-    try { window.AppInventor.setWebViewString("ACTIVAR_GUARDAR"); } catch(e){}
-    setTimeout(function(){
-      try { window.AppInventor.setWebViewString(base64); } catch(e){}
-    }, 300);
+    try { window.AppInventor.setWebViewString("guardar|" + base64); } catch(e){}
     hablarTexto("Guardando imagen, ingeniero Felipe.");
   };
   reader.readAsDataURL(ultimaImagenBlob);
@@ -550,10 +547,8 @@ function compartirImagen() {
   var reader = new FileReader();
   reader.onload = function(){
     var base64 = reader.result;
-    try { window.AppInventor.setWebViewString("ACTIVAR_COMPARTIR"); } catch(e){}
-    setTimeout(function(){
-      try { window.AppInventor.setWebViewString(base64); } catch(e){}
-    }, 300);
+    try { window.AppInventor.setWebViewString("compartir|" + base64); } catch(e){}
+    hablarTexto("Compartiendo imagen, ingeniero Felipe.");
   };
   reader.readAsDataURL(ultimaImagenBlob);
 }
