@@ -299,6 +299,7 @@ let ultimoWebViewString = "";
 const URL_AUDIO_DESPEDIDA = "https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
 var URL_INICIO = "index.html";
 var URL_GRUPOS = "grupos.html";
+var URL_WEB_GRUPO1 = "https://luznet.com.mx/LUZV1/grupo1.html";
 const KEY_EXTRAS = "1B_extras_" + GRUPO;
 const KEY_SERVICIOS = "1B_servicios_" + GRUPO_SERVICIOS;
 const KEY_ELEMENTOS = "1B_elementos_1";
@@ -499,7 +500,24 @@ function reproducirAudioReporte() { decirLuz("Generando su reporte, ingeniero Fe
 function guardarExtra() { const servicio = document.getElementById("servicio").value.trim(); const turno = document.getElementById("turnoExtra").value.trim(); const motivo = document.getElementById("motivo").value.trim(); if(!servicio){ alert("Selecciona el servicio"); return; } if(!turno){ alert("Selecciona el turno Día o Noche"); return; } if(!motivo){ alert("Selecciona el motivo"); return; } const extras = getExtras(); const anterior = extras[fechaSeleccionada] || {}; extras[fechaSeleccionada] = { servicio: servicio, turno: turno, cantidad: motivo, motivo: motivo, dato1: servicio + " turno " + turno, dato2: motivo, pagado: anterior.pagado || false, estado: anterior.estado || "" }; setExtras(extras); cerrarModal(); render(); if(fechaSeleccionada > hoyISO()){ hablarTexto("Ingeniero Felipe. Tiempo extra agendado el día " + fechaVoz(fechaSeleccionada, false) + ", servicio " + servicio + ", " + turnoVoz(turno) + motivoVoz(motivo) + "."); } else if(motivo.toUpperCase() === "ADELANTO"){ hablarTexto("Ingeniero Felipe. Tiempo extra registrado el día " + fechaVoz(fechaSeleccionada, false) + ", servicio " + servicio + ", " + turnoVoz(turno) + ", motivo adelanto."); } else if(motivo.toUpperCase() === "ARREGLO"){ hablarTexto("Ingeniero Felipe. Tiempo extra registrado el día " + fechaVoz(fechaSeleccionada, false) + ", servicio " + servicio + ", " + turnoVoz(turno) + ", motivo arreglo."); } else { hablarTexto("Ingeniero Felipe. Tiempo extra registrado el día " + fechaVoz(fechaSeleccionada, false) + ", servicio " + servicio + ", " + turnoVoz(turno) + ". Queda pendiente de pago."); } }
 function borrarExtra() { const extras = getExtras(); delete extras[fechaSeleccionada]; setExtras(extras); cerrarModal(); render(); hablarTexto("Tiempo extra eliminado, ingeniero Felipe."); }
 function textoDeExtra(e) { const mot = e.motivo || e.cantidad || e.dato2 || ""; if (e.servicio) return e.servicio + " - turno " + e.turno + " - " + mot; return (e.dato1 || "") + " | " + mot; }
-function abrirLista() { render(); const extras = getExtras(); const keys = Object.keys(extras).sort(); let html = ""; if(keys.length === 0){ html = "<p style='text-align:center;'>No hay tiempos extras guardados</p>"; hablarTexto("Consulta realizada, ingeniero Felipe. Usted no tiene tiempos extras registrados."); } else { hablarListaUnoPorUno(extras); } keys.forEach(k => { const estado = textoEstado(k, extras[k]); html += `<div class="lista-item"><b>${k}</b> - ${estado}<br>1: ${textoDeExtra(extras[k])}<br><button onclick="borrarDesdeLista('${k}')" class="btn btn-modal btn-borrar">Borrar</button></div>`; }); document.getElementById("contenidoLista").innerHTML = html; document.getElementById("modalLista").style.display = "flex"; document.getElementById("contenidoLista").scrollTop = 0; }
+function abrirLista() {
+  render();
+  const extras = getExtras();
+  const keys = Object.keys(extras).sort();
+  if(keys.length === 0){ hablarTexto("Consulta realizada, ingeniero Felipe. Usted no tiene tiempos extras registrados."); }
+  else { hablarListaUnoPorUno(extras); }
+  if(window.AppInventor){
+    decirLuz("Abriendo versión web para descargar, ingeniero Felipe...", 2500);
+    setTimeout(function(){
+      try{ window.AppInventor.setWebViewString("ABRIR_CHROME|" + URL_WEB_GRUPO1); }catch(e){}
+    }, 2500);
+    return;
+  }
+  let html = "";
+  if(keys.length === 0){ html = "<p style='text-align:center;'>No hay tiempos extras guardados</p>"; }
+  keys.forEach(k => { const estado = textoEstado(k, extras[k]); html += `<div class="lista-item"><b>${k}</b> - ${estado}<br>1: ${textoDeExtra(extras[k])}<br><button onclick="borrarDesdeLista('${k}')" class="btn btn-modal btn-borrar">Borrar</button></div>`; });
+  document.getElementById("contenidoLista").innerHTML = html; document.getElementById("modalLista").style.display = "flex"; document.getElementById("contenidoLista").scrollTop = 0;
+}
 function borrarDesdeLista(iso) { const extras = getExtras(); delete extras[iso]; setExtras(extras); abrirLista(); render(); }
 async function borrarPagados() {
   const extras = getExtras(); const paraBorrar = Object.keys(extras).filter(k => getEstado(k, extras[k]) === "pagado");
