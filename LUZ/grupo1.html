@@ -515,12 +515,12 @@ function decirHoyVoz(){
   var frase = "Hoy estamos a " + diaSemana + " " + diaEnPalabras(diaNum) + " de " + mesTxt + " del " + anioTxt + ", ingeniero Felipe.";
   var yaSaludo = frase.indexOf("ingeniero Felipe") !== -1;
   if(extraHoy){
-    frase += " Hoy tiene un tiempo extra " + fraseEstadoVoz(hoyISO(), extraHoy) + ", servicio " + (extraHoy.servicio || "") + ", " + turnoVoz(extraHoy.turno);
+    frase += " Hoy tiene un tiempo extra " + fraseEstadoVoz(hoyISO(), extraHoy) + ", servicio " + (extraHoy.servicio || "") + ", " + turnoVoz(extraHoy.turno) + ".";
   }
   if(yaSaludo){
-    frase += " ¿Desea agendar un tiempo extra?";
+    frase += " ... ¿Quiere agendar un tiempo extra?";
   } else {
-    frase += " ¿Desea agendar un tiempo extra, ingeniero Felipe?";
+    frase += " ... ¿Quiere agendar un tiempo extra, ingeniero Felipe?";
   }
   hablarTexto(frase);
 }
