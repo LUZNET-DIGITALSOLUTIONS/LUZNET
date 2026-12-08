@@ -36,6 +36,13 @@ td.descanso { background: rgba(70, 70, 72, 0.85) !important; color: white !impor
 td.extra { background: rgba(255, 215, 0, 0.95) !important; color: black !important; border: 2px solid gold !important; }
 td.extra-realizado { background: rgba(34, 197, 94, 0.95) !important; color: white !important; border: 2px solid #16a34a !important; }
 td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !important; border: 2px solid #1d4ed8 !important; }
+td.hoy { background: linear-gradient(135deg,#7c3aed,#db2777,#ea580c) !important; color:white !important; border:3px solid #fff !important; transform:scale(1.14); box-shadow: 0 0 18px rgba(219,39,119,.95), 0 6px 18px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.6), inset 0 -3px 0 rgba(0,0,0,.25) !important; position:relative; z-index:5; border-radius:10px; }
+td.hoy .num{ font-size:12px; text-shadow:0 1px 3px rgba(0,0,0,.5); }
+td.hoy .turno-txt{ color:#fff; }
+td.hoy-extra-agendado { background: linear-gradient(135deg,#7c3aed,#FFD700,#db2777,#ea580c) !important; border:3px solid #FFD700 !important; box-shadow: 0 0 20px rgba(255,215,0,.95), 0 6px 18px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.6) !important; }
+td.hoy-extra-pendiente { background: linear-gradient(135deg,#7c3aed,#22c55e,#db2777,#ea580c) !important; border:3px solid #22c55e !important; box-shadow: 0 0 20px rgba(34,197,94,.95), 0 6px 18px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.6) !important; }
+td.hoy-extra-pagado { background: linear-gradient(135deg,#7c3aed,#2563eb,#db2777,#ea580c) !important; border:3px solid #60a5fa !important; box-shadow: 0 0 20px rgba(37,99,235,.95), 0 6px 18px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.6) !important; }
+td .hoy-tag{ display:block; font-size:6px; background:#fff; color:#db2777; border-radius:99px; padding:0 3px; font-weight:900; margin:1px auto 0; width:fit-content; line-height:1.3; }
 .controles { display:flex; justify-content:space-between; gap:6px; margin-top:4px; }
 .btn { flex:1; background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c); color:white; border:1px solid rgba(255,255,255,0.35); border-top:1px solid rgba(255,255,255,0.65); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 25px rgba(0,0,0,0.35); border-radius:50px; padding:7px 4px; cursor:pointer; font-size:12px; text-decoration:none; font-weight:800; letter-spacing:1px; }
 .btn:active { transform:scale(.95); }
@@ -227,6 +234,10 @@ function anioEnPalabras(anio){
   if(resto >= 10 && resto < 30) return "dos mil " + ["diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte","veintiuno","veintidós","veintitrés","veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve"][resto-10];
   return "dos mil " + resto;
 }
+function diaEnPalabras(n){
+  var d = ["","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte","veintiuno","veintidós","veintitrés","veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve","treinta","treinta y uno"];
+  return d[n] || String(n);
+}
 function fechaVoz(iso, conAnio){
   var dias = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
   var meses = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
@@ -291,9 +302,10 @@ let ultimaImagenURL = "";
 let ultimaImagenBlob = null;
 let memoriaExtras = {};
 let ultimoWebViewString = "";
+let yaDijoHoy = false;
 var URL_INICIO = "index.html";
 var URL_GRUPOS = "grupos.html";
-var URL_WEB_GRUPO1 = "https://luznet.com.mx/LUZ/grupo1.html?ver=extras";
+var URL_WEB_GRUPO1 = "https://luznet.com.mx/LUZ/grupo1.html?ver=imagen";
 const KEY_EXTRAS = "1B_extras_" + GRUPO;
 const KEY_SERVICIOS = "1B_servicios_" + GRUPO_SERVICIOS;
 const KEY_ELEMENTOS = "1B_elementos_1";
@@ -470,7 +482,22 @@ async function syncACloud() {
 }
 function getTurno(fecha) { const diff = Math.floor((fecha - ANCLA) / (1000*60*60*24)); let index = diff % 6; if(index < 0) index += 6; return CICLO[index]; }
 function turnoCorto(turno){ if(turno === "descanso") return "DESC."; if(turno === "dia") return "DÍA"; if(turno === "noche") return "NOCHE"; return turno; }
-function render() { const año = vista.getFullYear(); const mes = vista.getMonth(); const mesesNombres = ["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"]; document.getElementById("titulo").innerText = `${mesesNombres[mes]} ${año}`; const diasSemana = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"]; const diasEnMes = new Date(año, mes + 1, 0).getDate(); let primerDia = new Date(año, mes, 1).getDay(); primerDia = primerDia === 0 ? 6 : primerDia - 1; const extras = getExtras(); let html = `<table><thead><tr>${diasSemana.map(d=>`<th>${d}</th>`).join("")}</tr></thead><tbody><tr>`; for(let i=0;i<primerDia;i++) html+=`<td class="vacio"></td>`; for(let d=1; d<=diasEnMes; d++){ const pos = (primerDia + d -1) % 7; if(pos===0 && d!==1) html+=`</tr><tr>`; const fecha = new Date(año, mes, d); const turno = getTurno(fecha); const iso = `${año}-${String(mes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; let claseExtra = ""; let estrella = ""; if(extras[iso]){ const estado = getEstado(iso, extras[iso]); if(estado === "pagado"){ claseExtra = "extra-pagado"; estrella = `<span class="extra-tag">★ EXTRA</span><span class="extra-tag">PAGADO</span>`; } else if(estado === "pendiente"){ claseExtra = "extra-realizado"; estrella = `<span class="extra-tag">★ EXTRA</span><span class="extra-tag">PEND. PAGO</span>`; } else { claseExtra = "extra"; estrella = `<span class="extra-tag">★ EXTRA</span><span class="extra-tag">AGENDADO</span>`; } } html+=`<td class="${turno} ${claseExtra}" onclick="abrirModal('${iso}', ${d})"><span class="num">${d}</span><span class="turno-txt">${turnoCorto(turno)}</span>${estrella}</td>`; } let total = primerDia + diasEnMes; while(total < 42){ const pos = total % 7; if(pos===0) html+=`</tr><tr>`; html+=`<td class="vacio"></td>`; total++; } html+=`</tr></tbody></table>`; document.getElementById("calendario").innerHTML = html; }
+function decirHoyVoz(){
+  if(yaDijoHoy) return; yaDijoHoy = true;
+  var ahora = new Date();
+  var dias = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+  var meses = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  var diaSemana = dias[ahora.getDay()];
+  var diaNum = ahora.getDate();
+  var mesTxt = meses[ahora.getMonth()];
+  var anioTxt = anioEnPalabras(ahora.getFullYear());
+  var turnoHoy = getTurno(ahora);
+  var extraHoy = getExtras()[hoyISO()];
+  var frase = "Hoy estamos a " + diaSemana + " " + diaEnPalabras(diaNum) + " de " + mesTxt + " del " + anioTxt + ", ingeniero Felipe. Su turno de hoy es " + turnoVoz(turnoHoy);
+  if(extraHoy){ frase += ". Hoy tiene un tiempo extra " + fraseEstadoVoz(hoyISO(), extraHoy) + ", servicio " + (extraHoy.servicio || "") + ", " + turnoVoz(extraHoy.turno); }
+  hablarTexto(frase);
+}
+function render() { const año = vista.getFullYear(); const mes = vista.getMonth(); const mesesNombres = ["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"]; document.getElementById("titulo").innerText = `${mesesNombres[mes]} ${año}`; const diasSemana = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"]; const diasEnMes = new Date(año, mes + 1, 0).getDate(); let primerDia = new Date(año, mes, 1).getDay(); primerDia = primerDia === 0 ? 6 : primerDia - 1; const extras = getExtras(); const isoHoy = hoyISO(); let html = `<table><thead><tr>${diasSemana.map(d=>`<th>${d}</th>`).join("")}</tr></thead><tbody><tr>`; for(let i=0;i<primerDia;i++) html+=`<td class="vacio"></td>`; for(let d=1; d<=diasEnMes; d++){ const pos = (primerDia + d -1) % 7; if(pos===0 && d!==1) html+=`</tr><tr>`; const fecha = new Date(año, mes, d); const turno = getTurno(fecha); const iso = `${año}-${String(mes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; let claseExtra = ""; let estrella = ""; let claseHoy = ""; let tagHoy = ""; if(iso === isoHoy){ claseHoy = "hoy"; tagHoy = `<span class="hoy-tag">★ HOY</span>`; if(extras[iso]){ const estHoy = getEstado(iso, extras[iso]); if(estHoy === "pagado") claseHoy += " hoy-extra-pagado"; else if(estHoy === "pendiente") claseHoy += " hoy-extra-pendiente"; else claseHoy += " hoy-extra-agendado"; } } if(extras[iso]){ const estado = getEstado(iso, extras[iso]); if(estado === "pagado"){ claseExtra = "extra-pagado"; estrella = `<span class="extra-tag">★ EXTRA</span><span class="extra-tag">PAGADO</span>`; } else if(estado === "pendiente"){ claseExtra = "extra-realizado"; estrella = `<span class="extra-tag">★ EXTRA</span><span class="extra-tag">PEND. PAGO</span>`; } else { claseExtra = "extra"; estrella = `<span class="extra-tag">★ EXTRA</span><span class="extra-tag">AGENDADO</span>`; } } html+=`<td class="${turno} ${claseExtra} ${claseHoy}" onclick="abrirModal('${iso}', ${d})"><span class="num">${d}</span><span class="turno-txt">${turnoCorto(turno)}</span>${tagHoy}${estrella}</td>`; } let total = primerDia + diasEnMes; while(total < 42){ const pos = total % 7; if(pos===0) html+=`</tr><tr>`; html+=`<td class="vacio"></td>`; total++; } html+=`</tr></tbody></table>`; document.getElementById("calendario").innerHTML = html; }
 function cambiarMes(dir){ vista.setMonth(vista.getMonth() + dir); render(); decirMesConVoz(); }
 function irHoy(){ vista = new Date(); render(); decirMesConVoz(); }
 var yaVaGrupos = false;
@@ -500,27 +527,10 @@ function abrirLista() {
   const keys = Object.keys(extras).sort();
   if(keys.length === 0){ hablarTexto("Consulta realizada, ingeniero Felipe. Usted no tiene tiempos extras registrados."); }
   else { hablarListaUnoPorUno(extras); }
-  if(window.AppInventor){
-    decirLuz("Abriendo versión web para descargar, ingeniero Felipe...", 2500);
-    setTimeout(function(){
-      try{ window.AppInventor.setWebViewString("ABRIR_CHROME|" + URL_WEB_GRUPO1); }catch(e){}
-    }, 2500);
-    return;
-  }
   let html = "";
   if(keys.length === 0){ html = "<p style='text-align:center;'>No hay tiempos extras guardados</p>"; }
   keys.forEach(k => { const estado = textoEstado(k, extras[k]); html += `<div class="lista-item"><b>${k}</b> - ${estado}<br>1: ${textoDeExtra(extras[k])}<br><button onclick="borrarDesdeLista('${k}')" class="btn btn-modal btn-borrar">Borrar</button></div>`; });
   document.getElementById("contenidoLista").innerHTML = html; document.getElementById("modalLista").style.display = "flex"; document.getElementById("contenidoLista").scrollTop = 0;
-}
-function abrirListaEnChrome(){
-  var extras = getExtras();
-  var keys = Object.keys(extras).sort();
-  var html = "";
-  if(keys.length === 0){ html = "<p style='text-align:center;'>No hay tiempos extras guardados</p>"; }
-  keys.forEach(k => { const estado = textoEstado(k, extras[k]); html += `<div class="lista-item"><b>${k}</b> - ${estado}<br>1: ${textoDeExtra(extras[k])}</div>`; });
-  document.getElementById("contenidoLista").innerHTML = html;
-  document.getElementById("modalLista").style.display = "flex";
-  document.getElementById("contenidoLista").scrollTop = 0;
 }
 function borrarDesdeLista(iso) { const extras = getExtras(); delete extras[iso]; setExtras(extras); abrirLista(); render(); }
 async function borrarPagados() {
@@ -563,7 +573,14 @@ function cerrarImagenYVolverInicio(){
   try{ window.history.back(); }catch(e){}
 }
 function generarTextoLista() { const extras = getExtras(); const keys = Object.keys(extras).sort(); let txt = "⭐ TIEMPOS EXTRAS\n\n"; keys.forEach(k => { txt += k + " - " + textoDeExtra(extras[k]) + "\n"; }); return { txt, keys, extras }; }
-function descargarListaImagen() { const { keys, extras } = generarTextoLista(); if(keys.length === 0) { alert("No hay nada que descargar"); return; } hablarTexto("Generando su reporte de tiempos extras, ingeniero Felipe."); setTimeout(() => { const canvas = document.createElement("canvas"); const ctx = canvas.getContext("2d"); canvas.width = 700; canvas.height = 100 + keys.length * 76; var grad = ctx.createLinearGradient(0, 0, 700, canvas.height); grad.addColorStop(0, "#7c3aed"); grad.addColorStop(0.5, "#db2777"); grad.addColorStop(1, "#ea580c"); ctx.fillStyle = grad; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle = "white"; ctx.font = "bold 32px Arial"; ctx.textAlign = "center"; ctx.shadowColor = "rgba(0,0,0,0.4)"; ctx.shadowBlur = 10; ctx.fillText("⭐ TIEMPOS EXTRAS", 350, 58); ctx.shadowBlur = 0; ctx.textAlign = "left"; ctx.font = "bold 20px Arial"; let y = 110; keys.forEach(k => { var grad2 = ctx.createLinearGradient(20, y-28, 680, y+30); grad2.addColorStop(0, "rgba(255,255,255,0.96)"); grad2.addColorStop(1, "rgba(233,213,255,0.96)"); ctx.fillStyle = grad2; ctx.beginPath(); if(ctx.roundRect){ ctx.roundRect(20, y-28, 660, 58, 14); ctx.fill(); } else { ctx.fillRect(20, y-28, 660, 58); } ctx.fillStyle = "black"; ctx.fillText(k + "  -  " + textoDeExtra(extras[k]) + " - " + textoEstado(k, extras[k]), 30, y+8); y += 76; }); canvas.toBlob(function(blob){ ultimaImagenBlob = blob; ultimaImagenURL = URL.createObjectURL(blob); document.getElementById("imgGenerada").src = ultimaImagenURL; document.getElementById("modalLista").style.display = "none"; document.getElementById("modalImagen").style.display = "flex"; }, "image/png"); }, 800); }
+function descargarListaImagen() {
+  if(window.AppInventor){
+    decirLuz("Abriendo Chrome para tu imagen, ingeniero Felipe...", 2500);
+    setTimeout(function(){ try{ window.AppInventor.setWebViewString("ABRIR_CHROME|" + URL_WEB_GRUPO1); }catch(e){} }, 1200);
+    return;
+  }
+  const { keys, extras } = generarTextoLista(); if(keys.length === 0) { alert("No hay nada que descargar"); return; } hablarTexto("Generando su reporte de tiempos extras, ingeniero Felipe."); setTimeout(() => { const canvas = document.createElement("canvas"); const ctx = canvas.getContext("2d"); canvas.width = 700; canvas.height = 100 + keys.length * 88; var grad = ctx.createLinearGradient(0, 0, 700, canvas.height); grad.addColorStop(0, "#7c3aed"); grad.addColorStop(0.5, "#db2777"); grad.addColorStop(1, "#ea580c"); ctx.fillStyle = grad; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle = "white"; ctx.font = "bold 32px Arial"; ctx.textAlign = "center"; ctx.shadowColor = "rgba(0,0,0,0.4)"; ctx.shadowBlur = 10; ctx.fillText("⭐ TIEMPOS EXTRAS", 350, 58); ctx.shadowBlur = 0; ctx.textAlign = "left"; let y = 112; keys.forEach(k => { var grad2 = ctx.createLinearGradient(20, y-28, 680, y+44); grad2.addColorStop(0, "rgba(255,255,255,0.96)"); grad2.addColorStop(1, "rgba(233,213,255,0.96)"); ctx.fillStyle = grad2; ctx.beginPath(); if(ctx.roundRect){ ctx.roundRect(20, y-28, 660, 72, 14); ctx.fill(); } else { ctx.fillRect(20, y-28, 660, 72); } ctx.fillStyle = "black"; ctx.font = "bold 19px Arial"; ctx.fillText(k + "  -  " + textoDeExtra(extras[k]), 30, y+4); ctx.font = "bold 17px Arial"; ctx.fillText(textoEstado(k, extras[k]), 30, y+28); y += 88; }); canvas.toBlob(function(blob){ ultimaImagenBlob = blob; ultimaImagenURL = URL.createObjectURL(blob); document.getElementById("imgGenerada").src = ultimaImagenURL; document.getElementById("modalLista").style.display = "none"; document.getElementById("modalImagen").style.display = "flex"; }, "image/png"); }, 800);
+}
 function descargarImagen() {
   if (!ultimaImagenBlob) { alert("Primero dale a VER COMO IMAGEN"); return; }
   hablarTexto("Descargando imagen en Chrome, ingeniero Felipe.");
@@ -589,10 +606,11 @@ async function compartirImagen() {
   descargarImagen();
 }
 window.addEventListener("load", () => { 
-  cargarElementos(); cargarServicios(); cargarDeCloud(); render(); setTimeout(render, 800); procesarCola(); setTimeout(decirMesConVoz, 900);
-  if(window.location.search.includes("ver=extras") && !window.AppInventor){
-    setTimeout(function(){ abrirListaEnChrome(); }, 2500);
-    setTimeout(function(){ abrirListaEnChrome(); }, 4500);
+  cargarElementos(); cargarServicios(); cargarDeCloud(); render(); setTimeout(render, 800); procesarCola();
+  setTimeout(function(){ decirHoyVoz(); }, 1500);
+  if(window.location.search.includes("ver=imagen") && !window.AppInventor){
+    setTimeout(function(){ descargarListaImagen(); }, 2500);
+    setTimeout(function(){ descargarListaImagen(); }, 4500);
   }
 });
 window.cargarDatos = cargarDatos;
