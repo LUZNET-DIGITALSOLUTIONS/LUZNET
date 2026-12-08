@@ -41,7 +41,6 @@ td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !
 .btn:active { transform:scale(.95); }
 .btn.hoy { border:1px solid rgba(255,255,255,0.35); }
 .btn.extra-btn { background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c) !important; color:white !important; border:1px solid rgba(255,255,255,0.35) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 25px rgba(0,0,0,0.35) !important; font-weight:800 !important; }
-.btn.salir { background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c) !important; width:100%; flex:none; padding:8px; font-size:15px; font-weight:800; min-height:38px; letter-spacing:1px; }
 #nombreConsulta { line-height:1; font-size:18px; color:white; text-shadow:0 0 15px #a855f7; }
 #nombreConsulta span { display:block; }
 .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); justify-content:center; align-items:center; z-index:99; }
@@ -86,7 +85,6 @@ td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !
 </head>
 <body>
 <canvas id="cosmos"></canvas>
-<audio id="audioDespedida" preload="auto"></audio>
 <div class="card">
 <div class="logo">✦ ASISTENTE PERSONAL ✦</div>
 <div class="luz-titulo">✦ LUZ ✦</div>
@@ -114,9 +112,6 @@ td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !
   </div>
   <div style="margin-top:4px; display:flex; gap:6px;">
     <button class="btn extra-btn" onclick="abrirLista()" style="flex:1;">⭐ VER TIEMPOS EXTRAS</button>
-  </div>
-  <div style="margin-top:4px; display:flex; gap:6px;">
-    <button class="btn salir" onclick="salirApp()">SALIR</button>
   </div>
 </div>
 <div class="modal" id="modalGuardar"><div class="modal-caja"><h3 id="tituloModal">TIEMPO EXTRA</h3>
@@ -296,7 +291,6 @@ let ultimaImagenURL = "";
 let ultimaImagenBlob = null;
 let memoriaExtras = {};
 let ultimoWebViewString = "";
-const URL_AUDIO_DESPEDIDA = "https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
 var URL_INICIO = "index.html";
 var URL_GRUPOS = "grupos.html";
 var URL_WEB_GRUPO1 = "https://luznet.com.mx/LUZ/grupo1.html?ver=extras";
@@ -565,12 +559,11 @@ function cerrarImagenYVolverInicio(){
     try{ window.AppInventor.setWebViewString("IR_INICIO|" + URL_INICIO); return; }catch(e){}
   }
   hablarTexto("Para volver a la app, dale al botón Atrás de tu celular, ingeniero Felipe.");
-  alert("Para volver a la app, presiona el botón ◀ ATRÁS de tu celular. Chrome no deja cerrarse solo desde la página.");
   try{ window.close(); }catch(e){}
   try{ window.history.back(); }catch(e){}
 }
 function generarTextoLista() { const extras = getExtras(); const keys = Object.keys(extras).sort(); let txt = "⭐ TIEMPOS EXTRAS\n\n"; keys.forEach(k => { txt += k + " - " + textoDeExtra(extras[k]) + "\n"; }); return { txt, keys, extras }; }
-function descargarListaImagen() { const { keys, extras } = generarTextoLista(); if(keys.length === 0) { alert("No hay nada que descargar"); return; } hablarTexto("Generando su reporte de tiempos extras, ingeniero Felipe."); setTimeout(() => { const canvas = document.createElement("canvas"); const ctx = canvas.getContext("2d"); canvas.width = 700; canvas.height = 90 + keys.length * 72; ctx.fillStyle = "white"; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle = "black"; ctx.font = "bold 30px Arial"; ctx.textAlign = "center"; ctx.fillText("⭐ TIEMPOS EXTRAS", 350, 55); ctx.textAlign = "left"; ctx.font = "20px Arial"; let y = 105; keys.forEach(k => { ctx.fillStyle = "#e9d5ff"; ctx.fillRect(20, y-28, 660, 58); ctx.fillStyle = "black"; ctx.fillText(k + "  -  " + textoDeExtra(extras[k]) + " - " + textoEstado(k, extras[k]), 30, y+8); y += 72; }); canvas.toBlob(function(blob){ ultimaImagenBlob = blob; ultimaImagenURL = URL.createObjectURL(blob); document.getElementById("imgGenerada").src = ultimaImagenURL; document.getElementById("modalLista").style.display = "none"; document.getElementById("modalImagen").style.display = "flex"; }, "image/png"); }, 800); }
+function descargarListaImagen() { const { keys, extras } = generarTextoLista(); if(keys.length === 0) { alert("No hay nada que descargar"); return; } hablarTexto("Generando su reporte de tiempos extras, ingeniero Felipe."); setTimeout(() => { const canvas = document.createElement("canvas"); const ctx = canvas.getContext("2d"); canvas.width = 700; canvas.height = 100 + keys.length * 76; var grad = ctx.createLinearGradient(0, 0, 700, canvas.height); grad.addColorStop(0, "#7c3aed"); grad.addColorStop(0.5, "#db2777"); grad.addColorStop(1, "#ea580c"); ctx.fillStyle = grad; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle = "white"; ctx.font = "bold 32px Arial"; ctx.textAlign = "center"; ctx.shadowColor = "rgba(0,0,0,0.4)"; ctx.shadowBlur = 10; ctx.fillText("⭐ TIEMPOS EXTRAS", 350, 58); ctx.shadowBlur = 0; ctx.textAlign = "left"; ctx.font = "bold 20px Arial"; let y = 110; keys.forEach(k => { var grad2 = ctx.createLinearGradient(20, y-28, 680, y+30); grad2.addColorStop(0, "rgba(255,255,255,0.96)"); grad2.addColorStop(1, "rgba(233,213,255,0.96)"); ctx.fillStyle = grad2; ctx.beginPath(); if(ctx.roundRect){ ctx.roundRect(20, y-28, 660, 58, 14); ctx.fill(); } else { ctx.fillRect(20, y-28, 660, 58); } ctx.fillStyle = "black"; ctx.fillText(k + "  -  " + textoDeExtra(extras[k]) + " - " + textoEstado(k, extras[k]), 30, y+8); y += 76; }); canvas.toBlob(function(blob){ ultimaImagenBlob = blob; ultimaImagenURL = URL.createObjectURL(blob); document.getElementById("imgGenerada").src = ultimaImagenURL; document.getElementById("modalLista").style.display = "none"; document.getElementById("modalImagen").style.display = "flex"; }, "image/png"); }, 800); }
 function descargarImagen() {
   if (!ultimaImagenBlob) { alert("Primero dale a VER COMO IMAGEN"); return; }
   hablarTexto("Descargando imagen en Chrome, ingeniero Felipe.");
@@ -594,29 +587,6 @@ async function compartirImagen() {
     }
   } catch(e) {}
   descargarImagen();
-}
-var yaSalio = false;
-function salirApp(){
-  if(yaSalio) return; yaSalio = true;
-  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
-  decirLuz("Hasta luego ingeniero, LUZ se despide...", 3000);
-  try{
-    var aud2 = document.getElementById("audioDespedida");
-    aud2.src = URL_AUDIO_DESPEDIDA; aud2.load();
-    aud2.onended = function(){ cerrarAppSinVentana(); };
-    setTimeout(cerrarAppSinVentana, 6000);
-    aud2.currentTime = 0; aud2.play();
-  }catch(e){ cerrarAppSinVentana(); }
-}
-function cerrarAppSinVentana(){
-  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("CERRAR_APP"); }catch(e){} }
-  try{ window.open('', '_self').close(); }catch(e){}
-  try{ window.close(); }catch(e){}
-  try{ self.close(); }catch(e){}
-  setTimeout(function(){
-    document.body.innerHTML = `<div style="background:black; width:100%; height:100vh; height:100dvh; overflow:hidden;"></div>`;
-    document.title = "";
-  }, 400);
 }
 window.addEventListener("load", () => { 
   cargarElementos(); cargarServicios(); cargarDeCloud(); render(); setTimeout(render, 800); procesarCola(); setTimeout(decirMesConVoz, 900);
