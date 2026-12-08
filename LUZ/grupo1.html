@@ -132,7 +132,7 @@ td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !
 <div style="display:flex; gap:8px; margin-top:6px;"><button class="btn btn-modal-row" onclick="guardarExtra()">GUARDAR</button><button class="btn btn-modal-row" onclick="borrarExtra()">BORRAR</button><button class="btn btn-modal-row" onclick="cerrarModal()">CERRAR</button></div></div></div>
 <div class="modal" id="modalPagado"><div class="modal-caja" style="text-align:center;"><h3 id="tituloPagado">EXTRA REALIZADO</h3><p id="textoPagado" style="font-size:14px; margin-bottom:12px;"></p><button class="btn btn-modal" onclick="marcarComoPagado()">🔵 SÍ, YA ME LO PAGARON</button><button class="btn btn-modal" onclick="regresarAPendiente()">🟢 TODAVÍA NO ME LO PAGAN</button><button class="btn btn-modal" onclick="editarExtraDesdePagado()">✏️ EDITAR DATOS DEL EXTRA</button><button class="btn btn-modal" onclick="cerrarModal()">CERRAR</button></div></div>
 <div class="modal" id="modalLista"><div class="modal-caja"><h3>⭐ TIEMPOS EXTRAS GUARDADOS</h3><div id="contenidoLista"></div><div class="modal-botones-fijos"><button class="btn btn-modal" onclick="descargarListaImagen()">📸 VER COMO IMAGEN</button><button class="btn btn-modal" onclick="borrarPagados()">✂️ CORTAR Y PEGAR PAGADOS (AZULES)</button><button class="btn btn-modal" onclick="verHistorial()">📚 VER HISTORIAL PAGADOS</button><button class="btn btn-modal" onclick="cerrarModal()">CERRAR</button></div></div></div>
-<div class="modal" id="modalImagen"><div class="modal-caja" style="text-align:center;"><h3>📸 TU LISTA COMO IMAGEN</h3><p style="font-size:13px; margin-bottom:10px;">Mantén presionada la imagen para guardarla o usa los botones:</p><img id="imgGenerada" style="width:100%; border:1px solid rgba(255,255,255,0.35); border-radius:14px;"><button class="btn btn-modal" onclick="descargarImagen()">⬇️ DESCARGAR IMAGEN</button><button class="btn btn-modal" onclick="compartirImagen()">📤 COMPARTIR IMAGEN A WHATSAPP</button><button class="btn btn-modal" onclick="cerrarModal()">CERRAR</button></div></div>
+<div class="modal" id="modalImagen"><div class="modal-caja" style="text-align:center;"><h3>📸 TU LISTA COMO IMAGEN</h3><p style="font-size:13px; margin-bottom:10px;">Mantén presionada la imagen para guardarla o usa los botones:</p><img id="imgGenerada" style="width:100%; border:1px solid rgba(255,255,255,0.35); border-radius:14px;"><button class="btn btn-modal" onclick="descargarImagen()">⬇️ DESCARGAR IMAGEN POR CHROME</button><button class="btn btn-modal" onclick="compartirImagen()">📤 COMPARTIR IMAGEN A WHATSAPP</button><button class="btn btn-modal" onclick="cerrarImagenYVolverInicio()">⬅️ CERRAR Y VOLVER A INICIO</button></div></div>
 <script>
 function toggleCS(id){
   var wrap = document.getElementById(id);
@@ -530,27 +530,37 @@ async function verHistorial(){
 }
 function borrarRealizados(){ borrarPagados(); }
 function cerrarModal() { cerrarTodosCS(); document.getElementById("modalGuardar").style.display = "none"; document.getElementById("modalLista").style.display = "none"; document.getElementById("modalImagen").style.display = "none"; document.getElementById("modalPagado").style.display = "none"; render(); }
+function cerrarImagenYVolverInicio(){
+  cerrarModal();
+  hablarTexto("Regresando al inicio, ingeniero Felipe.");
+  try { if(window.AppInventor){ window.AppInventor.setWebViewString("IR_INICIO|" + URL_INICIO); return; } } catch(e){}
+  window.location.href = URL_INICIO;
+}
 function generarTextoLista() { const extras = getExtras(); const keys = Object.keys(extras).sort(); let txt = "⭐ TIEMPOS EXTRAS\n\n"; keys.forEach(k => { txt += k + " - " + textoDeExtra(extras[k]) + "\n"; }); return { txt, keys, extras }; }
 function descargarListaImagen() { const { keys, extras } = generarTextoLista(); if(keys.length === 0) { alert("No hay nada que descargar"); return; } hablarTexto("Generando su reporte de tiempos extras, ingeniero Felipe."); setTimeout(() => { const canvas = document.createElement("canvas"); const ctx = canvas.getContext("2d"); canvas.width = 700; canvas.height = 90 + keys.length * 72; ctx.fillStyle = "white"; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle = "black"; ctx.font = "bold 30px Arial"; ctx.textAlign = "center"; ctx.fillText("⭐ TIEMPOS EXTRAS", 350, 55); ctx.textAlign = "left"; ctx.font = "20px Arial"; let y = 105; keys.forEach(k => { ctx.fillStyle = "#e9d5ff"; ctx.fillRect(20, y-28, 660, 58); ctx.fillStyle = "black"; ctx.fillText(k + "  -  " + textoDeExtra(extras[k]) + " - " + textoEstado(k, extras[k]), 30, y+8); y += 72; }); canvas.toBlob(function(blob){ ultimaImagenBlob = blob; ultimaImagenURL = URL.createObjectURL(blob); document.getElementById("imgGenerada").src = ultimaImagenURL; document.getElementById("modalLista").style.display = "none"; document.getElementById("modalImagen").style.display = "flex"; }, "image/png"); }, 800); }
 function descargarImagen() {
   if (!ultimaImagenBlob) { alert("Primero dale a VER COMO IMAGEN"); return; }
-  var reader = new FileReader();
-  reader.onload = function(){
-    var base64 = reader.result;
-    try { window.AppInventor.setWebViewString("guardar|" + base64); } catch(e){}
-    hablarTexto("Guardando imagen, ingeniero Felipe.");
-  };
-  reader.readAsDataURL(ultimaImagenBlob);
+  hablarTexto("Descargando imagen en Chrome, ingeniero Felipe.");
+  var a = document.createElement("a");
+  a.href = ultimaImagenURL;
+  a.download = "tiempos_extras.png";
+  a.target = "_blank";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.open(ultimaImagenURL, "_blank");
 }
-function compartirImagen() {
+async function compartirImagen() {
   if (!ultimaImagenBlob) { alert("Primero dale a VER COMO IMAGEN"); return; }
-  var reader = new FileReader();
-  reader.onload = function(){
-    var base64 = reader.result;
-    try { window.AppInventor.setWebViewString("compartir|" + base64); } catch(e){}
-    hablarTexto("Compartiendo imagen, ingeniero Felipe.");
-  };
-  reader.readAsDataURL(ultimaImagenBlob);
+  hablarTexto("Compartiendo imagen, ingeniero Felipe.");
+  try {
+    var file = new File([ultimaImagenBlob], "tiempos_extras.png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "Tiempos Extras", text: "⭐ TIEMPOS EXTRAS" });
+      return;
+    }
+  } catch(e) {}
+  descargarImagen();
 }
 var yaSalio = false;
 function salirApp(){
