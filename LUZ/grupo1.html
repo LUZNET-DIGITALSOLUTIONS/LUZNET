@@ -412,8 +412,6 @@ function fraseEstadoVoz(iso, extra){
   var t = tipoMotivo(extra);
   if(t === "ADELANTO") return "adelanto de turno";
   if(t === "ARREGLO") return "arreglo";
-  var mm = ((extra && (extra.motivo || extra.cantidad || extra.dato2)) || "").toString().toUpperCase().trim();
-  if(mm === "500" || mm === "50") return "registrado, pendiente de pago, motivo quinientos";
   return "registrado, pendiente de pago";
 }
 function turnoVoz(turno){
