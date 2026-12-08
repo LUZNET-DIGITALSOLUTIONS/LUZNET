@@ -518,9 +518,9 @@ function decirHoyVoz(){
     frase += " Hoy tiene un tiempo extra " + fraseEstadoVoz(hoyISO(), extraHoy) + ", servicio " + (extraHoy.servicio || "") + ", " + turnoVoz(extraHoy.turno) + ".";
   }
   if(yaSaludo){
-    frase += " ... ¿Quiere agendar un tiempo extra?";
+    frase += " ... ¿Quiere agendar un tiempo extra hoy?";
   } else {
-    frase += " ... ¿Quiere agendar un tiempo extra, ingeniero Felipe?";
+    frase += " ... ¿Quiere agendar un tiempo extra hoy, ingeniero Felipe?";
   }
   hablarTexto(frase);
 }
