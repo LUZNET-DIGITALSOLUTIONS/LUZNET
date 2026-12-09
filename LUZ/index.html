@@ -6,61 +6,23 @@
 <title>LUZ PRO - Ingeniero Felipe</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  body{
-    background: radial-gradient(ellipse at center, #0a0a25 0%, #050510 40%, #000000 100%);
-    color:white; font-family:'Segoe UI', Arial, sans-serif;
-    height:100vh; overflow:hidden; display:flex; flex-direction:column;
-    align-items:center; justify-content:center;
-  }
+  body{background: radial-gradient(ellipse at center, #0a0a25 0%, #050510 40%, #000000 100%);color:white; font-family:'Segoe UI', Arial, sans-serif;height:100vh; overflow:hidden; display:flex; flex-direction:column;align-items:center; justify-content:center;}
   .top{ text-align:center; z-index:10; }
   .logo{ font-size:11px; letter-spacing:8px; color:#a78bfa; opacity:.8; }
-  h1{
-    font-size:52px; font-weight:900; letter-spacing:6px;
-    background: linear-gradient(90deg,#6366f1,#ec4899,#f59e0b,#22c55e,#06b6d4);
-    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
-    filter: drop-shadow(0 0 20px rgba(168,85,247,.8));
-    margin:5px 0;
-  }
+  h1{font-size:52px; font-weight:900; letter-spacing:6px;background: linear-gradient(90deg,#6366f1,#ec4899,#f59e0b,#22c55e,#06b6d4);-webkit-background-clip:text; -webkit-text-fill-color:transparent;filter: drop-shadow(0 0 20px rgba(168,85,247,.8));margin:5px 0;}
   #texto{ min-height:56px; font-size:17px; color:#e9d5ff; text-shadow:0 0 15px #a855f7; padding:0 20px; text-align:center; }
   #miniReporte{ display:none; margin-top:10px; background:rgba(34,197,94,.15); border:1px solid #22c55e; padding:10px 14px; border-radius:14px; font-size:14px; max-width:340px; text-align:left; }
   #wrap{ position:relative; width:100%; max-width:520px; height:280px; }
   canvas{ width:100%; height:100%; display:block; }
-  .glow-center{
-    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
-    width:90px; height:90px; border-radius:50%;
-    background: radial-gradient(circle, #fff 0%, #fde047 20%, #f97316 45%, transparent 70%);
-    filter:blur(8px); opacity:.85; mix-blend-mode:screen; pointer-events:none; transition:all .2s;
-  }
+  .glow-center{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);width:90px; height:90px; border-radius:50%;background: radial-gradient(circle, #fff 0%, #fde047 20%, #f97316 45%, transparent 70%);filter:blur(8px); opacity:.85; mix-blend-mode:screen; pointer-events:none; transition:all .2s;}
   .controles{ display:flex; gap:12px; z-index:10; margin-top:8px; flex-wrap:wrap; justify-content:center; }
-  .btn-luz{
-    border:none; cursor:pointer; font-weight:800; color:white;
-    padding:16px 22px; border-radius:50px; font-size:16px;
-    background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c);
-    box-shadow:0 0 30px #a855f7, inset 0 0 15px rgba(255,255,255,.3);
-    transition: transform .1s, box-shadow .2s;
-    display:flex; align-items:center; justify-content:center; gap:8px;
-  }
+  .btn-luz{border:none; cursor:pointer; font-weight:800; color:white;padding:16px 22px; border-radius:50px; font-size:16px;background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c);box-shadow:0 0 30px #a855f7, inset 0 0 15px rgba(255,255,255,.3);transition: transform .1s, box-shadow .2s;display:flex; align-items:center; justify-content:center; gap:8px;}
   .btn-luz:active{ transform:scale(.95); }
   .btn-luz.activo{ box-shadow:0 0 40px #22c55e; outline:2px solid #22c55e; }
-  #btnAI.activo{
-    transform:none;
-    background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c);
-    box-shadow:0 0 30px #a855f7, inset 0 0 15px rgba(255,255,255,.3);
-    outline:2px solid #22c55e;
-  }
-  #btnAI.activo .mic-ico{
-    display:inline-block;
-    animation: micPulso 0.9s infinite ease-in-out;
-    text-shadow:0 0 12px #fff;
-    font-size:20px;
-  }
+  #btnAI.activo{transform:none;background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c);box-shadow:0 0 30px #a855f7, inset 0 0 15px rgba(255,255,255,.3);outline:2px solid #22c55e;}
+  #btnAI.activo .mic-ico{display:inline-block;animation: micPulso 0.9s infinite ease-in-out;text-shadow:0 0 12px #fff;font-size:20px;}
   @keyframes micPulso{ 0%,100%{transform:scale(1)} 50%{transform:scale(1.45)} }
-  /* AZUL MANUAL ELIMINADO - Bro */
-  #estado.escuchando{
-    color:#22c55e !important;
-    animation: estadoParpadeo 1s infinite;
-    text-shadow:0 0 12px #22c55e;
-  }
+  #estado.escuchando{color:#22c55e !important;animation: estadoParpadeo 1s infinite;text-shadow:0 0 12px #22c55e;}
   @keyframes estadoParpadeo{ 0%,100%{opacity:1} 50%{opacity:.4} }
   #estado{ font-size:12px; letter-spacing:2px; color:#94a3b8; margin-top:12px; text-transform:uppercase; }
   .barra{ width:220px; height:4px; background:#1e293b; border-radius:99px; overflow:hidden; margin-top:8px; }
@@ -69,26 +31,11 @@
 </style>
 </head>
 <body>
-  <div class="top">
-    <div class="logo">✦ ASISTENTE PERSONAL ✦</div>
-    <h1>LUZ</h1>
-    <div id="texto">Hola ingeniero Felipe, ¿en qué te puedo ayudar?</div>
-    <div id="miniReporte"></div>
-  </div>
-  <div id="wrap">
-    <canvas id="onda" width="1000" height="600"></canvas>
-    <div class="glow-center" id="nucleo"></div>
-  </div>
-  <div class="controles">
-    <button class="btn-luz" id="btnManual" onclick="activarManual()"> MODO MANUAL</button>
-    <button class="btn-luz" id="btnAI" onclick="activarAI()"><span class="mic-ico">🎤</span> <span id="txtAI">MODO LUZ IA</span></button>
-  </div>
-  <div class="controles">
-    <button class="btn-luz" id="btnSalir" onclick="salirApp()" style="padding:12px 22px; font-size:14px;">SALIR</button>
-  </div>
-  <div id="estado">● LUZ EN ESPERA</div>
-  <div class="barra"><div id="progreso"></div></div>
-  <div class="footer">DISEÑADO PARA INGENIERO FELIPE • VERSIÓN PRO</div>
+  <div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ</h1><div id="texto">Hola ingeniero Felipe, ¿en qué te puedo ayudar?</div><div id="miniReporte"></div></div>
+  <div id="wrap"><canvas id="onda" width="1000" height="600"></canvas><div class="glow-center" id="nucleo"></div></div>
+  <div class="controles"><button class="btn-luz" id="btnManual" onclick="activarManual()"> MODO MANUAL</button><button class="btn-luz" id="btnAI" onclick="activarAI()"><span class="mic-ico">🎤</span> <span id="txtAI">MODO LUZ IA</span></button></div>
+  <div class="controles"><button class="btn-luz" id="btnSalir" onclick="salirApp()" style="padding:12px 22px; font-size:14px;">SALIR</button></div>
+  <div id="estado">● LUZ EN ESPERA</div><div class="barra"><div id="progreso"></div></div><div class="footer">DISEÑADO PARA INGENIERO FELIPE • VERSIÓN PRO</div>
 <script>
 const canvas = document.getElementById('onda');
 const ctx = canvas.getContext('2d');
@@ -112,23 +59,13 @@ let bienvenidaSonada = false;
 let recActual = null;
 let modoAIActivo = false;
 let particulas = [];
-for(let i=0;i<70;i++){
-  particulas.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: Math.random()*3+0.5, vx: (Math.random()-0.5)*0.6, vy: (Math.random()-0.5)*0.6, color: ['#6366f1','#ec4899','#f59e0b','#22c55e','#06b6d4'][Math.floor(Math.random()*5)] });
-}
+for(let i=0;i<70;i++){ particulas.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: Math.random()*3+0.5, vx: (Math.random()-0.5)*0.6, vy: (Math.random()-0.5)*0.6, color: ['#6366f1','#ec4899','#f59e0b','#22c55e','#06b6d4'][Math.floor(Math.random()*5)] }); }
 function dibujar(){
   requestAnimationFrame(dibujar); t += 0.06; ctx.clearRect(0,0,canvas.width,canvas.height);
   nivel += (objetivo - nivel)*0.12;
-  if(hablando){
-    objetivo = 55 + Math.abs(Math.sin(t*2.5))*110 + Math.random()*40;
-    nucleo.style.width = (90 + nivel)+'px'; nucleo.style.height = (90 + nivel)+'px'; nucleo.style.opacity = 1;
-    progresoEl.style.width = (40 + Math.random()*60)+'%';
-  } else if(escuchando){
-    objetivo = 10 + Math.sin(t)*4;
-    nucleo.style.width = '80px'; nucleo.style.height = '80px'; nucleo.style.opacity = .45;
-    progresoEl.style.width = (30 + Math.random()*50)+'%';
-  } else {
-    objetivo = 10 + Math.sin(t)*4; nucleo.style.width = '80px'; nucleo.style.height='80px'; nucleo.style.opacity = .45; progresoEl.style.width = '0%';
-  }
+  if(hablando){ objetivo = 55 + Math.abs(Math.sin(t*2.5))*110 + Math.random()*40; nucleo.style.width = (90 + nivel)+'px'; nucleo.style.height = (90 + nivel)+'px'; nucleo.style.opacity = 1; progresoEl.style.width = (40 + Math.random()*60)+'%'; }
+  else if(escuchando){ objetivo = 10 + Math.sin(t)*4; nucleo.style.width = '80px'; nucleo.style.height = '80px'; nucleo.style.opacity = .45; progresoEl.style.width = (30 + Math.random()*50)+'%'; }
+  else { objetivo = 10 + Math.sin(t)*4; nucleo.style.width = '80px'; nucleo.style.height='80px'; nucleo.style.opacity = .45; progresoEl.style.width = '0%'; }
   particulas.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; if(p.x<0||p.x>canvas.width) p.vx*=-1; if(p.y<0||p.y>canvas.height) p.vy*=-1; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fillStyle = p.color; ctx.globalAlpha = .7; ctx.shadowColor = p.color; ctx.shadowBlur = 12; ctx.fill(); ctx.globalAlpha=1; ctx.shadowBlur=0; });
   let colores = [{c:'#6366f1', w:2.5, f:0.012, s:1.2},{c:'#ec4899', w:2, f:0.018, s:1.8},{c:'#f59e0b', w:3, f:0.009, s:0.9},{c:'#22c55e', w:2, f:0.015, s:1.5},{c:'#06b6d4', w:1.5, f:0.022, s:2.2}];
   colores.forEach((onda, idx)=>{ ctx.beginPath(); for(let x=0;x<=canvas.width;x+=4){ let centroY = canvas.height/2; let envelope = Math.sin(Math.PI * x / canvas.width); let y = centroY + Math.sin(x*onda.f + t*onda.s + idx) * nivel * envelope * 1.8 + Math.sin(x*0.008 - t*2 + idx*1.5) * nivel * 0.6 * envelope; if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.strokeStyle = onda.c; ctx.lineWidth = onda.w; ctx.shadowColor = onda.c; ctx.shadowBlur = 22; ctx.stroke(); ctx.shadowBlur=0; });
@@ -137,160 +74,66 @@ function dibujar(){
 dibujar();
 function reproducirAudio(url, texto, estadoTexto, alTerminar){
   if(audioActual){ audioActual.pause(); audioActual = null; }
-  textoEl.innerText = texto;
-  estadoEl.innerText = estadoTexto; estadoEl.style.color = "#f59e0b";
-  estadoEl.classList.remove('escuchando');
-  hablando = true; escuchando = false;
-  if(!url || url.includes("XXXXXX")){
-    let v = new SpeechSynthesisUtterance(texto); v.lang='es-MX';
-    v.onend = ()=>{ hablando=false; if(alTerminar) alTerminar(); };
-    speechSynthesis.speak(v); return;
-  }
+  textoEl.innerText = texto; estadoEl.innerText = estadoTexto; estadoEl.style.color = "#f59e0b"; estadoEl.classList.remove('escuchando'); hablando = true; escuchando = false;
+  if(!url || url.includes("XXXXXX")){ let v = new SpeechSynthesisUtterance(texto); v.lang='es-MX'; v.onend = ()=>{ hablando=false; if(alTerminar) alTerminar(); }; speechSynthesis.speak(v); return; }
   audioActual = new Audio(url);
-  audioActual.play().catch(()=>{
-    setTimeout(()=>{ hablando = false; if(alTerminar) alTerminar(); }, 3000);
-    let v = new SpeechSynthesisUtterance(texto); v.lang='es-MX';
-    speechSynthesis.speak(v);
-  });
-  audioActual.onended = ()=>{
-    hablando = false;
-    estadoEl.innerText = "● LUZ TE ESCUCHA"; estadoEl.style.color = "#22c55e";
-    if(alTerminar) alTerminar();
-  };
+  audioActual.play().catch(()=>{ setTimeout(()=>{ hablando = false; if(alTerminar) alTerminar(); }, 3000); let v = new SpeechSynthesisUtterance(texto); v.lang='es-MX'; speechSynthesis.speak(v); });
+  audioActual.onended = ()=>{ hablando = false; estadoEl.innerText = "● LUZ TE ESCUCHA"; estadoEl.style.color = "#22c55e"; if(alTerminar) alTerminar(); };
 }
 function hablarTTS(texto, alTerminar){
   if(audioActual){ audioActual.pause(); audioActual = null; }
-  textoEl.innerText = texto;
-  estadoEl.innerText = "● MODO LUZ IA ACTIVADO"; estadoEl.style.color = "#22c55e";
-  estadoEl.classList.remove('escuchando');
-  hablando = true; escuchando = false;
-  // 👇 YA NO MANDA HABLAR| - Bro - Para no borrar CONSULTA, Bro 👇
-  try{
-    speechSynthesis.cancel();
-    var voz = new SpeechSynthesisUtterance(texto);
-    voz.lang = "es-MX"; voz.rate = 1;
-    voz.onend = function(){ hablando = false; if(alTerminar) alTerminar(); };
-    speechSynthesis.speak(voz);
-  }catch(e){ hablando = false; if(alTerminar) alTerminar(); }
+  textoEl.innerText = texto; estadoEl.innerText = "● MODO LUZ IA ACTIVADO"; estadoEl.style.color = "#22c55e"; estadoEl.classList.remove('escuchando'); hablando = true; escuchando = false;
+  try{ speechSynthesis.cancel(); var voz = new SpeechSynthesisUtterance(texto); voz.lang = "es-MX"; voz.rate = 1; voz.onend = function(){ hablando = false; if(alTerminar) alTerminar(); }; speechSynthesis.speak(voz); }catch(e){ hablando = false; if(alTerminar) alTerminar(); }
 }
-function mostrarReporte(html){
-  reporteEl.innerHTML = html; reporteEl.style.display='block';
-  setTimeout(()=>{ reporteEl.style.display='none'; }, 6000);
-}
+function mostrarReporte(html){ reporteEl.innerHTML = html; reporteEl.style.display='block'; setTimeout(()=>{ reporteEl.style.display='none'; }, 6000); }
 function bienvenida(){
-  if(bienvenidaSonada) return;
-  bienvenidaSonada = true;
-  hablando = true;
-  textoEl.innerText = "Hola ingeniero Felipe, bienvenido a LUZ.";
-  estadoEl.innerText = "● LUZ EN ESPERA";
-  reproducirAudio(AUDIO_BIENVENIDA, "Hola ingeniero Felipe, bienvenido a LUZ.", "● LUZ EN ESPERA", function(){ hablando = false; });
-  setTimeout(()=>{ hablando = false; }, 4000);
+  if(bienvenidaSonada) return; bienvenidaSonada = true; hablando = true; textoEl.innerText = "Hola ingeniero Felipe, bienvenido a LUZ."; estadoEl.innerText = "● LUZ EN ESPERA";
+  reproducirAudio(AUDIO_BIENVENIDA, "Hola ingeniero Felipe, bienvenido a LUZ.", "● LUZ EN ESPERA", function(){ hablando = false; }); setTimeout(()=>{ hablando = false; }, 4000);
 }
 window.addEventListener('load', ()=>{ setTimeout(bienvenida, 600); });
 document.addEventListener('click', ()=>{ bienvenida(); }, {once:true});
-function apagarAI(){
-  modoAIActivo = false;
-  escuchando = false;
-  btnAI.classList.remove('activo');
-  txtAI.innerText = "MODO LUZ IA";
-  estadoEl.classList.remove('escuchando');
-  try{ if(recActual) recActual.stop(); }catch(e){}
-  recActual = null;
-  try{ speechSynthesis.cancel(); }catch(e){}
-  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("MODO_AI_OFF"); }catch(e){} }
-}
-function activarManual(){
-  apagarAI();
-  btnManual.classList.add('activo');
-  reproducirAudio(AUDIO_MANUAL, "Modo manual activado, ingeniero Felipe.", "● MODO MANUAL ACTIVADO", ()=>{
-    mostrarReporte("📅 <b>Modo Manual activado</b><br>Te llevo al calendario...");
-    setTimeout(()=>{ window.location.href = URL_CALENDARIO; }, 800);
-  });
-  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("MODO_MANUAL_ON"); }catch(e){} }
-}
+function apagarAI(){ modoAIActivo = false; escuchando = false; btnAI.classList.remove('activo'); txtAI.innerText = "MODO LUZ IA"; estadoEl.classList.remove('escuchando'); try{ if(recActual) recActual.stop(); }catch(e){} recActual = null; try{ speechSynthesis.cancel(); }catch(e){} if(window.AppInventor){ try{ window.AppInventor.setWebViewString("MODO_AI_OFF"); }catch(e){} } }
+function activarManual(){ apagarAI(); btnManual.classList.add('activo'); reproducirAudio(AUDIO_MANUAL, "Modo manual activado, ingeniero Felipe.", "● MODO MANUAL ACTIVADO", ()=>{ mostrarReporte("📅 <b>Modo Manual activado</b><br>Te llevo al calendario..."); setTimeout(()=>{ window.location.href = URL_CALENDARIO; }, 800); }); if(window.AppInventor){ try{ window.AppInventor.setWebViewString("MODO_MANUAL_ON"); }catch(e){} } }
 function activarAI(){
   if(modoAIActivo){ apagarAI(); reproducirAudio(AUDIO_MANUAL, "Modo LUZ IA apagado.", "● LUZ EN ESPERA", ()=>{}); return; }
-  modoAIActivo = true;
-  btnAI.classList.add('activo'); btnManual.classList.remove('activo');
-  txtAI.innerText = "MODO LUZ IA";
-  estadoEl.classList.add('escuchando');
-  var fraseAI = "Modo LUZ,.IA activado, ingeniero Felipe. ¿En qué le puedo ayudar hoy?";
-  hablarTTS(fraseAI, function(){ escuchar(); });
+  modoAIActivo = true; btnAI.classList.add('activo'); btnManual.classList.remove('activo'); txtAI.innerText = "MODO LUZ IA"; estadoEl.classList.add('escuchando');
+  var fraseAI = "Modo LUZ,.IA activado, ingeniero Felipe. ¿En qué le puedo ayudar hoy?"; hablarTTS(fraseAI, function(){ escuchar(); });
   if(window.AppInventor){ try{ window.AppInventor.setWebViewString("MODO_AI_ON"); }catch(e){} }
 }
-function salirApp(){
-  apagarAI();
-  btnSalir.classList.add('activo');
-  reproducirAudio(AUDIO_SALIDA, "Hasta luego ingeniero Felipe, LUZ se despide.", "● LUZ SE DESPIDE", ()=>{
-    if(window.AppInventor){ try{ window.AppInventor.setWebViewString("CERRAR_APP"); }catch(e){} }
-    setTimeout(()=>{ try{ window.close(); }catch(e){} }, 800);
-  });
-}
+function salirApp(){ apagarAI(); btnSalir.classList.add('activo'); reproducirAudio(AUDIO_SALIDA, "Hasta luego ingeniero Felipe, LUZ se despide.", "● LUZ SE DESPIDE", ()=>{ if(window.AppInventor){ try{ window.AppInventor.setWebViewString("CERRAR_APP"); }catch(e){} } setTimeout(()=>{ try{ window.close(); }catch(e){} }, 800); }); }
 function escuchar(){
-  if(!modoAIActivo) return;
-  escuchando = true;
-  hablando = false;
-  estadoEl.innerText = "● ESCUCHÁNDOTE... HABLA"; estadoEl.style.color = "#06b6d4";
-  estadoEl.classList.add('escuchando');
-  textoEl.innerText = "Te estoy escuchando...";
-  if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){
-    textoEl.innerText = "Háblame, ingeniero... Kodular te está escuchando";
-    estadoEl.innerText = "● ESCUCHÁNDOTE... HABLA"; estadoEl.style.color = "#06b6d4";
-    return;
-  }
-  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const rec = new Rec(); rec.lang='es-MX'; rec.interimResults=false;
-  recActual = rec;
-  escuchando = true;
+  if(!modoAIActivo) return; escuchando = true; hablando = false; estadoEl.innerText = "● ESCUCHÁNDOTE... HABLA"; estadoEl.style.color = "#06b6d4"; estadoEl.classList.add('escuchando'); textoEl.innerText = "Te estoy escuchando...";
+  if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){ textoEl.innerText = "Háblame, ingeniero... Kodular te está escuchando"; estadoEl.innerText = "● ESCUCHÁNDOTE... HABLA"; estadoEl.style.color = "#06b6d4"; return; }
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition; const rec = new Rec(); rec.lang='es-MX'; rec.interimResults=false; recActual = rec; escuchando = true;
   rec.onresult = (e)=>{
-    let dicho = e.results[0][0].transcript;
-    escuchando = false;
-    textoEl.innerText = "Dijiste: "+dicho;
-    let bajo = dicho.toLowerCase();
+    let dicho = e.results[0][0].transcript; escuchando = false; textoEl.innerText = "Dijiste: "+dicho; let bajo = dicho.toLowerCase();
     if(bajo.includes("manual")){ activarManual(); return; }
     if(bajo.includes("salir") || bajo.includes("cerrar")){ salirApp(); return; }
-    // 👇 CONSULTA POR VOZ - Bro - YA ESTÁ, Bro 👇
     if(bajo.includes("muestra") || bajo.includes("consulta") || bajo.includes("muestrame") || bajo.includes("muéstrame")){
       let meses = {"enero":1,"febrero":2,"marzo":3,"abril":4,"mayo":5,"junio":6,"julio":7,"agosto":8,"septiembre":9,"octubre":10,"noviembre":11,"diciembre":12};
-      let mesNum = 0;
-      for(let m in meses){ if(bajo.includes(m)) mesNum = meses[m]; }
+      let mesNum = 0; for(let m in meses){ if(bajo.includes(m)) mesNum = meses[m]; }
       let grupoNum = 0;
       if(bajo.includes("grupo 1") || bajo.includes("grupo uno")) grupoNum = 1;
       if(bajo.includes("grupo 2") || bajo.includes("grupo dos")) grupoNum = 2;
       if(bajo.includes("grupo 3") || bajo.includes("grupo tres")) grupoNum = 3;
       if(mesNum > 0 && grupoNum > 0){
-        let anio = new Date().getFullYear();
-        let mensaje = "CONSULTA|" + grupoNum + "|" + mesNum + "|" + anio;
+        let anio = new Date().getFullYear(); let mensaje = "CONSULTA|" + grupoNum + "|" + mesNum + "|" + anio;
         textoEl.innerText = "Consultando mes " + mesNum + " del grupo " + grupoNum;
         try{
-          speechSynthesis.cancel();
-          var voz = new SpeechSynthesisUtterance("Consultando mes " + mesNum + " del grupo " + grupoNum);
-          voz.lang = "es-MX";
+          speechSynthesis.cancel(); var voz = new SpeechSynthesisUtterance("Consultando mes " + mesNum + " del grupo " + grupoNum); voz.lang = "es-MX";
           voz.onend = function(){
-            if(window.AppInventor){ try{ window.AppInventor.setWebViewString(mensaje); }catch(e){} }
-            setTimeout(function(){ if(modoAIActivo) escuchar(); }, 500);
+            if(window.AppInventor){ try{ window.AppInventor.setWebViewString(mensaje); }catch(e){} setTimeout(function(){ if(modoAIActivo) escuchar(); }, 500); }
+            else { window.location.href = "grupo" + grupoNum + ".html?mes=" + mesNum + "&anio=" + anio; }
           };
           speechSynthesis.speak(voz);
-        }catch(e){
-          if(window.AppInventor){ try{ window.AppInventor.setWebViewString(mensaje); }catch(e){} }
-        }
+        }catch(e){ if(window.AppInventor){ try{ window.AppInventor.setWebViewString(mensaje); }catch(e){} } else { window.location.href = "grupo" + grupoNum + ".html?mes=" + mesNum + "&anio=" + anio; } }
         return;
-      } else {
-        hablarTTS("¿De qué grupo y qué mes quieres consultar?", function(){ if(modoAIActivo) escuchar(); });
-        return;
-      }
+      } else { hablarTTS("¿De qué grupo y qué mes quieres consultar?", function(){ if(modoAIActivo) escuchar(); }); return; }
     }
     hablarTTS("Te escuché: "+dicho, function(){ if(modoAIActivo) escuchar(); });
   };
-  rec.onerror = ()=>{
-    escuchando = true;
-    estadoEl.innerText = "● ESCUCHÁNDOTE... HABLA";
-  };
-  rec.onend = ()=>{
-    if(modoAIActivo && !hablando){
-      setTimeout(()=>{ if(modoAIActivo) escuchar(); }, 300);
-    }
-  };
+  rec.onerror = ()=>{ escuchando = true; estadoEl.innerText = "● ESCUCHÁNDOTE... HABLA"; };
+  rec.onend = ()=>{ if(modoAIActivo && !hablando){ setTimeout(()=>{ if(modoAIActivo) escuchar(); }, 300); } };
   rec.start();
 }
 </script>
