@@ -77,6 +77,8 @@ body { display:flex; align-items:center; justify-content:center; height:100%; he
 </div>
 </div>
 
+<!-- SIN AUDIOS .dl, BRO - TODO CON TEXT AUDIO / TTS DE KODULAR -->
+
 <script>
 const cCosmos = document.getElementById('cosmos');
 const xCosmos = cCosmos.getContext('2d');
@@ -165,30 +167,24 @@ function irServicios(){
 function irInicio(){
   hablarYEntrar("Regresando al menú principal, ingeniero Felipe.", URL_INICIO);
 }
+// 👇 SALIR - MISMO MECANISMO QUE GRUPOS, PERO CON TEXT AUDIO / TTS, BRO 👇
 var yaSalio = false;
 function salirApp(){
   if(yaSalio) return; yaSalio = true;
-  // FIX SALIR, BRO - UN SOLO MENSAJE, NO DOS - Kodular habla y luego cierra
-  var fraseSalir = "Saliendo, ingeniero Felipe. Hasta luego.";
-  decirLuz(fraseSalir, 3200);
-  // En navegador: habla con speechSynthesis y pone pantalla negra
-  try{
-    if('speechSynthesis' in window){
-      speechSynthesis.cancel();
-      var v = new SpeechSynthesisUtterance(fraseSalir);
-      v.lang = 'es-MX'; v.rate = 1; v.pitch = 1;
-      speechSynthesis.speak(v);
-    }
-  }catch(e){}
-  // En Kodular: UN SOLO WebViewString con la frase incluida
-  if(window.AppInventor){
-    try{ window.AppInventor.setWebViewString("SALIR_APP|" + fraseSalir); }catch(e){}
-  } else {
-    setTimeout(function(){
-      document.body.innerHTML = `<div style="background:black; width:100%; height:100vh; height:100dvh; overflow:hidden;"></div>`;
-      document.title = "";
-    }, 1800);
-  }
+  // 1. Habla con TTS, Bro - igual que los demás botones
+  hablarTexto("Hasta luego ingeniero Felipe.");
+  // 2. Después de que hable, cierra, Bro - como en Grupos
+  setTimeout(cerrarAppSinVentana, 2000);
+}
+function cerrarAppSinVentana(){
+  // MISMO CÓDIGO QUE GRUPOS, BRO - ESTE SÍ FUNCIONA
+  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("CERRAR_APP"); }catch(e){} }
+  try{ window.open('', '_self').close(); }catch(e){}
+  try{ window.close(); }catch(e){}
+  setTimeout(function(){
+    document.body.innerHTML = `<div style="background:black; width:100%; height:100vh; height:100dvh; overflow:hidden;"></div>`;
+    document.title = "";
+  }, 400);
 }
 document.addEventListener('touchmove', function(e){ e.preventDefault(); }, {passive:false});
 </script>
