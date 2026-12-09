@@ -238,7 +238,7 @@ function activarAI(){
   txtAI.innerText = "MODO LUZ IA";
   estadoEl.classList.add('escuchando');
   // 👇 FRASE PROFESIONAL - Text Audio - Sin DL, Bro 👇
-  var fraseAI = "Modo LUZ IA activado, ingeniero Felipe. ¿En qué le puedo ayudar hoy?";
+  var fraseAI = "Modo LUZ,.IA activado, ingeniero Felipe. ¿En qué le puedo ayudar hoy?";
   hablarTTS(fraseAI, function(){ escuchar(); });
   if(window.AppInventor){ try{ window.AppInventor.setWebViewString("MODO_AI_ON"); }catch(e){} }
 }
