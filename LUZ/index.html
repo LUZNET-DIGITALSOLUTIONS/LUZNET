@@ -42,7 +42,6 @@
   }
   .btn-luz:active{ transform:scale(.95); }
   .btn-luz.activo{ box-shadow:0 0 40px #22c55e; outline:2px solid #22c55e; }
-  /* 👇 SOLO MIC CON ZOOM - Bro 👇 */
   #btnAI.activo{
     transform:none;
     background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c);
@@ -56,7 +55,7 @@
     font-size:20px;
   }
   @keyframes micPulso{ 0%,100%{transform:scale(1)} 50%{transform:scale(1.45)} }
-  /* 👇 AZUL DE MANUAL ELIMINADO - Bro 👇 */
+  /* AZUL MANUAL ELIMINADO - Bro */
   #estado.escuchando{
     color:#22c55e !important;
     animation: estadoParpadeo 1s infinite;
@@ -76,12 +75,10 @@
     <div id="texto">Hola ingeniero Felipe, ¿en qué te puedo ayudar?</div>
     <div id="miniReporte"></div>
   </div>
-
   <div id="wrap">
     <canvas id="onda" width="1000" height="600"></canvas>
     <div class="glow-center" id="nucleo"></div>
   </div>
-
   <div class="controles">
     <button class="btn-luz" id="btnManual" onclick="activarManual()"> MODO MANUAL</button>
     <button class="btn-luz" id="btnAI" onclick="activarAI()"><span class="mic-ico">🎤</span> <span id="txtAI">MODO LUZ IA</span></button>
@@ -92,7 +89,6 @@
   <div id="estado">● LUZ EN ESPERA</div>
   <div class="barra"><div id="progreso"></div></div>
   <div class="footer">DISEÑADO PARA INGENIERO FELIPE • VERSIÓN PRO</div>
-
 <script>
 const canvas = document.getElementById('onda');
 const ctx = canvas.getContext('2d');
@@ -105,12 +101,10 @@ const btnManual = document.getElementById('btnManual');
 const btnAI = document.getElementById('btnAI');
 const btnSalir = document.getElementById('btnSalir');
 const txtAI = document.getElementById('txtAI');
-
 const AUDIO_BIENVENIDA = "https://dl.dropboxusercontent.com/scl/fi/a1k7eam106y8nxmrhwnkm/bienvenida.mp3?rlkey=62ye9fj8a9zulsal6fid01vht&st=8l82w2z9";
 const AUDIO_MANUAL = "https://dl.dropboxusercontent.com/scl/fi/3dsyg2ioourwroc5cmbnc/modo-manual.mp3?rlkey=9fdiff8tae3reoflux8gizrit&st=tmjnm5fc";
 const AUDIO_SALIDA = "https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
 const URL_CALENDARIO = "inicio.html";
-
 let hablando = false, escuchando = false;
 let nivel = 8, objetivo = 8, t = 0;
 let audioActual = null;
@@ -141,7 +135,6 @@ function dibujar(){
   ctx.save(); ctx.globalAlpha=.25; ctx.translate(0, canvas.height); ctx.scale(1,-0.55); ctx.drawImage(canvas,0,0); ctx.restore();
 }
 dibujar();
-
 function reproducirAudio(url, texto, estadoTexto, alTerminar){
   if(audioActual){ audioActual.pause(); audioActual = null; }
   textoEl.innerText = texto;
@@ -165,14 +158,13 @@ function reproducirAudio(url, texto, estadoTexto, alTerminar){
     if(alTerminar) alTerminar();
   };
 }
-
 function hablarTTS(texto, alTerminar){
   if(audioActual){ audioActual.pause(); audioActual = null; }
   textoEl.innerText = texto;
   estadoEl.innerText = "● MODO LUZ IA ACTIVADO"; estadoEl.style.color = "#22c55e";
   estadoEl.classList.remove('escuchando');
   hablando = true; escuchando = false;
-  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("HABLAR|"+texto); }catch(e){} }
+  // 👇 YA NO MANDA HABLAR| - Bro - Para no borrar CONSULTA, Bro 👇
   try{
     speechSynthesis.cancel();
     var voz = new SpeechSynthesisUtterance(texto);
@@ -181,26 +173,21 @@ function hablarTTS(texto, alTerminar){
     speechSynthesis.speak(voz);
   }catch(e){ hablando = false; if(alTerminar) alTerminar(); }
 }
-
 function mostrarReporte(html){
   reporteEl.innerHTML = html; reporteEl.style.display='block';
   setTimeout(()=>{ reporteEl.style.display='none'; }, 6000);
 }
-
 function bienvenida(){
   if(bienvenidaSonada) return;
   bienvenidaSonada = true;
   hablando = true;
   textoEl.innerText = "Hola ingeniero Felipe, bienvenido a LUZ.";
   estadoEl.innerText = "● LUZ EN ESPERA";
-  reproducirAudio(AUDIO_BIENVENIDA, "Hola ingeniero Felipe, bienvenido a LUZ.", "● LUZ EN ESPERA", function(){
-    hablando = false;
-  });
+  reproducirAudio(AUDIO_BIENVENIDA, "Hola ingeniero Felipe, bienvenido a LUZ.", "● LUZ EN ESPERA", function(){ hablando = false; });
   setTimeout(()=>{ hablando = false; }, 4000);
 }
 window.addEventListener('load', ()=>{ setTimeout(bienvenida, 600); });
 document.addEventListener('click', ()=>{ bienvenida(); }, {once:true});
-
 function apagarAI(){
   modoAIActivo = false;
   escuchando = false;
@@ -212,19 +199,15 @@ function apagarAI(){
   try{ speechSynthesis.cancel(); }catch(e){}
   if(window.AppInventor){ try{ window.AppInventor.setWebViewString("MODO_AI_OFF"); }catch(e){} }
 }
-
 function activarManual(){
   apagarAI();
   btnManual.classList.add('activo');
   reproducirAudio(AUDIO_MANUAL, "Modo manual activado, ingeniero Felipe.", "● MODO MANUAL ACTIVADO", ()=>{
     mostrarReporte("📅 <b>Modo Manual activado</b><br>Te llevo al calendario...");
-    setTimeout(()=>{
-      window.location.href = URL_CALENDARIO;
-    }, 800);
+    setTimeout(()=>{ window.location.href = URL_CALENDARIO; }, 800);
   });
   if(window.AppInventor){ try{ window.AppInventor.setWebViewString("MODO_MANUAL_ON"); }catch(e){} }
 }
-
 function activarAI(){
   if(modoAIActivo){ apagarAI(); reproducirAudio(AUDIO_MANUAL, "Modo LUZ IA apagado.", "● LUZ EN ESPERA", ()=>{}); return; }
   modoAIActivo = true;
@@ -235,7 +218,6 @@ function activarAI(){
   hablarTTS(fraseAI, function(){ escuchar(); });
   if(window.AppInventor){ try{ window.AppInventor.setWebViewString("MODO_AI_ON"); }catch(e){} }
 }
-
 function salirApp(){
   apagarAI();
   btnSalir.classList.add('activo');
@@ -244,7 +226,6 @@ function salirApp(){
     setTimeout(()=>{ try{ window.close(); }catch(e){} }, 800);
   });
 }
-
 function escuchar(){
   if(!modoAIActivo) return;
   escuchando = true;
@@ -252,7 +233,6 @@ function escuchar(){
   estadoEl.innerText = "● ESCUCHÁNDOTE... HABLA"; estadoEl.style.color = "#06b6d4";
   estadoEl.classList.add('escuchando');
   textoEl.innerText = "Te estoy escuchando...";
-
   if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){
     textoEl.innerText = "Háblame, ingeniero... Kodular te está escuchando";
     estadoEl.innerText = "● ESCUCHÁNDOTE... HABLA"; estadoEl.style.color = "#06b6d4";
@@ -267,33 +247,39 @@ function escuchar(){
     escuchando = false;
     textoEl.innerText = "Dijiste: "+dicho;
     let bajo = dicho.toLowerCase();
-
     if(bajo.includes("manual")){ activarManual(); return; }
     if(bajo.includes("salir") || bajo.includes("cerrar")){ salirApp(); return; }
-
-    // 👇 CONSULTA POR VOZ - Bro 👇
+    // 👇 CONSULTA POR VOZ - Bro - YA ESTÁ, Bro 👇
     if(bajo.includes("muestra") || bajo.includes("consulta") || bajo.includes("muestrame") || bajo.includes("muéstrame")){
       let meses = {"enero":1,"febrero":2,"marzo":3,"abril":4,"mayo":5,"junio":6,"julio":7,"agosto":8,"septiembre":9,"octubre":10,"noviembre":11,"diciembre":12};
       let mesNum = 0;
       for(let m in meses){ if(bajo.includes(m)) mesNum = meses[m]; }
-
       let grupoNum = 0;
       if(bajo.includes("grupo 1") || bajo.includes("grupo uno")) grupoNum = 1;
       if(bajo.includes("grupo 2") || bajo.includes("grupo dos")) grupoNum = 2;
       if(bajo.includes("grupo 3") || bajo.includes("grupo tres")) grupoNum = 3;
-
       if(mesNum > 0 && grupoNum > 0){
         let anio = new Date().getFullYear();
         let mensaje = "CONSULTA|" + grupoNum + "|" + mesNum + "|" + anio;
-        if(window.AppInventor){ try{ window.AppInventor.setWebViewString(mensaje); }catch(e){} }
-        hablarTTS("Consultando mes " + mesNum + " del grupo " + grupoNum, function(){ if(modoAIActivo) escuchar(); });
+        textoEl.innerText = "Consultando mes " + mesNum + " del grupo " + grupoNum;
+        try{
+          speechSynthesis.cancel();
+          var voz = new SpeechSynthesisUtterance("Consultando mes " + mesNum + " del grupo " + grupoNum);
+          voz.lang = "es-MX";
+          voz.onend = function(){
+            if(window.AppInventor){ try{ window.AppInventor.setWebViewString(mensaje); }catch(e){} }
+            setTimeout(function(){ if(modoAIActivo) escuchar(); }, 500);
+          };
+          speechSynthesis.speak(voz);
+        }catch(e){
+          if(window.AppInventor){ try{ window.AppInventor.setWebViewString(mensaje); }catch(e){} }
+        }
         return;
       } else {
         hablarTTS("¿De qué grupo y qué mes quieres consultar?", function(){ if(modoAIActivo) escuchar(); });
         return;
       }
     }
-
     hablarTTS("Te escuché: "+dicho, function(){ if(modoAIActivo) escuchar(); });
   };
   rec.onerror = ()=>{
