@@ -303,7 +303,7 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzvr06FZ7vATePu_41HV
 const GRUPO = "Calendario1";
 const GRUPO_HISTORIAL = "Calendario1_Pagados";
 const GRUPO_SERVICIOS = "1";
-const ANCLA = new Date(2026, 0, 6);
+const ANCLA = new Date(2026, 0, 4);
 const CICLO = ["dia","dia","noche","noche","descanso","descanso"];
 let vista = new Date();
 let PARAMS_CONSULTA = new URLSearchParams(window.location.search);
@@ -510,7 +510,6 @@ function filtrarPorConsulta(extras){
 function anunciarConsulta(){
   if(!ES_CONSULTA || yaAnuncioConsulta) return;
   yaAnuncioConsulta = true;
-  // 👇 EXCEPCIÓN SOLO VOZ, SOLO MES ACTUAL - Bro 👇
   var hoy = new Date();
   var esMesActualReal = (vista.getMonth() === hoy.getMonth() && vista.getFullYear() === hoy.getFullYear());
   if(MODO_VOZ === "CORTO" && esMesActualReal){
@@ -518,7 +517,6 @@ function anunciarConsulta(){
     hablarTexto("Estamos en " + mesesCorto[vista.getMonth()] + " de " + anioEnPalabras(vista.getFullYear()) + ", ingeniero Felipe.");
     return;
   }
-  // 👇 FIN EXCEPCIÓN - Bro. Abajo queda COMPLETO como siempre - Bro 👇
   let filtrados = filtrarPorConsulta(getExtras());
   if(Object.keys(filtrados).length === 0){
     hablarTexto("Consulta realizada, ingeniero Felipe. Usted no tiene tiempos extras en " + ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][vista.getMonth()] + " de " + vista.getFullYear() + ".");
