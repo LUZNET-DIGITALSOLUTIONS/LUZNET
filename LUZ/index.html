@@ -75,14 +75,25 @@ dibujar();
 function reproducirAudio(url, texto, estadoTexto, alTerminar){
   if(audioActual){ audioActual.pause(); audioActual = null; }
   textoEl.innerText = texto; estadoEl.innerText = estadoTexto; estadoEl.style.color = "#f59e0b"; estadoEl.classList.remove('escuchando'); hablando = true; escuchando = false;
+  if(window.AppInventor && (!url || url.includes("XXXXXX"))){
+    try{ window.AppInventor.setWebViewString("HABLAR|" + texto); }catch(e){}
+    setTimeout(function(){ hablando = false; if(alTerminar) alTerminar(); }, Math.min(8000, Math.max(2000, texto.length * 70)));
+    return;
+  }
   if(!url || url.includes("XXXXXX")){ let v = new SpeechSynthesisUtterance(texto); v.lang='es-MX'; v.onend = ()=>{ hablando=false; if(alTerminar) alTerminar(); }; speechSynthesis.speak(v); return; }
   audioActual = new Audio(url);
-  audioActual.play().catch(()=>{ setTimeout(()=>{ hablando = false; if(alTerminar) alTerminar(); }, 3000); let v = new SpeechSynthesisUtterance(texto); v.lang='es-MX'; speechSynthesis.speak(v); });
+  audioActual.play().catch(()=>{ setTimeout(()=>{ hablando = false; if(alTerminar) alTerminar(); }, 3000); if(window.AppInventor){ try{ window.AppInventor.setWebViewString("HABLAR|" + texto); }catch(e){} } else { let v = new SpeechSynthesisUtterance(texto); v.lang='es-MX'; speechSynthesis.speak(v); } });
   audioActual.onended = ()=>{ hablando = false; estadoEl.innerText = "● LUZ TE ESCUCHA"; estadoEl.style.color = "#22c55e"; if(alTerminar) alTerminar(); };
 }
 function hablarTTS(texto, alTerminar){
   if(audioActual){ audioActual.pause(); audioActual = null; }
   textoEl.innerText = texto; estadoEl.innerText = "● MODO LUZ IA ACTIVADO"; estadoEl.style.color = "#22c55e"; estadoEl.classList.remove('escuchando'); hablando = true; escuchando = false;
+  if(window.AppInventor){
+    try{ window.AppInventor.setWebViewString("HABLAR|" + texto); }catch(e){}
+    let tiempo = Math.min(8000, Math.max(2000, texto.length * 70));
+    setTimeout(function(){ hablando = false; if(alTerminar) alTerminar(); }, tiempo);
+    return;
+  }
   try{ speechSynthesis.cancel(); var voz = new SpeechSynthesisUtterance(texto); voz.lang = "es-MX"; voz.rate = 1; voz.onend = function(){ hablando = false; if(alTerminar) alTerminar(); }; speechSynthesis.speak(voz); }catch(e){ hablando = false; if(alTerminar) alTerminar(); }
 }
 function mostrarReporte(html){ reporteEl.innerHTML = html; reporteEl.style.display='block'; setTimeout(()=>{ reporteEl.style.display='none'; }, 6000); }
@@ -101,18 +112,9 @@ function activarAI(){
   if(window.AppInventor){ try{ window.AppInventor.setWebViewString("MODO_AI_ON"); }catch(e){} }
 }
 function salirApp(){ apagarAI(); btnSalir.classList.add('activo'); reproducirAudio(AUDIO_SALIDA, "Hasta luego ingeniero Felipe, LUZ se despide.", "● LUZ SE DESPIDE", ()=>{ if(window.AppInventor){ try{ window.AppInventor.setWebViewString("CERRAR_APP"); }catch(e){} } setTimeout(()=>{ try{ window.close(); }catch(e){} }, 800); }); }
-
-// 👇 LECTOR DE AÑO - Bro - Para que ya no siempre mande 2026, Bro 👇
 function parseAnio(bajo){
-  // 1) Si dice el número: 2027, 2028, 2029, 2030...
   let m = bajo.match(/20\s?(\d{2})/);
-  if(m){
-    let anio = parseInt("20" + m[1]);
-    if(anio >= 2024 && anio <= 2035) return anio;
-  }
-  // 2) Si dice solo 27, 28, 29 después de "dos mil" o solo
-  // Ej: "mayo dos mil veintisiete" -> "veintisiete"
-  // Ojo: revisar primero los más largos para no confundir 28 con 20
+  if(m){ let anio = parseInt("20" + m[1]); if(anio >= 2024 && anio <= 2035) return anio; }
   if(bajo.includes("treinta y uno") || bajo.includes("dos mil treinta y uno")) return 2031;
   if(bajo.includes("treinta")) return 2030;
   if(bajo.includes("veintinueve") || bajo.includes("veinte nueve")) return 2029;
@@ -121,19 +123,14 @@ function parseAnio(bajo){
   if(bajo.includes("veintiseis") || bajo.includes("veintiséis") || bajo.includes("veinte seis")) return 2026;
   if(bajo.includes("veinticinco") || bajo.includes("veinte cinco")) return 2025;
   if(bajo.includes("veinticuatro") || bajo.includes("veinte cuatro")) return 2024;
-  // 3) Si dice "dos mil 27" tipo número suelto
   let m2 = bajo.match(/dos mil\s+(\d{1,2})/);
-  if(m2){
-    let n = parseInt(m2[1]);
-    if(n >= 24 && n <= 35) return 2000 + n;
-  }
+  if(m2){ let n = parseInt(m2[1]); if(n >= 24 && n <= 35) return 2000 + n; }
   return new Date().getFullYear();
 }
 function anioEnPalabrasCorto(anio){
   let mapa = {2024:"dos mil veinticuatro",2025:"dos mil veinticinco",2026:"dos mil veintiséis",2027:"dos mil veintisiete",2028:"dos mil veintiocho",2029:"dos mil veintinueve",2030:"dos mil treinta",2031:"dos mil treinta y uno"};
   return mapa[anio] || String(anio);
 }
-
 function escuchar(){
   if(!modoAIActivo) return; escuchando = true; hablando = false; estadoEl.innerText = "● ESCUCHÁNDOTE... HABLA"; estadoEl.style.color = "#06b6d4"; estadoEl.classList.add('escuchando'); textoEl.innerText = "Te estoy escuchando...";
   if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){ textoEl.innerText = "Háblame, ingeniero... Kodular te está escuchando"; estadoEl.innerText = "● ESCUCHÁNDOTE... HABLA"; estadoEl.style.color = "#06b6d4"; return; }
@@ -142,26 +139,30 @@ function escuchar(){
     let dicho = e.results[0][0].transcript; escuchando = false; textoEl.innerText = "Dijiste: "+dicho; let bajo = dicho.toLowerCase();
     if(bajo.includes("manual")){ activarManual(); return; }
     if(bajo.includes("salir") || bajo.includes("cerrar")){ salirApp(); return; }
-    if(bajo.includes("muestra") || bajo.includes("consulta") || bajo.includes("muestrame") || bajo.includes("muéstrame")){
+    if(bajo.includes("muestra") || bajo.includes("consulta") || bajo.includes("muestrame") || bajo.includes("muéstrame") || bajo.includes("dime") || bajo.includes("dame")){
       let meses = {"enero":1,"febrero":2,"marzo":3,"abril":4,"mayo":5,"junio":6,"julio":7,"agosto":8,"septiembre":9,"octubre":10,"noviembre":11,"diciembre":12};
       let mesNum = 0; let nombreMes = "";
       for(let m in meses){ if(bajo.includes(m)){ mesNum = meses[m]; nombreMes = m; } }
+      let esMesActual = bajo.includes("mes actual") || bajo.includes("este mes") || bajo.includes("mes en curso") || bajo.includes("mes de ahora");
+      if(mesNum === 0 && esMesActual){
+        let hoy = new Date(); mesNum = hoy.getMonth() + 1; nombreMes = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][mesNum - 1];
+      }
       let grupoNum = 0;
       if(bajo.includes("grupo 1") || bajo.includes("grupo uno")) grupoNum = 1;
       if(bajo.includes("grupo 2") || bajo.includes("grupo dos")) grupoNum = 2;
       if(bajo.includes("grupo 3") || bajo.includes("grupo tres")) grupoNum = 3;
       if(mesNum > 0 && grupoNum > 0){
-        let anio = parseAnio(bajo);
+        let anio;
+        if(esMesActual && !bajo.match(/20\d{2}/) && !bajo.includes("veint") && !bajo.includes("treinta")){ anio = new Date().getFullYear(); } else { anio = parseAnio(bajo); }
         let mensaje = "CONSULTA|" + grupoNum + "|" + mesNum + "|" + anio;
         textoEl.innerText = "Consultando " + nombreMes + " " + anio + " del grupo " + grupoNum;
-        try{
-          speechSynthesis.cancel(); var voz = new SpeechSynthesisUtterance("Consultando " + nombreMes + " " + anioEnPalabrasCorto(anio) + " del grupo " + grupoNum); voz.lang = "es-MX";
-          voz.onend = function(){
-            if(window.AppInventor){ try{ window.AppInventor.setWebViewString(mensaje); }catch(e){} setTimeout(function(){ if(modoAIActivo) escuchar(); }, 500); }
-            else { window.location.href = "grupo" + grupoNum + ".html?mes=" + mesNum + "&anio=" + anio; }
-          };
-          speechSynthesis.speak(voz);
-        }catch(e){ if(window.AppInventor){ try{ window.AppInventor.setWebViewString(mensaje); }catch(e){} } else { window.location.href = "grupo" + grupoNum + ".html?mes=" + mesNum + "&anio=" + anio; } }
+        let fraseConsulta = "Consultando " + nombreMes + " " + anioEnPalabrasCorto(anio) + " del grupo " + grupoNum;
+        if(window.AppInventor){
+          try{ window.AppInventor.setWebViewString("HABLAR|" + fraseConsulta); }catch(e){}
+          setTimeout(function(){ try{ window.AppInventor.setWebViewString(mensaje); }catch(e){} setTimeout(function(){ if(modoAIActivo) escuchar(); }, 500); }, 2500);
+        } else {
+          try{ speechSynthesis.cancel(); var voz = new SpeechSynthesisUtterance(fraseConsulta); voz.lang = "es-MX"; voz.onend = function(){ window.location.href = "grupo" + grupoNum + ".html?mes=" + mesNum + "&anio=" + anio; }; speechSynthesis.speak(voz); }catch(e){ window.location.href = "grupo" + grupoNum + ".html?mes=" + mesNum + "&anio=" + anio; }
+        }
         return;
       } else { hablarTTS("¿De qué grupo y qué mes quieres consultar?", function(){ if(modoAIActivo) escuchar(); }); return; }
     }
