@@ -1,1 +1,348 @@
 
+<!DOCTYPE html>
+<!--creado por Felipe Jiménez-->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>REGISTRO DE ELEMENTOS</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Baloo 2',sans-serif; }
+html, body { margin:0; padding:0; width:100%; height:100%; height:100dvh; overflow:hidden; overscroll-behavior:none; }
+body { display:flex; align-items:center; justify-content:center; height:100%; height:100dvh; background:#000000; overflow:hidden; position:fixed; top:0; left:0; width:100%; touch-action:none; color:white; padding:17px 12px; }
+#cosmos{ position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+.card {
+  position:relative; z-index:10;
+  width:100%; max-width:400px;
+  height:calc(100dvh - 34px); max-height:calc(100dvh - 34px);
+  text-align:center; border-radius:28px; padding:14px 14px 10px;
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  border:1px solid rgba(255,255,255,0.18);
+  border-top:1px solid rgba(255,255,255,0.35);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.25);
+  overflow:hidden; display:flex; flex-direction:column; gap:4px;
+}
+.card::before{ content:""; position:absolute; top:0; left:10%; right:10%; height:1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent); }
+.card > *{ position:relative; z-index:6; }
+.logo{ font-size:11px; letter-spacing:6px; color:#a78bfa; opacity:.95; text-align:center; width:100%; }
+.luz-titulo{ font-size:11px; letter-spacing:6px; color:#a78bfa; opacity:.95; text-align:center; width:100%; margin-top:3px; padding-left:6px; }
+.espectro-wrap{ width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; margin: 4px 0 6px; }
+.barra{ width:100%; max-width:320px; height:5px; background:#1e293b; border-radius:99px; overflow:hidden; }
+#progreso{ height:100%; width:0%; background:linear-gradient(90deg,#6366f1,#ec4899,#f59e0b,#22c55e); transition:width .12s; margin:0 auto; }
+#textoLuz{ font-size:13px; color:#fff; text-shadow:0 0 15px #a855f7; min-height:16px; margin-top:5px; padding:0 10px; text-align:center; line-height:1.2; }
+.scroll{ flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; touch-action:pan-y; -webkit-overflow-scrolling:touch; padding-right:2px; padding-bottom:6px; scrollbar-width:thin; scrollbar-color:#db2777 rgba(255,255,255,0.08); }
+.scroll::-webkit-scrollbar{ width:6px; }
+.scroll::-webkit-scrollbar-track{ background: rgba(255,255,255,0.08); border-radius:99px; }
+.scroll::-webkit-scrollbar-thumb{ background: linear-gradient(180deg,#7c3aed,#db2777,#ea580c); border-radius:99px; border:1px solid rgba(255,255,255,0.35); box-shadow: 0 0 10px rgba(219,39,119,0.6); }
+.titulo-registro{ color:#e9d5ff; font-size:16px; font-weight:800; text-align:center; text-shadow:0 0 15px #a855f7; margin:4px 0 4px; line-height:1.1; letter-spacing:1px; }
+.label-registro{ display:block; color:#e9d5ff; font-size:12px; font-weight:700; text-align:center; margin:6px 0 3px; letter-spacing:0.5px; }
+.input-registro{ width:100%; padding:11px 10px; border-radius:50px; border:1px solid rgba(255,255,255,0.35); outline:none; font-size:14px; background: rgba(0,0,0,0.35); color:white; text-align:center; display:block; margin:0 auto; font-weight:700; }
+.input-registro::placeholder{ color:rgba(255,255,255,0.6); }
+/* SELECTS ESTILO LUZ - COMO IMAGEN OSCURA, BRO - NO BLANCO NATIVO */
+.cs-wrap{ position:relative; margin:2px 0 6px 0; text-align:left; }
+.cs-btn{ width:100%; padding:11px 12px; border-radius:50px; font-size:14px; font-weight:700; text-align:left; display:flex; justify-content:space-between; align-items:center; cursor:pointer; background: rgba(0,0,0,0.35); color:white; border:1px solid rgba(255,255,255,0.35); border-top:1px solid rgba(255,255,255,0.6); }
+.cs-btn span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cs-btn b{ background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c); -webkit-background-clip: text; background-clip: text; color: transparent; font-size:18px; font-weight:900; line-height:1; transition: transform .2s; }
+.cs-wrap.abierto .cs-btn b{ transform: rotate(180deg); }
+.cs-wrap.abierto{ z-index:100; }
+.cs-lista{ display:none; position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:100; border-radius:16px; padding:6px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.25); background: #1e1b2e; max-height:180px; overflow-y:auto; overflow-x:hidden; touch-action:pan-y; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#db2777 rgba(255,255,255,0.08); }
+.cs-lista::-webkit-scrollbar{ width:6px; }
+.cs-lista::-webkit-scrollbar-track{ background: rgba(255,255,255,0.08); border-radius:99px; }
+.cs-lista::-webkit-scrollbar-thumb{ background: linear-gradient(180deg,#7c3aed,#db2777,#ea580c); border-radius:99px; border:1px solid rgba(255,255,255,0.35); }
+.cs-wrap.abierto .cs-lista{ display:block; }
+.cs-opcion{ display:flex; justify-content:space-between; align-items:center; padding:13px 12px; font-size:15px; font-weight:700; cursor:pointer; border-radius:12px; border-bottom:1px solid rgba(255,255,255,0.12); color:white; }
+.cs-opcion:last-child{ border-bottom:none; }
+.cs-opcion:active{ background: rgba(124,58,237,0.25); }
+.cs-opcion .radio{ width:22px; height:22px; border:2px solid #888; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; }
+.cs-opcion.sel .radio{ border-color:#db2777; }
+.cs-opcion.sel .radio::after{ content:""; width:12px; height:12px; border-radius:50%; background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c); display:block; }
+.cs-opcion.placeholder{ opacity:0.55; font-weight:400; }
+.btn-luz{ width:100%; padding:12px 10px; margin:6px auto 2px; border:1px solid rgba(255,255,255,0.35); border-top:1px solid rgba(255,255,255,0.65); border-radius:50px; background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 25px rgba(0,0,0,0.35); color:white; font-size:15px; font-weight:800; letter-spacing:1px; display:block; cursor:pointer; }
+.btn-luz:active{ transform:scale(.97); }
+.menu{ list-style:none; padding:0; width:100%; margin-top:6px; display:flex; flex-direction:column; gap:8px; }
+.menu li{ display:block; width:100%; text-align:center; }
+.menu li a{ display:flex; justify-content:center; align-items:center; text-align:center; color:white; text-decoration:none; width:100%; padding:11px 10px; min-height:46px; border-radius:50px; box-sizing:border-box; font-size:14px; font-weight:800; line-height:1.1; background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c); border:1px solid rgba(255,255,255,0.35); border-top:1px solid rgba(255,255,255,0.65); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 25px rgba(0,0,0,0.35); letter-spacing:1px; }
+.menu li a:active{ transform:scale(.97); }
+.separador{ border-top:1px solid rgba(255,255,255,0.25); margin:10px auto 4px; padding-top:6px; width:100%; }
+.lista-eliminar{ width:100%; margin:6px auto; max-height:110px; overflow-y:auto; background: rgba(255,255,255,0.95); border-radius:14px; padding:6px; text-align:left; display:none; scrollbar-width:thin; scrollbar-color:#db2777 rgba(0,0,0,0.08); }
+.lista-eliminar::-webkit-scrollbar{ width:6px; }
+.lista-eliminar::-webkit-scrollbar-track{ background: rgba(0,0,0,0.08); border-radius:99px; }
+.lista-eliminar::-webkit-scrollbar-thumb{ background: linear-gradient(180deg,#7c3aed,#db2777,#ea580c); border-radius:99px; }
+.item-eliminar{ display:flex; align-items:center; gap:6px; padding:4px 6px; border-bottom:1px solid #ddd; color:black; font-weight:700; font-size:13px; }
+.item-eliminar input{ width:18px; height:18px; accent-color:#db2777; flex:none; }
+.btn-eliminar{ width:100%; padding:12px 10px; margin:6px auto 2px; border:1px solid rgba(255,255,255,0.35); border-radius:50px; background: linear-gradient(90deg,#ef4444,#dc2626); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 25px rgba(0,0,0,0.35); color:white; font-size:14px; font-weight:800; letter-spacing:1px; display:none; cursor:pointer; }
+.btn-eliminar:active{ transform:scale(.97); }
+</style>
+</head>
+<body>
+<canvas id="cosmos"></canvas>
+<div class="card">
+<div class="logo">✦ ASISTENTE PERSONAL ✦</div>
+<div class="luz-titulo">✦ LUZ ✦</div>
+<div class="luz-titulo">✦ ALTA DE ELEMENTOS ✦</div>
+<div class="espectro-wrap">
+  <div class="barra"><div id="progreso"></div></div>
+  <div id="textoLuz">Ingeniero Felipe, ¿qué elemento registramos hoy?</div>
+</div>
+<div class="scroll">
+  <div class="titulo-registro">REGISTRO DE ELEMENTOS</div>
+  <label class="label-registro">NOMBRE:</label>
+  <input type="text" id="nombreServicio" class="input-registro" placeholder="Escribe el nombre">
+  <label class="label-registro">GRUPO:</label>
+  <!-- SELECT GRUPO - ESTILO LUZ, NO NATIVO -->
+  <div class="cs-wrap" id="cs-grupo"><div class="cs-btn" onclick="toggleCS('cs-grupo')"><span id="cs-grupo-texto">SELECCIONA EL GRUPO</span><b>▼</b></div><div class="cs-lista" id="cs-grupo-lista"></div></div>
+  <input type="hidden" id="grupoServicio" value="">
+  <button class="btn-luz" onclick="guardarServicio()">GUARDAR</button>
+  <ul class="menu">
+    <li><a href="javascript:void(0)" onclick="irGrupos()">GRUPOS</a></li>
+    <li><a href="javascript:void(0)" onclick="irInicio()">INICIO</a></li>
+    <li><a href="javascript:void(0)" onclick="salirApp()">SALIR</a></li>
+  </ul>
+  <div class="separador"></div>
+  <div class="titulo-registro">ELIMINAR ELEMENTOS</div>
+  <label class="label-registro">GRUPO A ELIMINAR:</label>
+  <!-- SELECT GRUPO ELIMINAR - ESTILO LUZ -->
+  <div class="cs-wrap" id="cs-grupo-eliminar"><div class="cs-btn" onclick="toggleCS('cs-grupo-eliminar')"><span id="cs-grupo-eliminar-texto">SELECCIONA EL GRUPO</span><b>▼</b></div><div class="cs-lista" id="cs-grupo-eliminar-lista"></div></div>
+  <input type="hidden" id="grupoEliminar" value="">
+  <button class="btn-luz" onclick="cargarParaEliminar()">CLICK PARA ELIMINAR</button>
+  <div id="listaEliminar" class="lista-eliminar"></div>
+  <button id="btnEliminar" class="btn-eliminar" onclick="eliminarSeleccionados()">ELIMINAR SELECCIONADOS</button>
+</div>
+</div>
+
+<script>
+function toggleCS(id){
+  var wrap = document.getElementById(id);
+  var estaba = wrap.classList.contains('abierto');
+  document.querySelectorAll('.cs-wrap').forEach(function(w){ w.classList.remove('abierto'); });
+  if(!estaba) wrap.classList.add('abierto');
+}
+function cerrarTodosCS(){ document.querySelectorAll('.cs-wrap').forEach(function(w){ w.classList.remove('abierto'); }); }
+document.addEventListener('click', function(e){
+  if(!e.target.closest('.cs-wrap')) cerrarTodosCS();
+});
+function setCS(idWrap, idTexto, idHidden, valor, etiqueta){
+  document.getElementById(idHidden).value = valor;
+  document.getElementById(idTexto).textContent = etiqueta;
+  cerrarTodosCS();
+  var lista = document.querySelectorAll('#'+idWrap+' .cs-opcion');
+  lista.forEach(function(op){
+    op.classList.toggle('sel', op.getAttribute('data-v') === valor);
+  });
+}
+function pintarCS(idLista, opciones, idWrap, idTexto, idHidden, placeholder){
+  var lista = document.getElementById(idLista);
+  var html = '<div class="cs-opcion placeholder" data-v="" onclick="setCS(\''+idWrap+'\',\''+idTexto+'\',\''+idHidden+'\',\'\',\''+placeholder+'\')"><span>'+placeholder+'</span><span class="radio"></span></div>';
+  opciones.forEach(function(o){
+    html += '<div class="cs-opcion" data-v="'+o.v+'" onclick="setCS(\''+idWrap+'\',\''+idTexto+'\',\''+idHidden+'\',\''+o.v+'\',\''+o.t+'\')"><span>'+o.t+'</span><span class="radio"></span></div>';
+  });
+  lista.innerHTML = html;
+}
+function initCSGrupos(){
+  var ops = [{v:'1',t:'GRUPO 1'},{v:'2',t:'GRUPO 2'},{v:'3',t:'GRUPO 3'}];
+  pintarCS('cs-grupo-lista', ops, 'cs-grupo','cs-grupo-texto','grupoServicio','SELECCIONA EL GRUPO');
+  pintarCS('cs-grupo-eliminar-lista', ops, 'cs-grupo-eliminar','cs-grupo-eliminar-texto','grupoEliminar','SELECCIONA EL GRUPO');
+}
+initCSGrupos();
+</script>
+<script>
+const cCosmos = document.getElementById('cosmos');
+const xCosmos = cCosmos.getContext('2d');
+let W, H, polvo = [];
+function resizeCosmos(){ W = cCosmos.width = window.innerWidth; H = cCosmos.height = window.innerHeight; }
+window.addEventListener('resize', resizeCosmos); resizeCosmos();
+let coloresPolvo = ['#6366f1','#ec4899','#f59e0b','#22c55e','#06b6d4','#a78bfa','#ffffff'];
+for(let i=0;i<130;i++){
+  polvo.push({ x: Math.random()*W, y: Math.random()*H, r: Math.random()*2.5+0.4, vx: (Math.random()-0.5)*0.45, vy: (Math.random()-0.5)*0.45, color: coloresPolvo[Math.floor(Math.random()*coloresPolvo.length)], parpadeo: Math.random()*Math.PI*2 });
+}
+function dibujarPolvo(){
+  requestAnimationFrame(dibujarPolvo);
+  xCosmos.clearRect(0,0,W,H);
+  polvo.forEach(p=>{
+    p.x += p.vx; p.y += p.vy; p.parpadeo += 0.05;
+    if(p.x<0) p.x=W; if(p.x>W) p.x=0; if(p.y<0) p.y=H; if(p.y>H) p.y=0;
+    let alpha = 0.4 + Math.abs(Math.sin(p.parpadeo))*0.6;
+    xCosmos.beginPath(); xCosmos.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    xCosmos.fillStyle = p.color; xCosmos.globalAlpha = alpha;
+    xCosmos.shadowColor = p.color; xCosmos.shadowBlur = 10; xCosmos.fill();
+    xCosmos.globalAlpha = 1; xCosmos.shadowBlur = 0;
+  });
+}
+dibujarPolvo();
+</script>
+<script>
+const textoLuz = document.getElementById('textoLuz');
+const progresoEl = document.getElementById('progreso');
+let hablando = false;
+setInterval(function(){
+  if(hablando){ progresoEl.style.width = (30 + Math.random()*70) + '%'; }
+  else { progresoEl.style.width = '0%'; }
+}, 120);
+function decirLuz(texto, ms){
+  textoLuz.innerText = texto; hablando = true;
+  setTimeout(function(){ hablando = false; textoLuz.innerText = "Ingeniero Felipe, ¿qué elemento registramos hoy?"; }, ms || 2500);
+}
+function hablarTexto(frase){
+  decirLuz(frase, 3200);
+  try{ if(window.AppInventor){ window.AppInventor.setWebViewString("HABLAR|" + frase); return; } }catch(e){}
+  try{
+    if('speechSynthesis' in window){
+      speechSynthesis.cancel();
+      var v = new SpeechSynthesisUtterance(frase);
+      v.lang = 'es-MX'; v.rate = 1; v.pitch = 1;
+      v.onend = function(){ hablando = false; };
+      hablando = true;
+      speechSynthesis.speak(v);
+    }
+  }catch(e){}
+}
+let yaDijoBienvenida = false;
+function decirBienvenida(){
+  if(yaDijoBienvenida) return; yaDijoBienvenida = true;
+  hablarTexto("Ingeniero Felipe, ¿qué elemento desea registrar hoy?");
+}
+window.addEventListener("load", function(){
+  setTimeout(decirBienvenida, 1200);
+  procesarColaElem();
+});
+</script>
+<script>
+var URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzZcUf8sxAchajarNB6yS0rONrvwlBd5ikPmQlPkOaPaunUFAf60zH6qrFRyl2xvgf-/exec";
+var URL_GRUPOS = "grupos.html";
+var URL_INICIO = "index.html";
+var yaCambio = false;
+const KEY_COLA_ELEM = "1B_cola_elementos";
+function leerCache1B(k){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+function guardarCache1B(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function leerColaElem(){ return leerCache1B(KEY_COLA_ELEM) || []; }
+function encolarElem(accion){ var c = leerColaElem(); c.push(accion); guardarCache1B(KEY_COLA_ELEM, c); }
+async function procesarColaElem(){
+  var cola = leerColaElem(); if(!cola.length) return;
+  var resto = [];
+  for(var i=0;i<cola.length;i++){
+    try{ await fetch(URL_SCRIPT, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain" }, body: JSON.stringify(cola[i]) }); }
+    catch(e){ resto.push(cola[i]); }
+  }
+  guardarCache1B(KEY_COLA_ELEM, resto);
+}
+window.addEventListener("online", procesarColaElem);
+setInterval(procesarColaElem, 30000);
+function leerElementosLocal(grupo){
+  var lista = [];
+  try{ var a = JSON.parse(localStorage.getItem("elementos"+grupo) || "[]"); lista = lista.concat(a); }catch(e){}
+  var b = leerCache1B("1B_elementos_"+grupo) || [];
+  b.forEach(function(it){ var n = it.nombre || it; var ex = lista.some(function(x){ return (x.nombre||x) == n; }); if(!ex) lista.push(it); });
+  return lista;
+}
+function guardarElementosLocal(grupo, datos){
+  try{ localStorage.setItem("elementos"+grupo, JSON.stringify(datos)); }catch(e){}
+  guardarCache1B("1B_elementos_"+grupo, datos);
+}
+function hablarYEntrar(frase, urlDestino){
+  yaCambio = false;
+  hablarTexto(frase);
+  setTimeout(function(){
+    if(!yaCambio){ yaCambio = true;
+      if(window.AppInventor){ try{ window.AppInventor.setWebViewString("IR_PAGINA|" + urlDestino); }catch(e){} }
+      window.location.href = urlDestino;
+    }
+  }, 1800);
+}
+function irGrupos(){ hablarYEntrar("Ingresando a grupos, ingeniero Felipe.", URL_GRUPOS); }
+function irInicio(){ hablarYEntrar("Regresando al menú principal, ingeniero Felipe.", URL_INICIO); }
+function resetCSGrupo(){
+  setCS('cs-grupo','cs-grupo-texto','grupoServicio','','SELECCIONA EL GRUPO');
+}
+function guardarServicio(){
+  var nombre = document.getElementById("nombreServicio").value.trim();
+  var grupo = document.getElementById("grupoServicio").value;
+  if(nombre == ""){ hablarTexto("Ingeniero Felipe, escriba el nombre del elemento."); alert("Bro, escribe el nombre del servicio"); return; }
+  if(grupo == ""){ hablarTexto("Ingeniero Felipe, seleccione el grupo."); alert("Bro, selecciona el grupo"); return; }
+  var payload = { action: "guardar", tipo: "elementos", grupoRegistro: grupo, nombre: nombre };
+  fetch(URL_SCRIPT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) }).catch(function(e){ encolarElem(payload); });
+  var datos = leerElementosLocal(grupo);
+  datos.push({ nombre: nombre.toUpperCase(), grupo: grupo, fecha: new Date().toLocaleString() });
+  guardarElementosLocal(grupo, datos);
+  hablarTexto("Elemento " + nombre + ", registrado en el grupo " + grupo + ", ingeniero Felipe.");
+  document.getElementById("nombreServicio").value = "";
+  resetCSGrupo();
+}
+function mostrarListaEliminar(grupo, datos){
+  var lista = document.getElementById("listaEliminar");
+  var btn = document.getElementById("btnEliminar");
+  lista.innerHTML = "";
+  if(!datos || datos.length == 0){ lista.style.display = "block"; lista.innerHTML = "<div style='text-align:center; padding:10px;'>No hay elementos en Grupo " + grupo + ", Bro</div>"; btn.style.display = "none"; return; }
+  datos.forEach(function(item){
+    var nombre = item.nombre || item;
+    if(lista.querySelector('input[value="' + nombre.replace(/"/g,'') + '"]')) return;
+    var div = document.createElement("label"); div.className = "item-eliminar";
+    var check = document.createElement("input"); check.type = "checkbox"; check.value = nombre;
+    var span = document.createElement("span"); span.textContent = nombre;
+    div.appendChild(check); div.appendChild(span); lista.appendChild(div);
+  });
+  lista.style.display = "block"; btn.style.display = "block";
+}
+function cargarParaEliminar(){
+  var grupo = document.getElementById("grupoEliminar").value;
+  if(grupo == ""){ hablarTexto("Ingeniero Felipe, seleccione el grupo a eliminar."); alert("Bro, selecciona el grupo a eliminar"); return; }
+  var lista = document.getElementById("listaEliminar");
+  lista.style.display = "block"; lista.innerHTML = "<div style='text-align:center; padding:10px;'>Cargando Grupo " + grupo + "... Bro</div>";
+  var datosLocal = leerElementosLocal(grupo);
+  if(datosLocal.length) mostrarListaEliminar(grupo, datosLocal);
+  fetch(URL_SCRIPT + "?action=registros&tipo=elementos&grupo=" + grupo)
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      var datosSheet = res.registros || [];
+      var combinados = datosSheet.slice();
+      datosLocal.forEach(function(item){ var n = item.nombre || item; var existe = combinados.some(function(x){ return (x.nombre || x) == n; }); if(!existe) combinados.push(item); });
+      guardarElementosLocal(grupo, combinados);
+      mostrarListaEliminar(grupo, combinados);
+    })
+    .catch(function(){ mostrarListaEliminar(grupo, datosLocal); });
+}
+function eliminarSeleccionados(){
+  var grupo = document.getElementById("grupoEliminar").value;
+  var checks = document.querySelectorAll("#listaEliminar input:checked");
+  if(checks.length == 0){ hablarTexto("Ingeniero Felipe, seleccione al menos uno para eliminar."); alert("Bro, selecciona al menos uno para eliminar"); return; }
+  var nombres = []; checks.forEach(function(c){ nombres.push(c.value); });
+  if(!confirm("Bro, ¿seguro que quieres eliminar " + nombres.length + " elemento(s) del Grupo " + grupo + "?")){ return; }
+  var payload = { action: "eliminar", tipo: "elementos", grupoRegistro: grupo, nombres: nombres };
+  fetch(URL_SCRIPT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(payload) }).catch(function(e){ encolarElem(payload); });
+  var datos = leerElementosLocal(grupo);
+  datos = datos.filter(function(item){ var n = item.nombre || item; return nombres.indexOf(n) === -1; });
+  guardarElementosLocal(grupo, datos);
+  hablarTexto("Elemento eliminado, ingeniero Felipe.");
+  alert("Eliminado, Bro ✅");
+  cargarParaEliminar();
+}
+var yaSalio = false;
+function salirApp(){
+  if(yaSalio) return; yaSalio = true;
+  hablarTexto("Hasta luego ingeniero, LUZ se despide.");
+  setTimeout(cerrarAppSinVentana, 2000);
+}
+function cerrarAppSinVentana(){
+  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("CERRAR_APP"); }catch(e){} }
+  try{ window.open('', '_self').close(); }catch(e){}
+  try{ window.close(); }catch(e){}
+  try{ self.close(); }catch(e){}
+  setTimeout(function(){
+    document.body.innerHTML = `<div style="background:black; width:100%; height:100vh; height:100dvh; overflow:hidden;"></div>`;
+    document.title = "";
+  }, 400);
+}
+document.addEventListener('touchmove', function(e){
+  if(e.target.closest('.lista-eliminar')) return;
+  if(e.target.closest('.scroll')) return;
+  if(e.target.closest('.cs-lista')) return;
+  e.preventDefault();
+}, {passive:false});
+</script>
+</body>
+</html>
