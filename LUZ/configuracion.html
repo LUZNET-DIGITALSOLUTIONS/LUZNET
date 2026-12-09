@@ -1,1 +1,197 @@
 
+<!DOCTYPE html>
+<!--creado por Felipe Jiménez-->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>CONFIGURACIÓN - ELEMENTOS Y SERVICIOS</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Baloo 2',sans-serif; }
+html, body { margin:0; padding:0; width:100%; height:100%; height:100dvh; overflow:hidden; overscroll-behavior:none; }
+body { display:flex; align-items:center; justify-content:center; height:100%; height:100dvh; background:#000000; overflow:hidden; position:fixed; top:0; left:0; width:100%; touch-action:none; color:white; padding:17px 12px; }
+#cosmos{ position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+.card {
+  position:relative; z-index:10;
+  width:100%; max-width:400px;
+  height:calc(100dvh - 34px); max-height:calc(100dvh - 34px);
+  text-align:center;
+  border-radius:28px;
+  padding:18px 14px 14px;
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  border:1px solid rgba(255,255,255,0.18);
+  border-top:1px solid rgba(255,255,255,0.35);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.25);
+  overflow:hidden; display:flex; flex-direction:column; justify-content:center; gap:6px;
+}
+.card::before{ content:""; position:absolute; top:0; left:10%; right:10%; height:1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent); }
+.card > *{ position:relative; z-index:6; }
+.logo{ font-size:11px; letter-spacing:6px; color:#a78bfa; opacity:.95; text-align:center; width:100%; }
+.luz-titulo{ font-size:11px; letter-spacing:6px; color:#a78bfa; opacity:.95; text-align:center; width:100%; margin-top:4px; padding-left:6px; }
+.titulo { color:#e9d5ff; font-size:16px; text-transform:uppercase; margin:8px 0 4px; text-shadow:0 0 15px #a855f7; letter-spacing:2px; }
+.espectro-wrap{ width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; margin: 0 0 12px; }
+.barra{ width:100%; max-width:320px; height:5px; background:#1e293b; border-radius:99px; overflow:hidden; }
+#progreso{ height:100%; width:0%; background:linear-gradient(90deg,#6366f1,#ec4899,#f59e0b,#22c55e); transition:width .12s; margin:0 auto; }
+#textoLuz{ font-size:14px; color:#fff; text-shadow:0 0 15px #a855f7; min-height:18px; margin-top:6px; padding:0 10px; text-align:center; line-height:1.2; }
+.menu{ text-align:center; width:100%; padding:0; list-style:none; display:flex; flex-direction:column; gap:12px; }
+.menu li{ display:block; text-align:center; width:100%; }
+.menu li a{
+  display:flex; justify-content:center; align-items:center; text-align:center;
+  color:white; text-decoration:none; padding:14px 10px; width:100%; min-height:58px; border-radius:50px;
+  box-sizing:border-box; line-height:1.2; font-size:20px; font-weight:800; letter-spacing:1px;
+  background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c);
+  border:1px solid rgba(255,255,255,0.35); border-top:1px solid rgba(255,255,255,0.65);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 25px rgba(0,0,0,0.35);
+  cursor:pointer;
+}
+.menu li a:active{ transform:scale(.97); }
+.menu li a.salir{
+  background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c);
+  min-height:58px; font-size:20px; font-weight:800;
+}
+.description{ width:100%; text-align:center; }
+</style>
+</head>
+<body>
+<canvas id="cosmos"></canvas>
+<div class="card">
+<div class="logo">✦ ASISTENTE PERSONAL ✦</div>
+<div class="luz-titulo">✦ LUZ ✦</div>
+<div class="luz-titulo">✦ CONFIGURACIÓN ✦</div>
+<div class="espectro-wrap">
+  <div class="barra"><div id="progreso"></div></div>
+  <div id="textoLuz">Ingeniero Felipe, ¿qué configuración desea hacer hoy?</div>
+</div>
+<div class="description">
+<ul class="menu">
+  <li><a href="javascript:void(0)" onclick="irElementos()">ALTAS DE ELEMENTOS</a></li>
+  <li><a href="javascript:void(0)" onclick="irServicios()">ALTAS DE SERVICIOS</a></li>
+  <li><a href="javascript:void(0)" onclick="irInicio()">INICIO</a></li>
+  <li><a href="javascript:void(0)" onclick="salirApp()" class="salir">SALIR</a></li>
+</ul>
+</div>
+</div>
+
+<!-- AUDIOS .dl ELIMINADOS, BRO - YA NO SE OCUPAN, TODO ES TTS DE KODULAR -->
+<!-- <audio id="audioElementos"></audio> -->
+<!-- <audio id="audioServicios"></audio> -->
+<!-- <audio id="audioDespedida"></audio> -->
+
+<script>
+const cCosmos = document.getElementById('cosmos');
+const xCosmos = cCosmos.getContext('2d');
+let W, H, polvo = [];
+function resizeCosmos(){ W = cCosmos.width = window.innerWidth; H = cCosmos.height = window.innerHeight; }
+window.addEventListener('resize', resizeCosmos); resizeCosmos();
+let coloresPolvo = ['#6366f1','#ec4899','#f59e0b','#22c55e','#06b6d4','#a78bfa','#ffffff'];
+for(let i=0;i<130;i++){
+  polvo.push({ x: Math.random()*W, y: Math.random()*H, r: Math.random()*2.5+0.4, vx: (Math.random()-0.5)*0.45, vy: (Math.random()-0.5)*0.45, color: coloresPolvo[Math.floor(Math.random()*coloresPolvo.length)], parpadeo: Math.random()*Math.PI*2 });
+}
+function dibujarPolvo(){
+  requestAnimationFrame(dibujarPolvo);
+  xCosmos.clearRect(0,0,W,H);
+  polvo.forEach(p=>{
+    p.x += p.vx; p.y += p.vy; p.parpadeo += 0.05;
+    if(p.x<0) p.x=W; if(p.x>W) p.x=0; if(p.y<0) p.y=H; if(p.y>H) p.y=0;
+    let alpha = 0.4 + Math.abs(Math.sin(p.parpadeo))*0.6;
+    xCosmos.beginPath(); xCosmos.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    xCosmos.fillStyle = p.color; xCosmos.globalAlpha = alpha;
+    xCosmos.shadowColor = p.color; xCosmos.shadowBlur = 10; xCosmos.fill();
+    xCosmos.globalAlpha = 1; xCosmos.shadowBlur = 0;
+  });
+}
+dibujarPolvo();
+</script>
+<script>
+const textoLuz = document.getElementById('textoLuz');
+const progresoEl = document.getElementById('progreso');
+let hablando = false;
+setInterval(function(){
+  if(hablando){ progresoEl.style.width = (30 + Math.random()*70) + '%'; }
+  else { progresoEl.style.width = '0%'; }
+}, 120);
+function decirLuz(texto, ms){
+  textoLuz.innerText = texto; hablando = true;
+  setTimeout(function(){ hablando = false; textoLuz.innerText = "Ingeniero Felipe, ¿qué configuración desea hacer hoy?"; }, ms || 2500);
+}
+function hablarTexto(frase){
+  decirLuz(frase, 3200);
+  try{ if(window.AppInventor){ window.AppInventor.setWebViewString("HABLAR|" + frase); return; } }catch(e){}
+  try{
+    if('speechSynthesis' in window){
+      speechSynthesis.cancel();
+      var v = new SpeechSynthesisUtterance(frase);
+      v.lang = 'es-MX'; v.rate = 1; v.pitch = 1;
+      v.onend = function(){ hablando = false; };
+      hablando = true;
+      speechSynthesis.speak(v);
+    }
+  }catch(e){}
+}
+let yaDijoBienvenida = false;
+function decirBienvenida(){
+  if(yaDijoBienvenida) return; yaDijoBienvenida = true;
+  hablarTexto("Ingeniero Felipe, ¿qué configuración desea hacer hoy?");
+}
+window.addEventListener("load", function(){
+  setTimeout(decirBienvenida, 1200);
+});
+</script>
+<script>
+/* AUDIOS .dl COMENTADOS / ELIMINADOS - YA NO SE OCUPAN, BRO */
+// var URL_AUDIO_ELEMENTOS = "https://dl.dropboxusercontent.com/.../elementos.mp3";
+// var URL_AUDIO_SERVICIOS = "https://dl.dropboxusercontent.com/.../servicios.mp3";
+// var URL_AUDIO_DESPEDIDA = "https://dl.dropboxusercontent.com/.../despedida.mp3";
+var URL_ELEMENTOS = "elementos.html";
+var URL_SERVICIOS = "servicios.html";
+var URL_INICIO = "index.html";
+var yaCambio = false;
+function cambiarA(url){
+  if(!yaCambio){
+    yaCambio = true;
+    if(window.AppInventor){
+      try{ window.AppInventor.setWebViewString("IR_PAGINA|" + url); }catch(e){}
+    }
+    window.location.href = url;
+  }
+}
+function hablarYEntrar(frase, urlDestino){
+  yaCambio = false;
+  hablarTexto(frase);
+  setTimeout(function(){ cambiarA(urlDestino); }, 1800);
+}
+function irElementos(){
+  hablarYEntrar("Ingresando a altas de elementos, ingeniero Felipe.", URL_ELEMENTOS);
+}
+function irServicios(){
+  hablarYEntrar("Ingresando a altas de servicios, ingeniero Felipe.", URL_SERVICIOS);
+}
+function irInicio(){
+  hablarYEntrar("Regresando al menú principal, ingeniero Felipe.", URL_INICIO);
+}
+var yaSalio = false;
+function salirApp(){
+  if(yaSalio) return; yaSalio = true;
+  hablarTexto("Saliendo, ingeniero Felipe. Hasta luego.");
+  setTimeout(cerrarAppSinVentana, 1800);
+}
+function cerrarAppSinVentana(){
+  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("SALIR_APP|"); }catch(e){} }
+  try{ window.open('', '_self').close(); }catch(e){}
+  try{ window.close(); }catch(e){}
+  try{ self.close(); }catch(e){}
+  setTimeout(function(){
+    document.body.innerHTML = `<div style="background:black; width:100%; height:100vh; height:100dvh; overflow:hidden;"></div>`;
+    document.title = "";
+  }, 400);
+}
+document.addEventListener('touchmove', function(e){ e.preventDefault(); }, {passive:false});
+</script>
+</body>
+</html>
