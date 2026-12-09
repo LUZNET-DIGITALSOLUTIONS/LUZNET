@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <!--creado por Felipe Jiménez-->
 <html lang="es">
@@ -78,11 +77,6 @@ body { display:flex; align-items:center; justify-content:center; height:100%; he
 </div>
 </div>
 
-<!-- AUDIOS .dl ELIMINADOS, BRO - YA NO SE OCUPAN, TODO ES TTS DE KODULAR -->
-<!-- <audio id="audioElementos"></audio> -->
-<!-- <audio id="audioServicios"></audio> -->
-<!-- <audio id="audioDespedida"></audio> -->
-
 <script>
 const cCosmos = document.getElementById('cosmos');
 const xCosmos = cCosmos.getContext('2d');
@@ -144,10 +138,6 @@ window.addEventListener("load", function(){
 });
 </script>
 <script>
-/* AUDIOS .dl COMENTADOS / ELIMINADOS - YA NO SE OCUPAN, BRO */
-// var URL_AUDIO_ELEMENTOS = "https://dl.dropboxusercontent.com/.../elementos.mp3";
-// var URL_AUDIO_SERVICIOS = "https://dl.dropboxusercontent.com/.../servicios.mp3";
-// var URL_AUDIO_DESPEDIDA = "https://dl.dropboxusercontent.com/.../despedida.mp3";
 var URL_ELEMENTOS = "elementos.html";
 var URL_SERVICIOS = "servicios.html";
 var URL_INICIO = "index.html";
@@ -178,18 +168,27 @@ function irInicio(){
 var yaSalio = false;
 function salirApp(){
   if(yaSalio) return; yaSalio = true;
-  hablarTexto("Saliendo, ingeniero Felipe. Hasta luego.");
-  setTimeout(cerrarAppSinVentana, 1800);
-}
-function cerrarAppSinVentana(){
-  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("SALIR_APP|"); }catch(e){} }
-  try{ window.open('', '_self').close(); }catch(e){}
-  try{ window.close(); }catch(e){}
-  try{ self.close(); }catch(e){}
-  setTimeout(function(){
-    document.body.innerHTML = `<div style="background:black; width:100%; height:100vh; height:100dvh; overflow:hidden;"></div>`;
-    document.title = "";
-  }, 400);
+  // FIX SALIR, BRO - UN SOLO MENSAJE, NO DOS - Kodular habla y luego cierra
+  var fraseSalir = "Saliendo, ingeniero Felipe. Hasta luego.";
+  decirLuz(fraseSalir, 3200);
+  // En navegador: habla con speechSynthesis y pone pantalla negra
+  try{
+    if('speechSynthesis' in window){
+      speechSynthesis.cancel();
+      var v = new SpeechSynthesisUtterance(fraseSalir);
+      v.lang = 'es-MX'; v.rate = 1; v.pitch = 1;
+      speechSynthesis.speak(v);
+    }
+  }catch(e){}
+  // En Kodular: UN SOLO WebViewString con la frase incluida
+  if(window.AppInventor){
+    try{ window.AppInventor.setWebViewString("SALIR_APP|" + fraseSalir); }catch(e){}
+  } else {
+    setTimeout(function(){
+      document.body.innerHTML = `<div style="background:black; width:100%; height:100vh; height:100dvh; overflow:hidden;"></div>`;
+      document.title = "";
+    }, 1800);
+  }
 }
 document.addEventListener('touchmove', function(e){ e.preventDefault(); }, {passive:false});
 </script>
