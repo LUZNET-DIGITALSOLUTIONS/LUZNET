@@ -304,6 +304,16 @@ const GRUPO_SERVICIOS = "1";
 const ANCLA = new Date(2026, 0, 6);
 const CICLO = ["dia","dia","noche","noche","descanso","descanso"];
 let vista = new Date();
+// 👇 LEER CONSULTA DEL INDEX - Bro - Para que muestre el mes pedido, Bro. 👇
+try{
+  let p = new URLSearchParams(window.location.search);
+  let mesURL = parseInt(p.get("mes"));
+  let anioURL = parseInt(p.get("anio"));
+  if(mesURL >= 1 && mesURL <= 12){
+    let anioFinal = anioURL ? anioURL : new Date().getFullYear();
+    vista = new Date(anioFinal, mesURL - 1, 1);
+  }
+}catch(e){}
 let fechaSeleccionada = "";
 let ultimaImagenURL = "";
 let ultimaImagenBlob = null;
