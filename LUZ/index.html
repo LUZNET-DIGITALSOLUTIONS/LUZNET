@@ -74,16 +74,22 @@ function dibujar(){
 dibujar();
 function reproducirAudio(url, texto, estadoTexto, alTerminar){
   if(audioActual){ audioActual.pause(); audioActual = null; }
+  try{ speechSynthesis.cancel(); }catch(e){}
   textoEl.innerText = texto; estadoEl.innerText = estadoTexto; estadoEl.style.color = "#f59e0b"; estadoEl.classList.remove('escuchando'); hablando = true; escuchando = false;
-  if(window.AppInventor && (!url || url.includes("XXXXXX"))){
+  // 👇 SI HAY URL .dl, SOLO AUDIO GRABADO, NADA DE TTS - Bro 👇
+  if(url && !url.includes("XXXXXX")){
+    audioActual = new Audio(url);
+    audioActual.play().catch(()=>{ hablando = false; if(alTerminar) alTerminar(); });
+    audioActual.onended = ()=>{ hablando = false; estadoEl.innerText = "● LUZ TE ESCUCHA"; estadoEl.style.color = "#22c55e"; if(alTerminar) alTerminar(); };
+    return;
+  }
+  // 👇 SIN URL, SÍ USA TTS - Bro. Esto es para otros mensajes, no bienvenida, Bro 👇
+  if(window.AppInventor){
     try{ window.AppInventor.setWebViewString("HABLAR|" + texto); }catch(e){}
     setTimeout(function(){ hablando = false; if(alTerminar) alTerminar(); }, Math.min(8000, Math.max(2000, texto.length * 70)));
     return;
   }
-  if(!url || url.includes("XXXXXX")){ let v = new SpeechSynthesisUtterance(texto); v.lang='es-MX'; v.onend = ()=>{ hablando=false; if(alTerminar) alTerminar(); }; speechSynthesis.speak(v); return; }
-  audioActual = new Audio(url);
-  audioActual.play().catch(()=>{ setTimeout(()=>{ hablando = false; if(alTerminar) alTerminar(); }, 3000); if(window.AppInventor){ try{ window.AppInventor.setWebViewString("HABLAR|" + texto); }catch(e){} } else { let v = new SpeechSynthesisUtterance(texto); v.lang='es-MX'; speechSynthesis.speak(v); } });
-  audioActual.onended = ()=>{ hablando = false; estadoEl.innerText = "● LUZ TE ESCUCHA"; estadoEl.style.color = "#22c55e"; if(alTerminar) alTerminar(); };
+  let v = new SpeechSynthesisUtterance(texto); v.lang='es-MX'; v.onend = ()=>{ hablando=false; if(alTerminar) alTerminar(); }; speechSynthesis.speak(v);
 }
 function hablarTTS(texto, alTerminar){
   if(audioActual){ audioActual.pause(); audioActual = null; }
@@ -97,12 +103,19 @@ function hablarTTS(texto, alTerminar){
   try{ speechSynthesis.cancel(); var voz = new SpeechSynthesisUtterance(texto); voz.lang = "es-MX"; voz.rate = 1; voz.onend = function(){ hablando = false; if(alTerminar) alTerminar(); }; speechSynthesis.speak(voz); }catch(e){ hablando = false; if(alTerminar) alTerminar(); }
 }
 function mostrarReporte(html){ reporteEl.innerHTML = html; reporteEl.style.display='block'; setTimeout(()=>{ reporteEl.style.display='none'; }, 6000); }
+// 👇 BIENVENIDA - SOLO AUDIO GRABADO .dl, SIN TTS, SOLO 1 VEZ - Bro 👇
 function bienvenida(){
-  if(bienvenidaSonada) return; bienvenidaSonada = true; hablando = true; textoEl.innerText = "Hola ingeniero Felipe, bienvenido a LUZ."; estadoEl.innerText = "● LUZ EN ESPERA";
-  reproducirAudio(AUDIO_BIENVENIDA, "Hola ingeniero Felipe, bienvenido a LUZ.", "● LUZ EN ESPERA", function(){ hablando = false; }); setTimeout(()=>{ hablando = false; }, 4000);
+  if(bienvenidaSonada) return; bienvenidaSonada = true;
+  hablando = true; textoEl.innerText = "Hola ingeniero Felipe, bienvenido a LUZ."; estadoEl.innerText = "● LUZ EN ESPERA";
+  if(audioActual){ audioActual.pause(); audioActual = null; }
+  try{ speechSynthesis.cancel(); }catch(e){}
+  audioActual = new Audio(AUDIO_BIENVENIDA);
+  audioActual.play().catch(()=>{ hablando = false; });
+  audioActual.onended = ()=>{ hablando = false; };
+  setTimeout(()=>{ hablando = false; }, 6000);
 }
 window.addEventListener('load', ()=>{ setTimeout(bienvenida, 600); });
-document.addEventListener('click', ()=>{ bienvenida(); }, {once:true});
+// 👇 YA NO hay document click -> bienvenida, Bro. Eso era lo que duplicaba, Bro 👇
 function apagarAI(){ modoAIActivo = false; escuchando = false; btnAI.classList.remove('activo'); txtAI.innerText = "MODO LUZ IA"; estadoEl.classList.remove('escuchando'); try{ if(recActual) recActual.stop(); }catch(e){} recActual = null; try{ speechSynthesis.cancel(); }catch(e){} if(window.AppInventor){ try{ window.AppInventor.setWebViewString("MODO_AI_OFF"); }catch(e){} } }
 function activarManual(){ apagarAI(); btnManual.classList.add('activo'); reproducirAudio(AUDIO_MANUAL, "Modo manual activado, ingeniero Felipe.", "● MODO MANUAL ACTIVADO", ()=>{ mostrarReporte("📅 <b>Modo Manual activado</b><br>Te llevo al calendario..."); setTimeout(()=>{ window.location.href = URL_CALENDARIO; }, 800); }); if(window.AppInventor){ try{ window.AppInventor.setWebViewString("MODO_MANUAL_ON"); }catch(e){} } }
 function activarAI(){
