@@ -306,7 +306,6 @@ const GRUPO_SERVICIOS = "2";
 const ANCLA = new Date(2026, 0, 2);
 const CICLO = ["dia","dia","noche","noche","descanso","descanso"];
 let vista = new Date();
-// 👇 LEER CONSULTA DEL INDEX - Bro - mes y año, Bro 👇
 let PARAMS_CONSULTA = new URLSearchParams(window.location.search);
 let MES_CONSULTA = parseInt(PARAMS_CONSULTA.get("mes"));
 let ANIO_CONSULTA = parseInt(PARAMS_CONSULTA.get("anio"));
@@ -323,6 +322,7 @@ let ultimaImagenBlob = null;
 let memoriaExtras = {};
 let ultimoWebViewString = "";
 let yaDijoHoy = false;
+let yaAnuncioConsulta = false;
 var URL_INICIO = "index.html";
 var URL_GRUPOS = "grupos.html";
 var URL_WEB_GRUPO2 = "https://luznet.com.mx/LUZ/grupo2.html?ver=imagen";
@@ -506,14 +506,26 @@ function filtrarPorConsulta(extras){
   Object.keys(extras).forEach(k => { if(String(k).startsWith(pref)) out[k] = extras[k]; });
   return out;
 }
+function anunciarConsulta(){
+  if(!ES_CONSULTA || yaAnuncioConsulta) return;
+  yaAnuncioConsulta = true;
+  let filtrados = filtrarPorConsulta(getExtras());
+  if(Object.keys(filtrados).length === 0){
+    hablarTexto("Consulta realizada, ingeniero Felipe. Usted no tiene tiempos extras en " + ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][vista.getMonth()] + " de " + vista.getFullYear() + ".");
+  } else {
+    hablarListaUnoPorUno(filtrados);
+  }
+}
 function cargarDatos(txt) { try { if (!txt || txt === "" || txt === "{}") { var c = leerCache(KEY_EXTRAS); memoriaExtras = c || {}; } else { let obj = JSON.parse(txt); let limpios = {}; for (let k in obj) limpios[normalizarFecha(k)] = obj[k]; memoriaExtras = limpios; guardarCache(KEY_EXTRAS, limpios); } ultimoWebViewString = JSON.stringify(memoriaExtras); render(); } catch(e) {} }
 async function cargarDeCloud() {
   var cache = leerCache(KEY_EXTRAS);
   if(cache){ memoriaExtras = cache; ultimoWebViewString = JSON.stringify(cache); render(); }
-  if (!SCRIPT_URL) return;
+  if (!SCRIPT_URL) { if(ES_CONSULTA) setTimeout(anunciarConsulta, 800); return; }
   try { const r = await fetch(SCRIPT_URL + "?action=list&grupo=" + encodeURIComponent(GRUPO)); const data = await r.json(); if (data && data.extras) { let limpios = {}; for (let k in data.extras) limpios[normalizarFecha(k)] = data.extras[k]; 
     if(leerCola().length === 0){ memoriaExtras = limpios; guardarCache(KEY_EXTRAS, limpios); }
-    ultimoWebViewString = JSON.stringify(memoriaExtras); try { if (window.AppInventor) window.AppInventor.setWebViewString(ultimoWebViewString); } catch(e) {} render(); setTimeout(render, 500); setTimeout(render, 1200); } } catch(e) { }
+    ultimoWebViewString = JSON.stringify(memoriaExtras); try { if (window.AppInventor) window.AppInventor.setWebViewString(ultimoWebViewString); } catch(e) {} render(); setTimeout(render, 500); setTimeout(render, 1200);
+    if(ES_CONSULTA) setTimeout(anunciarConsulta, 800);
+  } else { if(ES_CONSULTA) setTimeout(anunciarConsulta, 800); } } catch(e) { if(ES_CONSULTA) setTimeout(anunciarConsulta, 1000); }
 }
 async function syncACloud() {
   if (!SCRIPT_URL) return;
@@ -527,14 +539,7 @@ function decirHoyVoz(){
   if(yaDijoHoy) return; yaDijoHoy = true;
   if(ES_CONSULTA){
     let mesesVoz = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-    let frase = "Consultando " + mesesVoz[vista.getMonth()] + " de " + anioEnPalabras(vista.getFullYear()) + ", ingeniero Felipe.";
-    let filtrados = filtrarPorConsulta(getExtras());
-    if(Object.keys(filtrados).length === 0){
-      frase += " Usted no tiene tiempos extras en este mes.";
-      hablarTexto(frase);
-    } else {
-      decirLuz(frase, 2500);
-    }
+    decirLuz("Consultando " + mesesVoz[vista.getMonth()] + " de " + anioEnPalabras(vista.getFullYear()) + ", ingeniero Felipe...", 2500);
     return;
   }
   var ahora = new Date();
