@@ -52,6 +52,11 @@ const AUDIO_BIENVENIDA = "https://dl.dropboxusercontent.com/scl/fi/a1k7eam106y8n
 const AUDIO_MANUAL = "https://dl.dropboxusercontent.com/scl/fi/3dsyg2ioourwroc5cmbnc/modo-manual.mp3?rlkey=9fdiff8tae3reoflux8gizrit&st=tmjnm5fc";
 const AUDIO_SALIDA = "https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
 const URL_CALENDARIO = "inicio.html";
+// 👇 NUEVO - CONEXIÓN A LA NUBE PARA TURNOS VARIABLES - Bro 👇
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzvr06FZ7vATePu_41HVRH_aUPigg-V8rUrU8ZK7yeAOxv72PO1X65nEb6EGlZ67mA/exec";
+const ANCLAS_TURNO = { 1: new Date(2026,0,6), 2: new Date(2026,0,2), 3: new Date(2026,0,6) };
+const CICLO_TURNO = ["dia","dia","noche","noche","descanso","descanso"];
+let cacheMapaElementos = null;
 let hablando = false, escuchando = false;
 let nivel = 8, objetivo = 8, t = 0;
 let audioActual = null;
@@ -143,11 +148,148 @@ function anioEnPalabrasCorto(anio){
   let mapa = {2024:"dos mil veinticuatro",2025:"dos mil veinticinco",2026:"dos mil veintiséis",2027:"dos mil veintisiete",2028:"dos mil veintiocho",2029:"dos mil veintinueve",2030:"dos mil treinta",2031:"dos mil treinta y uno"};
   return mapa[anio] || String(anio);
 }
+// 👇 NUEVO - TURNO INDIVIDUAL, PURO INDEX, VARIABLE - Bro 👇
+function sinAcentos(s){ return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim(); }
+function parseDiaTurno(bajo){
+  let mNum = bajo.match(/\b(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/);
+  if(mNum) return parseInt(mNum[1]);
+  let mapa = {"uno":1,"dos":2,"tres":3,"cuatro":4,"cinco":5,"seis":6,"siete":7,"ocho":8,"nueve":9,"diez":10,"once":11,"doce":12,"trece":13,"catorce":14,"quince":15,"dieciseis":16,"dieciséis":16,"diecisiete":17,"dieciocho":18,"diecinueve":19,"veinte":20,"veintiuno":21,"veintidos":22,"veintidós":22,"veintitres":23,"veintitrés":23,"veinticuatro":24,"veinticinco":25,"veintiseis":26,"veintiséis":26,"veintisiete":27,"veintiocho":28,"veintinueve":29,"treinta":30,"treinta y uno":31,"primero":1};
+  let b = sinAcentos(bajo);
+  if(b.includes("treinta y uno")) return 31;
+  for(let k in mapa){ if(b.includes(k + " de ")) return mapa[k]; }
+  let m2 = b.match(/\b(\d{1,2})\b/);
+  if(m2) return parseInt(m2[1]);
+  return 0;
+}
+function parseMesTurno(bajo){
+  let meses = {"enero":1,"febrero":2,"marzo":3,"abril":4,"mayo":5,"junio":6,"julio":7,"agosto":8,"septiembre":9,"octubre":10,"noviembre":11,"diciembre":12};
+  let b = sinAcentos(bajo);
+  for(let m in meses){ if(b.includes(m)) return meses[m]; }
+  return 0;
+}
+function extraerNombreTurno(bajo){
+  let b = sinAcentos(bajo);
+  if(b.includes("voy a tener") || b.includes("voy tener") || b.includes("tengo") && b.includes("yo") || b.includes("que turno voy") || b.includes("mi turno") || b.includes("que turno tengo")){
+    if(!b.includes("va a tener") && !b.includes("tiene ")) return "YO";
+  }
+  let m = b.match(/(?:va a tener|tiene|tener)\s+([a-záéíóúñ ]+?)\s+el\s+\d|(?:va a tener|tiene|tener)\s+([a-záéíóúñ ]+?)\s+(?:el\s+)?(?:uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciseis|diecisiete|dieciocho|diecinueve|veinte|veintiuno|veintidos|veintitres|veinticuatro|veinticinco|veintiseis|veintisiete|veintiocho|veintinueve|treinta)/);
+  if(m){
+    let nom = (m[1] || m[2] || "").trim();
+    nom = nom.replace(/\b(el|la|de|del|grupo|1|2|3|uno|dos|tres)\b/g,"").trim();
+    if(nom) return nom;
+  }
+  let m2 = b.match(/turno\s+(?:de\s+)?([a-z]+)/);
+  if(m2 && !["voy","va","tengo","tiene"].includes(m2[1])) return m2[1];
+  return "";
+}
+function calcularTurnoPorFecha(grupo, dia, mes, anio){
+  let ancla = ANCLAS_TURNO[grupo] || ANCLAS_TURNO[1];
+  let fecha = new Date(anio, mes-1, dia);
+  let diff = Math.floor((fecha - ancla) / (1000*60*60*24));
+  let idx = diff % 6; if(idx < 0) idx += 6;
+  return CICLO_TURNO[idx];
+}
+function turnoEnPalabras(turno){
+  if(turno === "dia") return "día";
+  if(turno === "noche") return "noche";
+  return "descanso";
+}
+async function buscarGrupoDeElemento(nombreBuscado){
+  let buscado = sinAcentos(nombreBuscado);
+  if(!buscado) return 0;
+  if(buscado === "yo" || buscado === "felipe" || buscado.includes("felipe")) {
+    // Bro. Felipe = dueño, Bro. Está en Grupo 2, Bro. Si no lo encuentra en nube, usa 2, Bro.
+  }
+  try{
+    if(!cacheMapaElementos){
+      cacheMapaElementos = {};
+      for(let g=1; g<=3; g++){
+        try{
+          let r = await fetch(SCRIPT_URL + "?action=registros&tipo=elementos&grupo=" + g + "&t=" + Date.now());
+          let data = await r.json();
+          let lista = data.registros || data.lista || [];
+          lista.forEach(function(el){
+            let crudo = (el.nombre || el.name || el[1] || el || "").toString();
+            crudo.split(/[,;\/\n\|]+| Y | y | & | \+ /).forEach(function(p){
+              let nom = p.toUpperCase().trim();
+              if(!nom || nom==="NOMBRE" || nom==="GRUPO" || nom==="FECHA") return;
+              let key = sinAcentos(nom);
+              if(!cacheMapaElementos[key]) cacheMapaElementos[key] = g;
+              let primer = key.split(" ")[0];
+              if(primer && !cacheMapaElementos[primer]) cacheMapaElementos[primer] = g;
+            });
+          });
+        }catch(e){}
+      }
+    }
+    if(cacheMapaElementos[buscado]) return cacheMapaElementos[buscado];
+    let primerBus = buscado.split(" ")[0];
+    if(cacheMapaElementos[primerBus]) return cacheMapaElementos[primerBus];
+    for(let k in cacheMapaElementos){ if(k.includes(buscado) || buscado.includes(k)) return cacheMapaElementos[k]; }
+  }catch(e){}
+  if(buscado.includes("felipe")) return 2;
+  return 0;
+}
+async function consultarTurnoIndividual(dicho, bajo){
+  let esYo = bajo.includes("voy a tener") || bajo.includes("voy tener") || bajo.includes("mi turno") || (bajo.includes("que turno") && bajo.includes("yo")) || bajo.includes("que turno tengo");
+  let nombreCrudo = esYo ? "Felipe" : extraerNombreTurno(bajo);
+  if(!nombreCrudo) nombreCrudo = "Felipe";
+  let dia = parseDiaTurno(bajo);
+  let mes = parseMesTurno(bajo);
+  let anio = parseAnio(bajo);
+  if(!dia || !mes){
+    hablarTTS("¿De quién y qué día quieres saber el turno? Dime por ejemplo, ¿qué turno va a tener José el 15 de diciembre del 2027?", function(){ if(modoAIActivo) escuchar(); });
+    return true;
+  }
+  let grupoExplicito = 0;
+  if(bajo.includes("grupo 1") || bajo.includes("grupo uno")) grupoExplicito = 1;
+  if(bajo.includes("grupo 2") || bajo.includes("grupo dos")) grupoExplicito = 2;
+  if(bajo.includes("grupo 3") || bajo.includes("grupo tres")) grupoExplicito = 3;
+  textoEl.innerText = "Buscando turno de " + nombreCrudo + " el " + dia + " ...";
+  let grupo = grupoExplicito || await buscarGrupoDeElemento(nombreCrudo);
+  if(!grupo){
+    hablarTTS("No encontré a " + nombreCrudo + ", ingeniero Felipe. ¿Ya se dio de baja o lo escribí mal?", function(){ if(modoAIActivo) escuchar(); });
+    return true;
+  }
+  let turno = calcularTurnoPorFecha(grupo, dia, mes, anio);
+  let turnoPal = turnoEnPalabras(turno);
+  let mesesNom = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  let nombreMostrar = esYo ? "Ingeniero Felipe" : (nombreCrudo.charAt(0).toUpperCase() + nombreCrudo.slice(1));
+  let fraseBase = "";
+  if(esYo){
+    fraseBase = "Ingeniero Felipe, el " + dia + " de " + mesesNom[mes-1] + " del " + anioEnPalabrasCorto(anio) + ", vas en turno de " + turnoPal;
+  } else {
+    fraseBase = nombreMostrar + ", el " + dia + " de " + mesesNom[mes-1] + " del " + anioEnPalabrasCorto(anio) + ", vas en turno de " + turnoPal;
+  }
+  // Bro. Checar extra ese día, Bro. Opcional, Bro. Si falla, solo dice turno, Bro.
+  let extraTxt = "";
+  try{
+    let iso = anio + "-" + String(mes).padStart(2,'0') + "-" + String(dia).padStart(2,'0');
+    let r = await fetch(SCRIPT_URL + "?action=list&grupo=" + encodeURIComponent("Calendario" + grupo) + "&t=" + Date.now());
+    let data = await r.json();
+    if(data && data.extras && data.extras[iso]){
+      let ex = data.extras[iso];
+      let estado = (ex.pagado === true || ex.estado === "pagado") ? "pagado" : (iso <= new Date().toISOString().slice(0,10) ? "pendiente de pago" : "agendado");
+      if(estado === "pagado") extraTxt = ", y tienes un extra pagado ese día";
+      else if(estado === "agendado") extraTxt = ", y tienes un extra agendado ese día";
+      else extraTxt = ", y tienes un extra pendiente de pago ese día";
+    }
+  }catch(e){}
+  let fraseFinal = fraseBase + extraTxt + ", ingeniero Felipe.";
+  hablarTTS(fraseFinal, function(){ if(modoAIActivo) escuchar(); });
+  return true;
+}
+// 👇 FIN NUEVO - Bro 👇
 function procesarVoz(dicho){
   esperandoVozKodular = false; escuchando = false;
   textoEl.innerText = "Dijiste: "+dicho; let bajo = String(dicho||"").toLowerCase();
   if(bajo.includes("manual")){ activarManual(); return; }
   if(bajo.includes("salir") || bajo.includes("cerrar")){ salirApp(); return; }
+  // 👇 NUEVO - TURNO VA ANTES QUE CONSULTA, Bro. Porque "dime que turno..." tiene "dime", Bro. 👇
+  if(bajo.includes("turno")){
+    consultarTurnoIndividual(dicho, bajo);
+    return;
+  }
   if(bajo.includes("muestra") || bajo.includes("consulta") || bajo.includes("muestrame") || bajo.includes("muéstrame") || bajo.includes("dime") || bajo.includes("dame")){
     let meses = {"enero":1,"febrero":2,"marzo":3,"abril":4,"mayo":5,"junio":6,"julio":7,"agosto":8,"septiembre":9,"octubre":10,"noviembre":11,"diciembre":12};
     let mesNum = 0; let nombreMes = "";
@@ -163,12 +305,10 @@ function procesarVoz(dicho){
     if(mesNum > 0 && grupoNum > 0){
       let anio;
       if(esMesActual && !bajo.match(/20\d{2}/) && !bajo.includes("veint") && !bajo.includes("treinta")){ anio = new Date().getFullYear(); } else { anio = parseAnio(bajo); }
-      // 👇 NUEVO - EXCEPCIÓN SOLO VOZ, SOLO MES ACTUAL - Bro 👇
       let pidioCompleto = bajo.includes("reporte") || bajo.includes("agendado") || bajo.includes("todo") || bajo.includes("completo") || bajo.includes("detallado") || bajo.includes("y su") || bajo.includes("con su");
       let hoy2 = new Date();
       let esMesActualReal = (mesNum === (hoy2.getMonth()+1) && anio === hoy2.getFullYear());
       let modoVoz = (esMesActualReal && !pidioCompleto) ? "CORTO" : "COMPLETO";
-      // 👇 FIN NUEVO - Bro 👇
       let mensaje = "CONSULTA|" + grupoNum + "|" + mesNum + "|" + anio + "|" + modoVoz;
       textoEl.innerText = "Consultando " + nombreMes + " " + anio + " del grupo " + grupoNum;
       let fraseConsulta = "Consultando " + nombreMes + " " + anioEnPalabrasCorto(anio) + " del grupo " + grupoNum;
