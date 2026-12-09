@@ -309,6 +309,7 @@ let vista = new Date();
 let PARAMS_CONSULTA = new URLSearchParams(window.location.search);
 let MES_CONSULTA = parseInt(PARAMS_CONSULTA.get("mes"));
 let ANIO_CONSULTA = parseInt(PARAMS_CONSULTA.get("anio"));
+let MODO_VOZ = (PARAMS_CONSULTA.get("modo") || "COMPLETO").toUpperCase();
 let ES_CONSULTA = (MES_CONSULTA >= 1 && MES_CONSULTA <= 12);
 try{
   if(ES_CONSULTA){
@@ -509,6 +510,15 @@ function filtrarPorConsulta(extras){
 function anunciarConsulta(){
   if(!ES_CONSULTA || yaAnuncioConsulta) return;
   yaAnuncioConsulta = true;
+  // 👇 EXCEPCIÓN SOLO VOZ, SOLO MES ACTUAL - Bro 👇
+  var hoy = new Date();
+  var esMesActualReal = (vista.getMonth() === hoy.getMonth() && vista.getFullYear() === hoy.getFullYear());
+  if(MODO_VOZ === "CORTO" && esMesActualReal){
+    var mesesCorto = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+    hablarTexto("Estamos en " + mesesCorto[vista.getMonth()] + " de " + anioEnPalabras(vista.getFullYear()) + ", ingeniero Felipe.");
+    return;
+  }
+  // 👇 FIN EXCEPCIÓN - Bro. Abajo queda COMPLETO como siempre - Bro 👇
   let filtrados = filtrarPorConsulta(getExtras());
   if(Object.keys(filtrados).length === 0){
     hablarTexto("Consulta realizada, ingeniero Felipe. Usted no tiene tiempos extras en " + ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][vista.getMonth()] + " de " + vista.getFullYear() + ".");
