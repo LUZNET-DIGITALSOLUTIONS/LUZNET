@@ -229,12 +229,14 @@ function hablarTexto(frase){
 }
 function anioEnPalabras(anio){
   anio = parseInt(anio);
+  if(anio === 2024) return "dos mil veinticuatro";
   if(anio === 2025) return "dos mil veinticinco";
   if(anio === 2026) return "dos mil veintiséis";
   if(anio === 2027) return "dos mil veintisiete";
   if(anio === 2028) return "dos mil veintiocho";
   if(anio === 2029) return "dos mil veintinueve";
   if(anio === 2030) return "dos mil treinta";
+  if(anio === 2031) return "dos mil treinta y uno";
   var resto = anio - 2000;
   if(resto === 0) return "dos mil";
   if(resto > 0 && resto < 10) return "dos mil " + ["","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve"][resto];
@@ -304,6 +306,17 @@ const GRUPO_SERVICIOS = "3";
 const ANCLA = new Date(2026, 0, 6);
 const CICLO = ["dia","dia","noche","noche","descanso","descanso"];
 let vista = new Date();
+// 👇 LEER CONSULTA DEL INDEX - Bro - mes y año, Bro 👇
+let PARAMS_CONSULTA = new URLSearchParams(window.location.search);
+let MES_CONSULTA = parseInt(PARAMS_CONSULTA.get("mes"));
+let ANIO_CONSULTA = parseInt(PARAMS_CONSULTA.get("anio"));
+let ES_CONSULTA = (MES_CONSULTA >= 1 && MES_CONSULTA <= 12);
+try{
+  if(ES_CONSULTA){
+    let anioFinal = (ANIO_CONSULTA >= 2024 && ANIO_CONSULTA <= 2035) ? ANIO_CONSULTA : new Date().getFullYear();
+    vista = new Date(anioFinal, MES_CONSULTA - 1, 1);
+  }
+}catch(e){}
 let fechaSeleccionada = "";
 let ultimaImagenURL = "";
 let ultimaImagenBlob = null;
@@ -485,6 +498,14 @@ function hablarListaUnoPorUno(extras){
   });
   hablarTexto(frase);
 }
+function filtrarPorConsulta(extras){
+  if(!ES_CONSULTA) return extras;
+  let anioF = (ANIO_CONSULTA >= 2024 && ANIO_CONSULTA <= 2035) ? ANIO_CONSULTA : vista.getFullYear();
+  let pref = anioF + "-" + String(MES_CONSULTA).padStart(2,'0');
+  let out = {};
+  Object.keys(extras).forEach(k => { if(String(k).startsWith(pref)) out[k] = extras[k]; });
+  return out;
+}
 function cargarDatos(txt) { try { if (!txt || txt === "" || txt === "{}") { var c = leerCache(KEY_EXTRAS); memoriaExtras = c || {}; } else { let obj = JSON.parse(txt); let limpios = {}; for (let k in obj) limpios[normalizarFecha(k)] = obj[k]; memoriaExtras = limpios; guardarCache(KEY_EXTRAS, limpios); } ultimoWebViewString = JSON.stringify(memoriaExtras); render(); } catch(e) {} }
 async function cargarDeCloud() {
   var cache = leerCache(KEY_EXTRAS);
@@ -504,6 +525,18 @@ function getTurno(fecha) { const diff = Math.floor((fecha - ANCLA) / (1000*60*60
 function turnoCorto(turno){ if(turno === "descanso") return "DESC."; if(turno === "dia") return "DÍA"; if(turno === "noche") return "NOCHE"; return turno; }
 function decirHoyVoz(){
   if(yaDijoHoy) return; yaDijoHoy = true;
+  if(ES_CONSULTA){
+    let mesesVoz = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+    let frase = "Consultando " + mesesVoz[vista.getMonth()] + " de " + anioEnPalabras(vista.getFullYear()) + ", ingeniero Felipe.";
+    let filtrados = filtrarPorConsulta(getExtras());
+    if(Object.keys(filtrados).length === 0){
+      frase += " Usted no tiene tiempos extras en este mes.";
+      hablarTexto(frase);
+    } else {
+      decirLuz(frase, 2500);
+    }
+    return;
+  }
   var ahora = new Date();
   var dias = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
   var meses = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
@@ -550,12 +583,16 @@ function borrarExtra() { const extras = getExtras(); delete extras[fechaSeleccio
 function textoDeExtra(e) { const mot = e.motivo || e.cantidad || e.dato2 || ""; if (e.servicio) return e.servicio + " - turno " + e.turno + " - " + mot; return (e.dato1 || "") + " | " + mot; }
 function abrirLista() {
   render();
-  const extras = getExtras();
-  const keys = Object.keys(extras).sort();
-  if(keys.length === 0){ hablarTexto("Consulta realizada, ingeniero Felipe. Usted no tiene tiempos extras registrados."); }
+  const extrasCompletos = getExtras();
+  let extras = filtrarPorConsulta(extrasCompletos);
+  let keys = Object.keys(extras).sort();
+  if(keys.length === 0){
+    if(ES_CONSULTA){ hablarTexto("Consulta realizada, ingeniero Felipe. Usted no tiene tiempos extras en " + ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][vista.getMonth()] + " de " + vista.getFullYear() + "."); }
+    else { hablarTexto("Consulta realizada, ingeniero Felipe. Usted no tiene tiempos extras registrados."); }
+  }
   else { hablarListaUnoPorUno(extras); }
   let html = "";
-  if(keys.length === 0){ html = "<p style='text-align:center;'>No hay tiempos extras guardados</p>"; }
+  if(keys.length === 0){ html = "<p style='text-align:center;'>No hay tiempos extras en este mes</p>"; }
   keys.forEach(k => { const estado = textoEstado(k, extras[k]); html += `<div class="lista-item"><b>${k}</b> - ${estado}<br>1: ${textoDeExtra(extras[k])}<br><button onclick="borrarDesdeLista('${k}')" class="btn btn-modal btn-borrar">Borrar</button></div>`; });
   document.getElementById("contenidoLista").innerHTML = html; document.getElementById("modalLista").style.display = "flex"; document.getElementById("contenidoLista").scrollTop = 0;
 }
@@ -599,7 +636,7 @@ function cerrarImagenYVolverInicio(){
   try{ window.close(); }catch(e){}
   try{ window.history.back(); }catch(e){}
 }
-function generarTextoLista() { const extras = getExtras(); const keys = Object.keys(extras).sort(); let txt = "⭐ TIEMPOS EXTRAS\n\n"; keys.forEach(k => { txt += k + " - " + textoDeExtra(extras[k]) + "\n"; }); return { txt, keys, extras }; }
+function generarTextoLista() { const extras = filtrarPorConsulta(getExtras()); const keys = Object.keys(extras).sort(); let txt = "⭐ TIEMPOS EXTRAS\n\n"; keys.forEach(k => { txt += k + " - " + textoDeExtra(extras[k]) + "\n"; }); return { txt, keys, extras }; }
 function descargarListaImagen() {
   if(window.AppInventor){
     decirLuz("Abriendo Chrome para tu imagen, ingeniero Felipe...", 2500);
