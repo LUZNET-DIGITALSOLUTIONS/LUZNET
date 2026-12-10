@@ -43,602 +43,172 @@
 </style>
 </head>
 <body>
-  <div class="top">
-    <div class="logo">✦ ASISTENTE PERSONAL ✦</div>
-    <h1>LUZ TEST 14</h1>
-    <div id="texto">Hola ingeniero Felipe, ¿en qué te puedo ayudar?</div>
-    <div id="micCirculo">🎤</div>
-    <div id="miniReporte"></div>
-  </div>
+  <div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ TEST 13</h1><div id="texto">Hola ingeniero Felipe, ¿en qué te puedo ayudar?</div><div id="micCirculo">🎤</div><div id="miniReporte"></div></div>
   <div id="wrap"><canvas id="onda" width="1000" height="600"></canvas><div class="glow-center" id="nucleo"></div></div>
-  <div class="controles">
-    <button class="btn-luz" id="btnManual" onclick="activarManual()"> MODO MANUAL</button>
-    <button class="btn-luz estado-activar" id="btnAI" onclick="manejarBotonAI()"><span class="mic-ico">🎤</span> <span id="txtAI">ACTIVAR MODO IA</span></button>
-  </div>
-  <div class="controles">
-    <button class="btn-luz" id="btnSalir" onclick="salirApp()" style="padding:12px 22px; font-size:14px;">SALIR</button>
-  </div>
-  <div id="estado">● LUZ EN ESPERA</div>
-  <div class="barra"><div id="progreso"></div></div>
-  <div class="footer">DISEÑADO PARA INGENIERO FELIPE • VERSIÓN PRO</div>
-
+  <div class="controles"><button class="btn-luz" id="btnManual" onclick="activarManual()"> MODO MANUAL</button><button class="btn-luz estado-activar" id="btnAI" onclick="manejarBotonAI()"><span class="mic-ico">🎤</span> <span id="txtAI">ACTIVAR MODO IA</span></button></div>
+  <div class="controles"><button class="btn-luz" id="btnSalir" onclick="salirApp()" style="padding:12px 22px; font-size:14px;">SALIR</button></div>
+  <div id="estado">● LUZ EN ESPERA</div><div class="barra"><div id="progreso"></div></div><div class="footer">DISEÑADO PARA INGENIERO FELIPE • VERSIÓN PRO</div>
 <script>
-const canvas=document.getElementById('onda');
-const ctx=canvas.getContext('2d');
-const nucleo=document.getElementById('nucleo');
-const textoEl=document.getElementById('texto');
-const estadoEl=document.getElementById('estado');
-const progresoEl=document.getElementById('progreso');
-const reporteEl=document.getElementById('miniReporte');
-const btnManual=document.getElementById('btnManual');
-const btnAI=document.getElementById('btnAI');
-const btnSalir=document.getElementById('btnSalir');
-const txtAI=document.getElementById('txtAI');
-
-const AUDIO_BIENVENIDA="https://dl.dropboxusercontent.com/scl/fi/a1k7eam106y8nxmrhwnkm/bienvenida.mp3?rlkey=62ye9fj8a9zulsal6fid01vht&st=8l82w2z9";
-const AUDIO_MANUAL="https://dl.dropboxusercontent.com/scl/fi/3dsyg2ioourwroc5cmbnc/modo-manual.mp3?rlkey=9fdiff8tae3reoflux8gizrit&st=tmjnm5fc";
-const AUDIO_SALIDA="https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
+const canvas=document.getElementById('onda');const ctx=canvas.getContext('2d');const nucleo=document.getElementById('nucleo');const textoEl=document.getElementById('texto');const estadoEl=document.getElementById('estado');const progresoEl=document.getElementById('progreso');const reporteEl=document.getElementById('miniReporte');const btnManual=document.getElementById('btnManual');const btnAI=document.getElementById('btnAI');const btnSalir=document.getElementById('btnSalir');const txtAI=document.getElementById('txtAI');
+const AUDIO_BIENVENIDA="https://dl.dropboxusercontent.com/scl/fi/a1k7eam106y8nxmrhwnkm/bienvenida.mp3?rlkey=62ye9fj8a9zulsal6fid01vht&st=8l82w2z9";const AUDIO_MANUAL="https://dl.dropboxusercontent.com/scl/fi/3dsyg2ioourwroc5cmbnc/modo-manual.mp3?rlkey=9fdiff8tae3reoflux8gizrit&st=tmjnm5fc";const AUDIO_SALIDA="https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
 const URL_INICIO="inicio.html";
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzvr06FZ7vATePu_41HVRH_aUPigg-V8rUrU8ZK7yeAOxv72PO1X65nEb6EGlZ67mA/exec";
-
 const ANCLAS_TURNO={1:new Date(2026,0,4),2:new Date(2026,0,2),3:new Date(2026,0,6)};
 const CICLO_TURNO=["dia","dia","noche","noche","descanso","descanso"];
-const MAPA_FIJO={"felipe":2,"yo":2,"ing felipe":2,"ingeniero felipe":2,"enrique":1,"ana":1,"ricardo":3,"leticia":3,"doña leticia":3,"dona leticia":3,"doña":3,"dona":3};
+// TEST 13: IGUAL QUE TURNO POR DIA - DEDUCE GRUPO POR NOMBRE
+const MAPA_FIJO={"felipe":2,"yo":2,"ing felipe":2,"enrique":1,"ana":1,"ricardo":3,"leticia":3,"doña leticia":3,"dona leticia":3,"doña":3};
 const GRUPO_PALABRA={1:"uno",2:"dos",3:"tres"};
-const NOMBRES_MES={1:"enero",2:"febrero",3:"marzo",4:"abril",5:"mayo",6:"junio",7:"julio",8:"agosto",9:"septiembre",10:"octubre",11:"noviembre",12:"diciembre"};
-
 let cacheMapaElementos=null;
-let hablando=false,escuchando=false;
-let nivel=8,objetivo=8,t=0;
-let audioActual=null;
-let bienvenidaSonada=false;
-let recActual=null;
-let modoAIActivo=false;
-let esperandoVozKodular=false;
-let ultimoVozKodular="";
+let hablando=false,escuchando=false;let nivel=8,objetivo=8,t=0;let audioActual=null;let bienvenidaSonada=false;let recActual=null;let modoAIActivo=false;let esperandoVozKodular=false;let ultimoVozKodular="";
 let estadoBotonAI="off";
 let procesandoVoz=false;
-
-let particulas=[];
-for(let i=0;i<70;i++){
-  particulas.push({
-    x:Math.random()*canvas.width,
-    y:Math.random()*canvas.height,
-    r:Math.random()*3+0.5,
-    vx:(Math.random()-0.5)*0.6,
-    vy:(Math.random()-0.5)*0.6,
-    color:['#6366f1','#ec4899','#f59e0b','#22c55e','#06b6d4'][Math.floor(Math.random()*5)]
-  });
-}
-
-function dibujar(){
-  requestAnimationFrame(dibujar);
-  t+=0.06;
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  nivel+=(objetivo-nivel)*0.12;
-  if(hablando){
-    objetivo=55+Math.abs(Math.sin(t*2.5))*110+Math.random()*40;
-    nucleo.style.width=(90+nivel)+'px';
-    nucleo.style.height=(90+nivel)+'px';
-    nucleo.style.opacity=1;
-    progresoEl.style.width=(40+Math.random()*60)+'%';
-  }else if(escuchando){
-    objetivo=10+Math.sin(t)*4;
-    nucleo.style.width='80px';
-    nucleo.style.height='80px';
-    nucleo.style.opacity=.45;
-    progresoEl.style.width=(30+Math.random()*50)+'%';
-  }else{
-    objetivo=10+Math.sin(t)*4;
-    nucleo.style.width='80px';
-    nucleo.style.height='80px';
-    nucleo.style.opacity=.45;
-    progresoEl.style.width='0%';
-  }
-  particulas.forEach(p=>{
-    p.x+=p.vx;p.y+=p.vy;
-    if(p.x<0||p.x>canvas.width)p.vx*=-1;
-    if(p.y<0||p.y>canvas.height)p.vy*=-1;
-    ctx.beginPath();
-    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-    ctx.fillStyle=p.color;
-    ctx.globalAlpha=.7;
-    ctx.shadowColor=p.color;
-    ctx.shadowBlur=12;
-    ctx.fill();
-    ctx.globalAlpha=1;
-    ctx.shadowBlur=0;
-  });
-  let colores=[
-    {c:'#6366f1',w:2.5,f:0.012,s:1.2},
-    {c:'#ec4899',w:2,f:0.018,s:1.8},
-    {c:'#f59e0b',w:3,f:0.009,s:0.9},
-    {c:'#22c55e',w:2,f:0.015,s:1.5},
-    {c:'#06b6d4',w:1.5,f:0.022,s:2.2}
-  ];
-  colores.forEach((onda,idx)=>{
-    ctx.beginPath();
-    for(let x=0;x<=canvas.width;x+=4){
-      let centroY=canvas.height/2;
-      let envelope=Math.sin(Math.PI*x/canvas.width);
-      let y=centroY+Math.sin(x*onda.f+t*onda.s+idx)*nivel*envelope*1.8+Math.sin(x*0.008-t*2+idx*1.5)*nivel*0.6*envelope;
-      if(x===0)ctx.moveTo(x,y);
-      else ctx.lineTo(x,y);
-    }
-    ctx.strokeStyle=onda.c;
-    ctx.lineWidth=onda.w;
-    ctx.shadowColor=onda.c;
-    ctx.shadowBlur=22;
-    ctx.stroke();
-    ctx.shadowBlur=0;
-  });
-  ctx.save();
-  ctx.globalAlpha=.25;
-  ctx.translate(0,canvas.height);
-  ctx.scale(1,-0.55);
-  ctx.drawImage(canvas,0,0);
-  ctx.restore();
-}
+let particulas=[];for(let i=0;i<70;i++){particulas.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*3+0.5,vx:(Math.random()-0.5)*0.6,vy:(Math.random()-0.5)*0.6,color:['#6366f1','#ec4899','#f59e0b','#22c55e','#06b6d4'][Math.floor(Math.random()*5)]});}
+function dibujar(){requestAnimationFrame(dibujar);t+=0.06;ctx.clearRect(0,0,canvas.width,canvas.height);nivel+=(objetivo-nivel)*0.12;if(hablando){objetivo=55+Math.abs(Math.sin(t*2.5))*110+Math.random()*40;nucleo.style.width=(90+nivel)+'px';nucleo.style.height=(90+nivel)+'px';nucleo.style.opacity=1;progresoEl.style.width=(40+Math.random()*60)+'%';}else if(escuchando){objetivo=10+Math.sin(t)*4;nucleo.style.width='80px';nucleo.style.height='80px';nucleo.style.opacity=.45;progresoEl.style.width=(30+Math.random()*50)+'%';}else{objetivo=10+Math.sin(t)*4;nucleo.style.width='80px';nucleo.style.height='80px';nucleo.style.opacity=.45;progresoEl.style.width='0%';}particulas.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>canvas.width)p.vx*=-1;if(p.y<0||p.y>canvas.height)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.color;ctx.globalAlpha=.7;ctx.shadowColor=p.color;ctx.shadowBlur=12;ctx.fill();ctx.globalAlpha=1;ctx.shadowBlur=0;});let colores=[{c:'#6366f1',w:2.5,f:0.012,s:1.2},{c:'#ec4899',w:2,f:0.018,s:1.8},{c:'#f59e0b',w:3,f:0.009,s:0.9},{c:'#22c55e',w:2,f:0.015,s:1.5},{c:'#06b6d4',w:1.5,f:0.022,s:2.2}];colores.forEach((onda,idx)=>{ctx.beginPath();for(let x=0;x<=canvas.width;x+=4){let centroY=canvas.height/2;let envelope=Math.sin(Math.PI*x/canvas.width);let y=centroY+Math.sin(x*onda.f+t*onda.s+idx)*nivel*envelope*1.8+Math.sin(x*0.008-t*2+idx*1.5)*nivel*0.6*envelope;if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.strokeStyle=onda.c;ctx.lineWidth=onda.w;ctx.shadowColor=onda.c;ctx.shadowBlur=22;ctx.stroke();ctx.shadowBlur=0;});ctx.save();ctx.globalAlpha=.25;ctx.translate(0,canvas.height);ctx.scale(1,-0.55);ctx.drawImage(canvas,0,0);ctx.restore();}
 dibujar();
-
-function mostrarCirculo(si){
-  var c=document.getElementById("micCirculo");
-  if(c)c.style.display=si?"block":"none";
-}
-
-function reproducirAudio(url,texto,estadoTexto,alTerminar){
-  if(audioActual){audioActual.pause();audioActual=null;}
-  try{speechSynthesis.cancel();}catch(e){}
-  textoEl.innerText=texto;
-  estadoEl.innerText=estadoTexto;
-  estadoEl.style.color="#f59e0b";
-  estadoEl.classList.remove('escuchando');
-  hablando=true;
-  escuchando=false;
-  mostrarCirculo(false);
-  if(url&&!url.includes("XXXXXX")){
-    audioActual=new Audio(url);
-    audioActual.play().catch(()=>{hablando=false;if(alTerminar)alTerminar();});
-    audioActual.onended=()=>{
-      hablando=false;
-      estadoEl.innerText="● LUZ TE ESCUCHA";
-      estadoEl.style.color="#22c55e";
-      if(alTerminar)alTerminar();
-    };
-    return;
-  }
-  if(window.AppInventor){
-    try{window.AppInventor.setWebViewString("HABLAR|"+texto);}catch(e){}
-    setTimeout(function(){hablando=false;if(alTerminar)alTerminar();},Math.min(8000,Math.max(2000,texto.length*70)));
-    return;
-  }
-  let v=new SpeechSynthesisUtterance(texto);
-  v.lang='es-MX';
-  v.onend=()=>{hablando=false;if(alTerminar)alTerminar();};
-  speechSynthesis.speak(v);
-}
-
-function hablarTTS(texto,alTerminar){
-  if(audioActual){audioActual.pause();audioActual=null;}
-  textoEl.innerText=texto;
-  estadoEl.innerText="● MODO LUZ IA ACTIVADO";
-  estadoEl.style.color="#22c55e";
-  estadoEl.classList.remove('escuchando');
-  hablando=true;
-  escuchando=false;
-  mostrarCirculo(false);
-  if(window.AppInventor){
-    try{window.AppInventor.setWebViewString("HABLAR|"+texto);}catch(e){}
-    let tiempo=Math.min(12000,Math.max(2000,texto.length*70));
-    setTimeout(function(){hablando=false;if(alTerminar)alTerminar();},tiempo);
-    return;
-  }
-  try{
-    speechSynthesis.cancel();
-    var voz=new SpeechSynthesisUtterance(texto);
-    voz.lang="es-MX";
-    voz.rate=1;
-    voz.onend=function(){hablando=false;if(alTerminar)alTerminar();};
-    speechSynthesis.speak(voz);
-  }catch(e){hablando=false;if(alTerminar)alTerminar();}
-}
-
-function hablarReporte(textoHablar,textoMostrar,alTerminar){
-  if(audioActual){audioActual.pause();audioActual=null;}
-  textoEl.innerText=textoMostrar;
-  estadoEl.innerText="● MODO LUZ IA ACTIVADO";
-  estadoEl.style.color="#22c55e";
-  estadoEl.classList.remove('escuchando');
-  hablando=true;
-  escuchando=false;
-  mostrarCirculo(false);
-  if(window.AppInventor){
-    try{window.AppInventor.setWebViewString("HABLAR|"+textoHablar);}catch(e){}
-    let tiempo=Math.min(30000,Math.max(4000,textoHablar.length*70));
-    setTimeout(function(){hablando=false;if(alTerminar)alTerminar();},tiempo);
-    return;
-  }
-  try{
-    speechSynthesis.cancel();
-    var voz=new SpeechSynthesisUtterance(textoHablar);
-    voz.lang="es-MX";
-    voz.rate=1;
-    voz.onend=function(){hablando=false;if(alTerminar)alTerminar();};
-    speechSynthesis.speak(voz);
-  }catch(e){hablando=false;if(alTerminar)alTerminar();}
-}
-
-function mostrarReporte(html,tiempo){
-  reporteEl.innerHTML=html;
-  reporteEl.style.display='block';
-  if(tiempo){setTimeout(()=>{reporteEl.style.display='none';},tiempo);}
-}
-
-function ocultarReporte(){
-  reporteEl.style.display='none';
-  reporteEl.innerHTML='';
-}
-
-function bienvenida(){
-  if(bienvenidaSonada)return;
-  bienvenidaSonada=true;
-  hablando=true;
-  textoEl.innerText="Hola ingeniero Felipe, bienvenido a LUZ.";
-  estadoEl.innerText="● LUZ EN ESPERA";
-  if(audioActual){audioActual.pause();audioActual=null;}
-  try{speechSynthesis.cancel();}catch(e){}
-  audioActual=new Audio(AUDIO_BIENVENIDA);
-  audioActual.play().catch(()=>{hablando=false;});
-  audioActual.onended=()=>{hablando=false;};
-  setTimeout(()=>{hablando=false;},6000);
-}
+function mostrarCirculo(si){var c=document.getElementById("micCirculo");if(c)c.style.display=si?"block":"none";}
+function reproducirAudio(url,texto,estadoTexto,alTerminar){if(audioActual){audioActual.pause();audioActual=null;}try{speechSynthesis.cancel();}catch(e){}textoEl.innerText=texto;estadoEl.innerText=estadoTexto;estadoEl.style.color="#f59e0b";estadoEl.classList.remove('escuchando');hablando=true;escuchando=false;mostrarCirculo(false);if(url&&!url.includes("XXXXXX")){audioActual=new Audio(url);audioActual.play().catch(()=>{hablando=false;if(alTerminar)alTerminar();});audioActual.onended=()=>{hablando=false;estadoEl.innerText="● LUZ TE ESCUCHA";estadoEl.style.color="#22c55e";if(alTerminar)alTerminar();};return;}if(window.AppInventor){try{window.AppInventor.setWebViewString("HABLAR|"+texto);}catch(e){}setTimeout(function(){hablando=false;if(alTerminar)alTerminar();},Math.min(8000,Math.max(2000,texto.length*70)));return;}let v=new SpeechSynthesisUtterance(texto);v.lang='es-MX';v.onend=()=>{hablando=false;if(alTerminar)alTerminar();};speechSynthesis.speak(v);}
+function hablarTTS(texto,alTerminar){if(audioActual){audioActual.pause();audioActual=null;}textoEl.innerText=texto;estadoEl.innerText="● MODO LUZ IA ACTIVADO";estadoEl.style.color="#22c55e";estadoEl.classList.remove('escuchando');hablando=true;escuchando=false;mostrarCirculo(false);if(window.AppInventor){try{window.AppInventor.setWebViewString("HABLAR|"+texto);}catch(e){}let tiempo=Math.min(12000,Math.max(2000,texto.length*70));setTimeout(function(){hablando=false;if(alTerminar)alTerminar();},tiempo);return;}try{speechSynthesis.cancel();var voz=new SpeechSynthesisUtterance(texto);voz.lang="es-MX";voz.rate=1;voz.onend=function(){hablando=false;if(alTerminar)alTerminar();};speechSynthesis.speak(voz);}catch(e){hablando=false;if(alTerminar)alTerminar();}}
+function hablarReporte(textoHablar,textoMostrar,alTerminar){if(audioActual){audioActual.pause();audioActual=null;}textoEl.innerText=textoMostrar;estadoEl.innerText="● MODO LUZ IA ACTIVADO";estadoEl.style.color="#22c55e";estadoEl.classList.remove('escuchando');hablando=true;escuchando=false;mostrarCirculo(false);if(window.AppInventor){try{window.AppInventor.setWebViewString("HABLAR|"+textoHablar);}catch(e){}let tiempo=Math.min(30000,Math.max(4000,textoHablar.length*70));setTimeout(function(){hablando=false;if(alTerminar)alTerminar();},tiempo);return;}try{speechSynthesis.cancel();var voz=new SpeechSynthesisUtterance(textoHablar);voz.lang="es-MX";voz.rate=1;voz.onend=function(){hablando=false;if(alTerminar)alTerminar();};speechSynthesis.speak(voz);}catch(e){hablando=false;if(alTerminar)alTerminar();}}
+function mostrarReporte(html,tiempo){reporteEl.innerHTML=html;reporteEl.style.display='block';if(tiempo){setTimeout(()=>{reporteEl.style.display='none';},tiempo);}}
+function ocultarReporte(){reporteEl.style.display='none';reporteEl.innerHTML='';}
+function bienvenida(){if(bienvenidaSonada)return;bienvenidaSonada=true;hablando=true;textoEl.innerText="Hola ingeniero Felipe, bienvenido a LUZ.";estadoEl.innerText="● LUZ EN ESPERA";if(audioActual){audioActual.pause();audioActual=null;}try{speechSynthesis.cancel();}catch(e){}audioActual=new Audio(AUDIO_BIENVENIDA);audioActual.play().catch(()=>{hablando=false;});audioActual.onended=()=>{hablando=false;};setTimeout(()=>{hablando=false;},6000);}
 window.addEventListener('load',()=>{setTimeout(bienvenida,600);});
-
-function setBotonAI(estado){
-  estadoBotonAI=estado;
-  btnAI.className="btn-luz estado-"+(estado==="off"?"activar":estado==="listo"?"consultar":"consultando");
-  if(estado==="off"){txtAI.innerText="ACTIVAR MODO IA";btnAI.classList.remove('activo');}
-  if(estado==="listo"){txtAI.innerText="CONSULTAR";btnAI.classList.add('activo');}
-  if(estado==="consultando"){txtAI.innerText="CONSULTANDO...";btnAI.classList.add('activo');}
-}
-
-function manejarBotonAI(){
-  if(estadoBotonAI==="off"){
-    modoAIActivo=true;
-    setBotonAI("listo");
-    btnManual.classList.remove('activo');
-    estadoEl.classList.add('escuchando');
-    if(window.AppInventor){try{window.AppInventor.setWebViewString("MODO_AI_ON");}catch(e){}}
-    hablarTTS("Modo LUZ IA activado, ingeniero Felipe. Pica CONSULTAR cuando quieras preguntar.",function(){volverAConsultar();});
-    return;
-  }
-  if(estadoBotonAI==="listo"){
-    setBotonAI("consultando");
-    escucharUnaVez();
-    return;
-  }
-}
-
-function volverAConsultar(){
-  if(!modoAIActivo)return;
-  mostrarCirculo(false);
-  escuchando=false;
-  procesandoVoz=false;
-  setBotonAI("listo");
-  estadoEl.innerText="● PICA CONSULTAR PARA PREGUNTAR";
-}
-
-function apagarAI(){
-  modoAIActivo=false;
-  escuchando=false;
-  esperandoVozKodular=false;
-  procesandoVoz=false;
-  mostrarCirculo(false);
-  setBotonAI("off");
-  estadoEl.classList.remove('escuchando');
-  try{if(recActual)recActual.stop();}catch(e){}
-  recActual=null;
-  try{speechSynthesis.cancel();}catch(e){}
-  if(window.AppInventor){try{window.AppInventor.setWebViewString("MODO_AI_OFF");}catch(e){}}
-}
-
-function abrirComoEnlace(grupo,mes,anio){
-  var enlace="grupo"+grupo+".html?mes="+mes+"&anio="+anio;
-  var a=document.createElement("a");
-  a.href=enlace;a.style.display="none";
-  document.body.appendChild(a);a.click();
-}
-
-function abrirCalendario(grupo,mes,anio){
-  grupo=grupo||1;mes=mes||0;anio=anio||0;
-  if(mes>0&&anio>0){abrirComoEnlace(grupo,mes,anio);return;}
-  abrirInicioComoEnlace();
-}
-
-function abrirInicioComoEnlace(){
-  var a=document.createElement("a");
-  a.href=URL_INICIO;a.style.display="none";
-  document.body.appendChild(a);a.click();
-  setTimeout(function(){try{window.location.href=URL_INICIO;}catch(e){}},500);
-}
-
+function setBotonAI(estado){estadoBotonAI=estado;btnAI.className="btn-luz estado-"+(estado==="off"?"activar":estado==="listo"?"consultar":"consultando");if(estado==="off"){txtAI.innerText="ACTIVAR MODO IA";btnAI.classList.remove('activo');}if(estado==="listo"){txtAI.innerText="CONSULTAR";btnAI.classList.add('activo');}if(estado==="consultando"){txtAI.innerText="CONSULTANDO...";btnAI.classList.add('activo');}}
+function manejarBotonAI(){if(estadoBotonAI==="off"){modoAIActivo=true;setBotonAI("listo");btnManual.classList.remove('activo');estadoEl.classList.add('escuchando');if(window.AppInventor){try{window.AppInventor.setWebViewString("MODO_AI_ON");}catch(e){}}hablarTTS("Modo LUZ IA activado, ingeniero Felipe. Pica CONSULTAR cuando quieras preguntar.",function(){volverAConsultar();});return;}if(estadoBotonAI==="listo"){setBotonAI("consultando");escucharUnaVez();return;}}
+function volverAConsultar(){if(!modoAIActivo)return;mostrarCirculo(false);escuchando=false;procesandoVoz=false;setBotonAI("listo");estadoEl.innerText="● PICA CONSULTAR PARA PREGUNTAR";}
+function apagarAI(){modoAIActivo=false;escuchando=false;esperandoVozKodular=false;procesandoVoz=false;mostrarCirculo(false);setBotonAI("off");estadoEl.classList.remove('escuchando');try{if(recActual)recActual.stop();}catch(e){}recActual=null;try{speechSynthesis.cancel();}catch(e){}if(window.AppInventor){try{window.AppInventor.setWebViewString("MODO_AI_OFF");}catch(e){}}}
+function abrirComoEnlace(grupo,mes,anio){var enlace="grupo"+grupo+".html?mes="+mes+"&anio="+anio;var a=document.createElement("a");a.href=enlace;a.style.display="none";document.body.appendChild(a);a.click();}
+function abrirCalendario(grupo,mes,anio){grupo=grupo||1;mes=mes||0;anio=anio||0;if(mes>0&&anio>0){abrirComoEnlace(grupo,mes,anio);return;}abrirInicioComoEnlace();}
+function abrirInicioComoEnlace(){var a=document.createElement("a");a.href="inicio.html";a.style.display="none";document.body.appendChild(a);a.click();setTimeout(function(){try{window.location.href="inicio.html";}catch(e){}},500);}
 function abrirInicio(){abrirInicioComoEnlace();}
-
-function activarManual(){
-  apagarAI();ocultarReporte();btnManual.classList.add('activo');
-  if(window.AppInventor){try{window.AppInventor.setWebViewString("MODO_MANUAL_ON");}catch(e){}}
-  reproducirAudio(AUDIO_MANUAL,"Modo manual activado, ingeniero Felipe.","● MODO MANUAL ACTIVADO",function(){abrirInicioComoEnlace();});
-  setTimeout(function(){abrirInicioComoEnlace();},1500);
-}
-
-function salirApp(){
-  apagarAI();btnSalir.classList.add('activo');
-  reproducirAudio(AUDIO_SALIDA,"Hasta luego ingeniero Felipe, LUZ se despide.","● LUZ SE DESPIDE",()=>{
-    if(window.AppInventor){try{window.AppInventor.setWebViewString("CERRAR_APP");}catch(e){}}
-    setTimeout(()=>{try{window.close();}catch(e){}},800);
-  });
-}
-
-function sinAcentos(s){
-  return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
-}
-
-function parseAnio(bajo){
-  let b=sinAcentos(bajo);
-  let m=b.match(/20\s?(\d{2})/);
-  if(m){let anio=parseInt("20"+m[1]);if(anio>=2024&&anio<=2035)return anio;}
-  if(b.includes("treinta y uno")||b.includes("dos mil treinta y uno"))return 2031;
-  if(b.includes("treinta"))return 2030;
-  if(b.includes("veintinueve")||b.includes("veinte nueve"))return 2029;
-  if(b.includes("veintiocho")||b.includes("veinte ocho"))return 2028;
-  if(b.includes("veintisiete")||b.includes("veinte siete"))return 2027;
-  if(b.includes("veintiseis")||b.includes("veinte seis"))return 2026;
-  if(b.includes("veinticinco")||b.includes("veinte cinco"))return 2025;
-  if(b.includes("veinticuatro")||b.includes("veinte cuatro"))return 2024;
-  let m2=b.match(/dos mil\s+(\d{1,2})/);
-  if(m2){let n=parseInt(m2[1]);if(n>=24&&n<=35)return 2000+n;}
-  return new Date().getFullYear();
-}
-
-function anioEnPalabrasCorto(anio){
-  let mapa={2024:"dos mil veinticuatro",2025:"dos mil veinticinco",2026:"dos mil veintiséis",2027:"dos mil veintisiete",2028:"dos mil veintiocho",2029:"dos mil veintinueve",2030:"dos mil treinta",2031:"dos mil treinta y uno"};
-  return mapa[anio]||String(anio);
-}
-
-function parseDiaTurno(bajo){
-  let b=sinAcentos(bajo);
-  let mNum=b.match(/\b(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/);
-  if(mNum)return parseInt(mNum[1]);
-  let mapa={"uno":1,"dos":2,"tres":3,"cuatro":4,"cinco":5,"seis":6,"siete":7,"ocho":8,"nueve":9,"diez":10,"once":11,"doce":12,"trece":13,"catorce":14,"quince":15,"dieciseis":16,"diecisiete":17,"dieciocho":18,"diecinueve":19,"veinte":20,"veintiuno":21,"veintidos":22,"veintitres":23,"veinticuatro":24,"veinticinco":25,"veintiseis":26,"veintisiete":27,"veintiocho":28,"veintinueve":29,"treinta":30,"treinta y uno":31,"primero":1};
-  if(b.includes("treinta y uno"))return 31;
-  for(let k in mapa){if(b.includes(k+" de "))return mapa[k];}
-  let m2=b.match(/\b(\d{1,2})\b/);
-  if(m2)return parseInt(m2[1]);
-  return 0;
-}
-
-function parseMesTurno(bajo){
-  let meses={"enero":1,"febrero":2,"marzo":3,"abril":4,"mayo":5,"junio":6,"julio":7,"agosto":8,"septiembre":9,"octubre":10,"noviembre":11,"diciembre":12};
-  let b=sinAcentos(bajo);
-  for(let m in meses){if(b.includes(m))return meses[m];}
-  return 0;
-}
-
-function parseGrupoResumen(bajo){
-  let b=sinAcentos(bajo);
-  if(b.includes("grupo 1")||b.includes("grupo uno"))return 1;
-  if(b.includes("grupo 2")||b.includes("grupo dos"))return 2;
-  if(b.includes("grupo 3")||b.includes("grupo tres"))return 3;
-  return 0;
-}
-
-function parseAnioInteligente(bajo){
-  let b=sinAcentos(bajo);
-  let m=b.match(/20\s?(\d{2})/);
-  if(m){let anio=parseInt("20"+m[1]);if(anio>=2024&&anio<=2035)return anio;}
-  if(b.includes("dos mil veintiocho"))return 2028;
-  if(b.includes("dos mil veintisiete"))return 2027;
-  if(b.includes("dos mil veintiseis"))return 2026;
-  if(b.includes("dos mil veinticinco"))return 2025;
-  if(b.includes("dos mil veintinueve"))return 2029;
-  if(b.includes("dos mil treinta"))return 2030;
-  return new Date().getFullYear();
-}
-
-function parseMesYAnio(bajo){
-  let b=sinAcentos(bajo);
-  let hoy=new Date();
-  let mes=parseMesTurno(b);
-  let anio=parseAnioInteligente(b);
-  if(b.includes("mes actual")||b.includes("este mes")||b.includes("mes en curso")){
-    mes=hoy.getMonth()+1;anio=hoy.getFullYear();return{mes:mes,anio:anio};
-  }
-  if(b.includes("mes anterior")||b.includes("mes pasado")){
-    let d=new Date(hoy.getFullYear(),hoy.getMonth()-1,1);
-    mes=d.getMonth()+1;anio=d.getFullYear();return{mes:mes,anio:anio};
-  }
-  if(b.includes("mes siguiente")||b.includes("mes que viene")||b.includes("proximo mes")||b.includes("mes posterior")||b.includes("siguiente mes")){
-    let d=new Date(hoy.getFullYear(),hoy.getMonth()+1,1);
-    mes=d.getMonth()+1;anio=d.getFullYear();return{mes:mes,anio:anio};
-  }
-  if(!mes){mes=hoy.getMonth()+1;}
-  return{mes:mes,anio:anio};
-}
-
-function extraerNombreTurno(bajo){
-  let b=sinAcentos(bajo);
-  if(b.includes("dona leticia")||b.includes("leticia"))return "doña leticia";
-  if(b.includes("enrique"))return "enrique";
-  if(b.includes("ricardo"))return "ricardo";
-  if(b.includes("ana")&&!b.includes("manana"))return "ana";
-  if(b.includes("ingeniero felipe")||b.includes("ing felipe")||b.includes("felipe")||/\byo\b/.test(b))return "felipe";
-  return "";
-}
-
-function calcularTurnoPorFecha(grupo,fechaObj){
-  let ancla=ANCLAS_TURNO[grupo];
-  if(!ancla)return "desconocido";
-  let f1=Date.UTC(ancla.getFullYear(),ancla.getMonth(),ancla.getDate());
-  let f2=Date.UTC(fechaObj.getFullYear(),fechaObj.getMonth(),fechaObj.getDate());
-  let diffDias=Math.floor((f2-f1)/86400000);
-  let idx=((diffDias%CICLO_TURNO.length)+CICLO_TURNO.length)%CICLO_TURNO.length;
-  return CICLO_TURNO[idx];
-}
-
-function esSoloMesYAnio(bajo){
-  let b=sinAcentos(bajo);
-  let pideReporte=b.includes("reporte")||b.includes("agendado")||b.includes("resumen")||b.includes("tiempos extra")||b.includes("tiempo extra")||b.includes("pendiente")||b.includes("detalle");
-  if(pideReporte)return false;
-  let mencionaMes=b.includes("mes")||Boolean(parseMesTurno(b));
-  let mencionaAnio=b.includes("anio")||b.includes("ano")||/20\s?\d{2}/.test(b);
-  return mencionaMes||mencionaAnio;
-}
-
-async function consultarReporteAppsScript(mes,anio,grupo){
-  let url=SCRIPT_URL+"?accion=reporte&mes="+encodeURIComponent(mes)+"&anio="+encodeURIComponent(anio);
-  if(grupo>0)url+="&grupo="+encodeURIComponent(grupo);
-  let resp=await fetch(url,{method:"GET"});
-  let textoRaw=await resp.text();
+function activarManual(){apagarAI();ocultarReporte();btnManual.classList.add('activo');if(window.AppInventor){try{window.AppInventor.setWebViewString("MODO_MANUAL_ON");}catch(e){}}reproducirAudio(AUDIO_MANUAL,"Modo manual activado, ingeniero Felipe.","● MODO MANUAL ACTIVADO",function(){abrirInicioComoEnlace();});setTimeout(function(){abrirInicioComoEnlace();},1500);}
+function salirApp(){apagarAI();btnSalir.classList.add('activo');reproducirAudio(AUDIO_SALIDA,"Hasta luego ingeniero Felipe, LUZ se despide.","● LUZ SE DESPIDE",()=>{if(window.AppInventor){try{window.AppInventor.setWebViewString("CERRAR_APP");}catch(e){}}setTimeout(()=>{try{window.close();}catch(e){}},800);});}
+function parseAnio(bajo){let m=bajo.match(/20\s?(\d{2})/);if(m){let anio=parseInt("20"+m[1]);if(anio>=2024&&anio<=2035)return anio;}if(bajo.includes("treinta y uno")||bajo.includes("dos mil treinta y uno"))return 2031;if(bajo.includes("treinta"))return 2030;if(bajo.includes("veintinueve")||bajo.includes("veinte nueve"))return 2029;if(bajo.includes("veintiocho")||bajo.includes("veinte ocho"))return 2028;if(bajo.includes("veintisiete")||bajo.includes("veinte siete"))return 2027;if(bajo.includes("veintiseis")||bajo.includes("veintiséis")||bajo.includes("veinte seis"))return 2026;if(bajo.includes("veinticinco")||bajo.includes("veinte cinco"))return 2025;if(bajo.includes("veinticuatro")||bajo.includes("veinte cuatro"))return 2024;let m2=bajo.match(/dos mil\s+(\d{1,2})/);if(m2){let n=parseInt(m2[1]);if(n>=24&&n<=35)return 2000+n;}return new Date().getFullYear();}
+function anioEnPalabrasCorto(anio){let mapa={2024:"dos mil veinticuatro",2025:"dos mil veinticinco",2026:"dos mil veintiséis",2027:"dos mil veintisiete",2028:"dos mil veintiocho",2029:"dos mil veintinueve",2030:"dos mil treinta",2031:"dos mil treinta y uno"};return mapa[anio]||String(anio);}
+function sinAcentos(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();}
+function parseDiaTurno(bajo){let mNum=bajo.match(/\b(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/);if(mNum)return parseInt(mNum[1]);let mapa={"uno":1,"dos":2,"tres":3,"cuatro":4,"cinco":5,"seis":6,"siete":7,"ocho":8,"nueve":9,"diez":10,"once":11,"doce":12,"trece":13,"catorce":14,"quince":15,"dieciseis":16,"diecisiete":17,"dieciocho":18,"diecinueve":19,"veinte":20,"veintiuno":21,"veintidos":22,"veintitres":23,"veinticuatro":24,"veinticinco":25,"veintiseis":26,"veintisiete":27,"veintiocho":28,"veintinueve":29,"treinta":30,"treinta y uno":31,"primero":1};let b=sinAcentos(bajo);if(b.includes("treinta y uno"))return 31;for(let k in mapa){if(b.includes(k+" de "))return mapa[k];}let m2=b.match(/\b(\d{1,2})\b/);if(m2)return parseInt(m2[1]);return 0;}
+function parseMesTurno(bajo){let meses={"enero":1,"febrero":2,"marzo":3,"abril":4,"mayo":5,"junio":6,"julio":7,"agosto":8,"septiembre":9,"octubre":10,"noviembre":11,"diciembre":12};let b=sinAcentos(bajo);for(let m in meses){if(b.includes(m))return meses[m];}return 0;}
+function parseGrupoResumen(bajo){let b=sinAcentos(bajo);if(b.includes("grupo 1")||b.includes("grupo uno"))return 1;if(b.includes("grupo 2")||b.includes("grupo dos"))return 2;if(b.includes("grupo 3")||b.includes("grupo tres"))return 3;return 0;}
+function parseAnioInteligente(bajo){let b=sinAcentos(bajo);let m=b.match(/20\s?(\d{2})/);if(m){let anio=parseInt("20"+m[1]);if(anio>=2024&&anio<=2035)return anio;}if(b.includes("dos mil veintiocho"))return 2028;if(b.includes("dos mil veintisiete"))return 2027;if(b.includes("dos mil veintiseis"))return 2026;if(b.includes("dos mil veinticinco"))return 2025;if(b.includes("dos mil veintinueve"))return 2029;if(b.includes("dos mil treinta"))return 2030;return new Date().getFullYear();}
+function parseMesYAnio(bajo){let b=sinAcentos(bajo);let hoy=new Date();let mes=parseMesTurno(b);let anio=parseAnioInteligente(b);if(b.includes("mes actual")||b.includes("este mes")||b.includes("mes en curso")){mes=hoy.getMonth()+1;anio=hoy.getFullYear();return{mes:mes,anio:anio};}if(b.includes("mes anterior")||b.includes("mes pasado")){let d=new Date(hoy.getFullYear(),hoy.getMonth()-1,1);mes=d.getMonth()+1;anio=d.getFullYear();return{mes:mes,anio:anio};}if(b.includes("mes siguiente")||b.includes("mes que viene")||b.includes("proximo mes")||b.includes("mes posterior")||b.includes("siguiente mes")){let d=new Date(hoy.getFullYear(),hoy.getMonth()+1,1);mes=d.getMonth()+1;anio=d.getFullYear();return{mes:mes,anio:anio};}if(!mes){mes=hoy.getMonth()+1;}return{mes:mes,anio:anio};}
+function extraerNombreTurno(bajo){let b=sinAcentos(bajo);if(b.includes("leticia"))return "doña leticia";if(b.includes("enrique"))return "enrique";if(b.includes("ricardo"))return "ricardo";if(b.includes("ana")&&!b.includes("mañana"))return "ana";if(b.includes("felipe"))return "felipe";if(b.includes("jose"))return "jose";if(b.includes("voy a tener")||b.includes("mi turno")||b.includes("que turno tengo"))return "yo";let m=b.match(/(?:va a tener|tiene|tener)\s+([a-z ]+?)\s+el\s+\d/);if(m){let nom=m[1].trim().replace(/\b(el|la|de|del|grupo|uno|dos|tres)\b/g,"").trim();if(nom)return nom;}return "";}
+function calcularTurnoPorFecha(grupo,dia,mes,anio){let ancla=ANCLAS_TURNO[grupo]||ANCLAS_TURNO[1];let fecha=new Date(anio,mes-1,dia);let diff=Math.floor((fecha-ancla)/(1000*60*60*24));let idx=diff%6;if(idx<0)idx+=6;return CICLO_TURNO[idx];}
+function turnoEnPalabras(turno){if(turno==="dia")return "día";if(turno==="noche")return "noche";return "descanso";}
+function parseSemana(bajo,mes,anio){let b=sinAcentos(bajo);let m=b.match(/semana\s*(\d)/);if(m)return parseInt(m[1]);if(b.includes("semana uno")||b.includes("primera semana"))return 1;if(b.includes("semana dos")||b.includes("segunda semana"))return 2;if(b.includes("semana tres")||b.includes("tercera semana"))return 3;if(b.includes("semana cuatro")||b.includes("cuarta semana"))return 4;if(b.includes("semana cinco")||b.includes("quinta semana"))return 5;
+// Si dices "mis turnos de la semana" sin numero, usa la semana actual
+if(b.includes("semana")){let hoy=new Date();if(mes===hoy.getMonth()+1&&anio===hoy.getFullYear()){return Math.ceil(hoy.getDate()/7);}return 1;}
+return 0;}
+// TEST 13: MISMA LOGICA QUE TURNO POR DIA - 1) Grupo que dices manda, 2) Si no, deduce por nombre, 3) Si no, Sheet
+async function resolverGrupo(nombreCrudo,grupoExplicito){
+  if(grupoExplicito) return grupoExplicito;
+  let buscado=sinAcentos(nombreCrudo);
+  if(MAPA_FIJO[buscado]) return MAPA_FIJO[buscado];
+  if(buscado==="yo") return 2;
   try{
-    let data=JSON.parse(textoRaw);
-    return {
-      resumen: data.resumen || data.mensaje || "Reporte consultado.",
-      detalle: data.detalle || data.html || ""
-    };
-  }catch(e){
-    return {
-      resumen: textoRaw || "Sin registros para el periodo solicitado.",
-      detalle: ""
-    };
-  }
-}
-
-async function procesarComandoVoz(transcripcion){
-  if(!transcripcion||procesandoVoz){volverAConsultar();return;}
-  procesandoVoz=true;
-  let b=sinAcentos(transcripcion);
-  let {mes,anio}=parseMesYAnio(b);
-  let nombreMes=NOMBRES_MES[mes]||"actual";
-  let anioHablar=anioEnPalabrasCorto(anio);
-
-  // 1. Prioridad: si pide mes y/o año sin pedir reporte ni lo agendado, NO muestra ni lee reporte
-  if(esSoloMesYAnio(b)){
-    ocultarReporte();
-    let msgPantalla="Mes: "+nombreMes.charAt(0).toUpperCase()+nombreMes.slice(1)+" "+anio;
-    let msgVoz="El mes es "+nombreMes+" del año "+anioHablar+", ingeniero Felipe.";
-    hablarReporte(msgVoz,msgPantalla,function(){volverAConsultar();});
-    return;
-  }
-
-  // 2. Si pide reporte o lo agendado, consulta el backend y muestra #miniReporte
-  if(b.includes("reporte")||b.includes("agendado")||b.includes("resumen")||b.includes("tiempos extra")||b.includes("tiempo extra")){
-    let grupo=parseGrupoResumen(b);
-    let nombrePersona=extraerNombreTurno(b);
-    if(!grupo&&nombrePersona&&MAPA_FIJO[nombrePersona])grupo=MAPA_FIJO[nombrePersona];
-    estadoEl.innerText="● CONSULTANDO REPORTE...";
-    try{
-      let rep=await consultarReporteAppsScript(mes,anio,grupo);
-      let html="<div class='resumen'><b>"+nombreMes.toUpperCase()+" "+anio+"</b>"+(grupo?" · Grupo "+grupo:"")+"<br>"+rep.resumen+"</div>";
-      if(rep.detalle)html+="<div class='detalle'>"+rep.detalle+"</div>";
-      mostrarReporte(html);
-      let vozRep="Reporte de "+nombreMes+" "+anioHablar+". "+rep.resumen.replace(/<[^>]*>/g," ");
-      hablarReporte(vozRep,nombreMes.charAt(0).toUpperCase()+nombreMes.slice(1)+" "+anio+": "+rep.resumen.replace(/<[^>]*>/g," "),function(){volverAConsultar();});
-    }catch(err){
-      hablarTTS("No pude consultar el reporte en este momento, ingeniero Felipe.",function(){volverAConsultar();});
+    if(!cacheMapaElementos){cacheMapaElementos={};}
+    for(let g=1;g<=3;g++){
+      try{
+        let r=await fetch(SCRIPT_URL+"?action=registros&tipo=elementos&grupo="+g+"&t="+Date.now());
+        let data=await r.json();let lista=data.registros||data.lista||[];
+        lista.forEach(function(el){
+          let crudo=(el.nombre||el.name||el[1]||el||"").toString();
+          crudo.split(/[,;\/\n\|]+/).forEach(function(p){
+            let nom=p.toUpperCase().trim();if(!nom||nom==="NOMBRE")return;
+            let key=sinAcentos(nom);
+            if(!cacheMapaElementos[key])cacheMapaElementos[key]=g;
+            let primer=key.split(" ")[0];
+            if(primer&&!cacheMapaElementos[primer])cacheMapaElementos[primer]=g;
+          });
+        });
+      }catch(e){}
     }
-    return;
-  }
-
-  // 3. Consulta de turno por fecha o nombre
-  if(b.includes("turno")||b.includes("descansa")||b.includes("trabaja")||b.includes("noche")||b.includes("dia")){
-    let nombre=extraerNombreTurno(b);
-    let grupo=parseGrupoResumen(b)||(nombre&&MAPA_FIJO[nombre])||2;
-    let dia=parseDiaTurno(b);
-    let hoy=new Date();
-    let fechaConsulta=new Date(anio,mes-1,dia>0?dia:hoy.getDate());
-    let turno=calcularTurnoPorFecha(grupo,fechaConsulta);
-    let quien=nombre?nombre.toUpperCase():("Grupo "+grupo);
-    let respTxt=quien+" tiene turno de "+turno+" el "+fechaConsulta.getDate()+" de "+nombreMes+" de "+anio+".";
-    let respVoz=quien+" tiene turno de "+turno+" el "+fechaConsulta.getDate()+" de "+nombreMes+" de "+anioHablar+".";
-    ocultarReporte();
-    hablarReporte(respVoz,respTxt,function(){volverAConsultar();});
-    return;
-  }
-
-  // 4. Respuesta general
-  ocultarReporte();
-  hablarTTS("Te escuché decir: "+transcripcion+". ¿Qué deseas consultar, ingeniero Felipe?",function(){volverAConsultar();});
+    if(cacheMapaElementos[buscado]) return cacheMapaElementos[buscado];
+    let primerBus=buscado.split(" ")[0];
+    if(cacheMapaElementos[primerBus]) return cacheMapaElementos[primerBus];
+  }catch(e){}
+  return 0;
 }
-
-function recibirVozDesdeKodular(textoVoz){
-  if(!textoVoz)return;
-  ultimoVozKodular=String(textoVoz);
-  esperandoVozKodular=false;
-  procesarComandoVoz(ultimoVozKodular);
-}
-
-function escucharUnaVez(){
-  if(!modoAIActivo){setBotonAI("off");return;}
+async function buscarGrupoDeElemento(nombreBuscado){return resolverGrupo(nombreBuscado,0);}
+async function consultarTurnoIndividual(dicho,bajo){let esYo=bajo.includes("voy a tener")||bajo.includes("voy tener")||bajo.includes("mi turno")||(bajo.includes("que turno")&&bajo.includes("yo"))||bajo.includes("que turno tengo");let nombreCrudo=esYo?"felipe":extraerNombreTurno(bajo);if(!nombreCrudo)nombreCrudo="felipe";let dia=parseDiaTurno(bajo);let mes=parseMesTurno(bajo);let anio=parseAnio(bajo);if(!dia||!mes){hablarTTS("¿De quién y qué día quieres saber el turno? Dime por ejemplo, ¿qué turno va a tener José el 15 de diciembre del 2027?",function(){volverAConsultar();});return true;}let grupoExplicito=parseGrupoResumen(bajo);let grupo=await resolverGrupo(nombreCrudo,grupoExplicito);if(!grupo){let nomTmp=nombreCrudo.charAt(0).toUpperCase()+nombreCrudo.slice(1);hablarTTS("¿De qué grupo es "+nomTmp+"? Dime por ejemplo, turno de "+nomTmp+" grupo 2 el "+dia+".",function(){volverAConsultar();});return true;}textoEl.innerText="Buscando turno de "+nombreCrudo+" el "+dia+" ...";let turno=calcularTurnoPorFecha(grupo,dia,mes,anio);let turnoPal=turnoEnPalabras(turno);let mesesNom=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];let grupoPal=GRUPO_PALABRA[grupo]||grupo;let nombreMostrar=esYo?"Ingeniero Felipe":(nombreCrudo.charAt(0).toUpperCase()+nombreCrudo.slice(1));if(nombreCrudo==="doña leticia")nombreMostrar="Doña Leticia";let fraseBase="";if(esYo){fraseBase="Ingeniero Felipe, actualmente te encuentras en Grupo "+grupoPal+", y el "+dia+" de "+mesesNom[mes-1]+" del "+anioEnPalabrasCorto(anio)+", tu turno va a ser de "+turnoPal;}else{fraseBase=nombreMostrar+", actualmente te encuentras en Grupo "+grupoPal+", y el "+dia+" de "+mesesNom[mes-1]+" del "+anioEnPalabrasCorto(anio)+", tu turno va a ser de "+turnoPal;}let extraTxt="";try{let iso=anio+"-"+String(mes).padStart(2,'0')+"-"+String(dia).padStart(2,'0');let r=await fetch(SCRIPT_URL+"?action=list&grupo="+encodeURIComponent("Calendario"+grupo)+"&t="+Date.now());let data=await r.json();if(data&&data.extras&&data.extras[iso]){let ex=data.extras[iso];let estado=(ex.pagado===true||ex.estado==="pagado")?"pagado":(iso<=new Date().toISOString().slice(0,10)?"pendiente de pago":"agendado");if(estado==="pagado")extraTxt=", y tienes un extra pagado ese día";else if(estado==="agendado")extraTxt=", y tienes un extra agendado ese día";else extraTxt=", y tienes un extra pendiente de pago ese día";}}catch(e){}let fraseFinal=fraseBase+extraTxt+", ingeniero Felipe.";hablarTTS(fraseFinal,function(){volverAConsultar();});return true;}
+async function consultarMesConCalendario(dicho,bajo){
   ocultarReporte();
+  try{localStorage.removeItem("LUZ_mes_pedido");}catch(e){}
+  let b=sinAcentos(bajo);
+  let {mes,anio}=parseMesYAnio(b);
+  let grupo=parseGrupoResumen(b);
+  if(!grupo){hablarTTS("¿De qué grupo? Dime por ejemplo, muéstrame el mes de diciembre grupo 1.",function(){volverAConsultar();});return true;}
+  let mesesNom=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  let grupoPal=GRUPO_PALABRA[grupo]||grupo;
+  let frase="Mes de "+mesesNom[mes-1]+" "+anio+", grupo "+grupoPal+".";
+  hablarTTS(frase,function(){abrirCalendario(grupo,mes,anio);});
+  return true;
+}
+// TEST 13 - SEMANA IGUAL QUE DIA, SIN EXTRAS, DEDUCE GRUPO
+async function consultarTurnosPorSemana(dicho,bajo){
+  let b=sinAcentos(bajo);
+  let {mes,anio}=parseMesYAnio(b);
+  let semana=parseSemana(b,mes,anio);
+  let mesesNom=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  let mesesNomCap=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+  // Si dices "mis turnos" o "turnos de la semana" sin nombre, eres tu = Felipe
+  let esYo=b.includes("mis turnos")||b.includes("mi semana")||b.includes("mis")||b.includes("yo")||b.includes("que turno tengo")||!extraerNombreTurno(b);
+  let nombreCrudo=esYo?"felipe":extraerNombreTurno(b);
+  if(!nombreCrudo) nombreCrudo="felipe";
+  if(!semana){hablarTTS("¿Qué semana? Dime por ejemplo, turnos de Enrique semana 1.",function(){volverAConsultar();});return true;}
+  let diasEnMes=new Date(anio,mes,0).getDate();
+  let totalSemanas=Math.ceil(diasEnMes/7);
+  if(semana>totalSemanas){
+    let fraseNo="Este mes solo trae "+totalSemanas+" semanas, ingeniero Felipe. No existe la semana "+semana+" de "+mesesNom[mes-1]+" "+anio+".";
+    hablarTTS(fraseNo,function(){volverAConsultar();});
+    return true;
+  }
+  let grupoExplicito=parseGrupoResumen(b);
+  let grupo=await resolverGrupo(nombreCrudo,grupoExplicito);
+  if(!grupo){
+    let nomTmp=nombreCrudo.charAt(0).toUpperCase()+nombreCrudo.slice(1);
+    hablarTTS("¿De qué grupo es "+nomTmp+"? Dime por ejemplo, turnos de "+nomTmp+" semana "+semana+" grupo 2.",function(){volverAConsultar();});
+    return true;
+  }
+  let grupoPal=GRUPO_PALABRA[grupo]||grupo;
+  let nombreMostrar=esYo?"Ingeniero Felipe":(nombreCrudo.charAt(0).toUpperCase()+nombreCrudo.slice(1));
+  if(nombreCrudo==="doña leticia")nombreMostrar="Doña Leticia";
+  let inicio=(semana-1)*7+1;
+  let fin=Math.min(semana*7,diasEnMes);
+  textoEl.innerText="Armando semana "+semana+" de "+nombreMostrar+"...";
+  let frase="Turnos de "+nombreMostrar+", semana "+semana+" de "+mesesNom[mes-1]+" "+anio+", grupo "+grupoPal+". Del "+inicio+" al "+fin+". Ahora el detalle: ";
+  let html="<div class='resumen'><b>📅 TURNOS SEMANA "+semana+" - "+mesesNomCap[mes-1].toUpperCase()+" "+anio+"</b><br>"+nombreMostrar+" | Grupo "+grupo+" | Del "+inicio+" al "+fin+" de "+mesesNom[mes-1]+"</div><div class='detalle'>";
+  for(let dia=inicio;dia<=fin;dia++){
+    let turno=calcularTurnoPorFecha(grupo,dia,mes,anio);
+    let turnoPal=turnoEnPalabras(turno);
+    frase+="El "+dia+", "+turnoPal+". ";
+    html+=dia+" de "+mesesNom[mes-1]+": "+turnoPal+".<br>";
+  }
+  html+="</div>";
+  mostrarReporte(html);
+  hablarReporte(frase,"Turnos semana "+semana+" de "+nombreMostrar+", "+mesesNom[mes-1]+" "+anio+". Revisa el cuadro verde.",function(){volverAConsultar();});
+  return true;
+}
+async function consultarReporteMensual(dicho,bajo){let b=sinAcentos(bajo);let {mes,anio}=parseMesYAnio(b);let grupo=parseGrupoResumen(b);if(!grupo){hablarTTS("¿De qué grupo quieres el reporte? Dime grupo 1, grupo 2 o grupo 3. Por ejemplo, reporte mensual grupo 1.",function(){volverAConsultar();});return true;}let mesesNom=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];let prefijo=anio+"-"+String(mes).padStart(2,'0');let grupoPal=GRUPO_PALABRA[grupo]||grupo;textoEl.innerText="Armando reporte mensual de "+mesesNom[mes-1]+" "+anio+" grupo "+grupo+"...";try{let r=await fetch(SCRIPT_URL+"?action=list&grupo="+encodeURIComponent("Calendario"+grupo)+"&t="+Date.now());let data=await r.json();let extras=(data&&data.extras)?data.extras:{};let lista=[];for(let iso in extras){if(iso.startsWith(prefijo))lista.push({iso:iso,ex:extras[iso]});}lista.sort((a,b)=>a.iso.localeCompare(b.iso));let hoyISO=new Date().toISOString().slice(0,10);let pagados=lista.filter(x=>x.ex.pagado===true||x.ex.estado==="pagado").length;let pendientes=lista.filter(x=>!(x.ex.pagado===true||x.ex.estado==="pagado")&&x.iso<=hoyISO).length;let agendados=lista.filter(x=>!(x.ex.pagado===true||x.ex.estado==="pagado")&&x.iso>hoyISO).length;let total=lista.length;if(total===0){let frase0="Reporte mensual de "+mesesNom[mes-1]+" del "+anioEnPalabrasCorto(anio)+", grupo "+grupoPal+": usted no tiene ningún tiempo extra.";let html0="<div class='resumen'><b>📋 REPORTE MENSUAL "+mesesNom[mes-1].toUpperCase()+" "+anio+" GRUPO "+grupo+"</b><br>Total: 0 | Pagados: 0 | Pendientes: 0 | Agendados: 0</div><div class='detalle'>Usted no tiene ningún tiempo extra.</div>";mostrarReporte(html0);hablarReporte(frase0,"Reporte mensual de "+mesesNom[mes-1]+" "+anio+", grupo "+grupo+". Sin tiempos extra.",function(){volverAConsultar();});return true;}let frase="Reporte mensual de "+mesesNom[mes-1]+" del "+anioEnPalabrasCorto(anio)+", grupo "+grupoPal+". Total general: "+total+" tiempos extra. ";frase+="Por filtro: "+pagados+" pagados, "+pendientes+" realizados pendientes de pago, "+agendados+" agendados. ";frase+="Ahora el detalle: ";let html="<div class='resumen'><b>📋 REPORTE MENSUAL "+mesesNom[mes-1].toUpperCase()+" "+anio+" GRUPO "+grupo+"</b><br>Total: "+total+" | Pagados: "+pagados+" | Pendientes: "+pendientes+" | Agendados: "+agendados+"</div><div class='detalle'>";lista.forEach(function(item,idx){let dia=parseInt(item.iso.split("-")[2]);let servicio=(item.ex.servicio||"sin servicio").toString();let turno=(item.ex.turno||"").toString().toLowerCase();if(turno==="dia")turno="día";let motivo=String(item.ex.motivo||item.ex.cantidad||"500").toUpperCase();let estado="agendado";if(item.ex.pagado===true||item.ex.estado==="pagado")estado="pagado";else if(item.iso<=hoyISO)estado="pendiente de pago";frase+=(idx+1)+". El "+dia+" de "+mesesNom[mes-1]+", servicio "+servicio+", turno "+turno+", "+motivo+", "+estado+". ";html+=(idx+1)+". El "+dia+" de "+mesesNom[mes-1]+", servicio "+servicio+", turno "+turno+", "+motivo+", "+estado+".<br>";});html+="</div>";mostrarReporte(html);hablarReporte(frase,"Reporte mensual de "+mesesNom[mes-1]+" "+anio+", grupo "+grupo+". Total: "+total+". Revisa el cuadro verde.",function(){volverAConsultar();});return true;}catch(e){hablarTTS("No pude cargar el reporte mensual, ingeniero Felipe.",function(){volverAConsultar();});return true;}}
+function procesarVoz(dicho){
+  if(procesandoVoz)return;
+  procesandoVoz=true;
+  mostrarCirculo(false);esperandoVozKodular=false;escuchando=false;
+  textoEl.innerText="Dijiste: "+dicho;
+  let bajo=String(dicho||"").toLowerCase();
+  if(bajo.includes("manual")){procesandoVoz=false;activarManual();return;}
+  if(bajo.includes("salir")||bajo.includes("cerrar")){procesandoVoz=false;salirApp();return;}
+  // TEST 13: Semana tambien si dices "mis turnos de la semana" sin la palabra semana + numero, o con "turnos" + "semana"
+  if(bajo.includes("semana")){consultarTurnosPorSemana(dicho,bajo);return;}
+  if(bajo.includes("reporte")){consultarReporteMensual(dicho,bajo);return;}
+  let mesesLista=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];let tieneMes=false;for(let mm of mesesLista){if(bajo.includes(mm))tieneMes=true;}let tieneMesPalabra=bajo.includes("mes");let tieneGrupo=bajo.includes("grupo 1")||bajo.includes("grupo uno")||bajo.includes("grupo 2")||bajo.includes("grupo dos")||bajo.includes("grupo 3")||bajo.includes("grupo tres");
+  if((tieneMes||tieneMesPalabra)&&tieneGrupo){consultarMesConCalendario(dicho,bajo);return;}
+  if(bajo.includes("turno")||bajo.includes("turnos")){consultarTurnoIndividual(dicho,bajo);return;}
   procesandoVoz=false;
-  escuchando=true;
-  setBotonAI("consultando");
-  estadoEl.innerText="● LUZ TE ESCUCHA...";
-  estadoEl.style.color="#22c55e";
-  estadoEl.classList.add('escuchando');
-  mostrarCirculo(true);
-
-  if(window.AppInventor){
-    esperandoVozKodular=true;
-    try{window.AppInventor.setWebViewString("ESCUCHAR_UNA_VEZ");}catch(e){}
-    setTimeout(function(){
-      if(esperandoVozKodular&&modoAIActivo){
-        esperandoVozKodular=false;
-        volverAConsultar();
-      }
-    },12000);
-    return;
-  }
-
-  var SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SpeechRec){
-    mostrarCirculo(false);
-    escuchando=false;
-    hablarTTS("El reconocimiento de voz no está disponible en este navegador, ingeniero Felipe.",function(){volverAConsultar();});
-    return;
-  }
-
-  try{if(recActual)recActual.stop();}catch(e){}
-  recActual=new SpeechRec();
-  recActual.lang="es-MX";
-  recActual.interimResults=false;
-  recActual.maxAlternatives=1;
-
-  recActual.onresult=function(ev){
-    mostrarCirculo(false);
-    escuchando=false;
-    let res=(ev.results&&ev.results[0]&&ev.results[0][0])?ev.results[0][0].transcript:"";
-    procesarComandoVoz(res);
-  };
-
-  recActual.onerror=function(){
-    mostrarCirculo(false);
-    escuchando=false;
-    volverAConsultar();
-  };
-
-  recActual.onend=function(){
-    mostrarCirculo(false);
-    escuchando=false;
-    if(!procesandoVoz&&modoAIActivo)volverAConsultar();
-  };
-
-  try{recActual.start();}catch(e){
-    mostrarCirculo(false);
-    escuchando=false;
-    volverAConsultar();
-  }
+  hablarTTS("No te entendí, ingeniero Felipe. Dime muéstrame el mes de diciembre grupo 1, turnos de Enrique semana 1, o reporte mensual grupo 1.",function(){volverAConsultar();});
 }
+function escucharUnaVez(){if(!modoAIActivo)return;escuchando=true;esperandoVozKodular=true;mostrarCirculo(true);estadoEl.innerText="● LUZ TE ESCUCHA";estadoEl.style.color="#22c55e";estadoEl.classList.add('escuchando');textoEl.innerText="Te estoy escuchando, ingeniero Felipe...";if(window.AppInventor){try{window.AppInventor.setWebViewString("ESCUCHAR");}catch(e){}return;}try{var Rec=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Rec)return;if(recActual){try{recActual.stop();}catch(e){}}recActual=new Rec();recActual.lang="es-MX";recActual.interimResults=false;recActual.onresult=function(ev){var txt=ev.results[0][0].transcript;procesarVoz(txt);};recActual.onerror=function(){volverAConsultar();};recActual.onend=function(){};recActual.start();}catch(e){volverAConsultar();}}
+function escuchar(){escucharUnaVez();}
+function recibirVozDesdeKodular(texto){if(!texto)return;if(texto===ultimoVozKodular)return;ultimoVozKodular=texto;procesarVoz(texto);}
 </script>
 </body>
 </html>
