@@ -31,7 +31,7 @@
 </style>
 </head>
 <body>
-  <div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ</h1><div id="texto">Hola ingeniero Felipe, ¿en qué te puedo ayudar?</div><div id="miniReporte"></div></div>
+  <div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ test 2</h1><div id="texto">Hola ingeniero Felipe, ¿en qué te puedo ayudar?</div><div id="miniReporte"></div></div>
   <div id="wrap"><canvas id="onda" width="1000" height="600"></canvas><div class="glow-center" id="nucleo"></div></div>
   <div class="controles"><button class="btn-luz" id="btnManual" onclick="activarManual()"> MODO MANUAL</button><button class="btn-luz" id="btnAI" onclick="activarAI()"><span class="mic-ico">🎤</span> <span id="txtAI">MODO LUZ IA</span></button></div>
   <div class="controles"><button class="btn-luz" id="btnSalir" onclick="salirApp()" style="padding:12px 22px; font-size:14px;">SALIR</button></div>
@@ -121,7 +121,6 @@ function activarAI(){
   modoAIActivo = true; btnAI.classList.add('activo'); btnManual.classList.remove('activo'); txtAI.innerText = "MODO LUZ IA"; estadoEl.classList.add('escuchando');
   if(window.AppInventor){ try{ window.AppInventor.setWebViewString("MODO_AI_ON"); }catch(e){} }
   var fraseAI = "Modo LUZ,.IA activado, ingeniero Felipe. ¿En qué le puedo ayudar hoy?";
-  // 👇 En App, hablarTTS manda HABLAR|, luego escuchar() mandará ESCUCHAR - Bro 👇
   setTimeout(function(){ hablarTTS(fraseAI, function(){ escuchar(); }); }, 400);
 }
 function salirApp(){ apagarAI(); btnSalir.classList.add('activo'); reproducirAudio(AUDIO_SALIDA, "Hasta luego ingeniero Felipe, LUZ se despide.", "● LUZ SE DESPIDE", ()=>{ if(window.AppInventor){ try{ window.AppInventor.setWebViewString("CERRAR_APP"); }catch(e){} } setTimeout(()=>{ try{ window.close(); }catch(e){} }, 800); }); }
@@ -144,7 +143,6 @@ function anioEnPalabrasCorto(anio){
   let mapa = {2024:"dos mil veinticuatro",2025:"dos mil veinticinco",2026:"dos mil veintiséis",2027:"dos mil veintisiete",2028:"dos mil veintiocho",2029:"dos mil veintinueve",2030:"dos mil treinta",2031:"dos mil treinta y uno"};
   return mapa[anio] || String(anio);
 }
-// 👇 PROCESAR VOZ - MISMO CÓDIGO PARA WEB Y APP - Bro 👇
 function procesarVoz(dicho){
   esperandoVozKodular = false; escuchando = false;
   textoEl.innerText = "Dijiste: "+dicho; let bajo = String(dicho||"").toLowerCase();
@@ -170,7 +168,13 @@ function procesarVoz(dicho){
       let fraseConsulta = "Consultando " + nombreMes + " " + anioEnPalabrasCorto(anio) + " del grupo " + grupoNum;
       if(window.AppInventor){
         try{ window.AppInventor.setWebViewString("HABLAR|" + fraseConsulta); }catch(e){}
-        setTimeout(function(){ try{ window.AppInventor.setWebViewString(mensaje); }catch(e){} setTimeout(function(){ if(modoAIActivo) escuchar(); }, 500); }, 2500);
+        setTimeout(function(){
+          try{ window.AppInventor.setWebViewString(mensaje); }catch(e){}
+          // Bro. CORREGIDO: ya NO mandamos ESCUCHAR aquí, Bro. Dejamos que navegue, Bro.
+          setTimeout(function(){
+            window.location.href = "grupo" + grupoNum + ".html?mes=" + mesNum + "&anio=" + anio;
+          }, 500);
+        }, 2500);
       } else {
         try{ speechSynthesis.cancel(); var voz = new SpeechSynthesisUtterance(fraseConsulta); voz.lang = "es-MX"; voz.onend = function(){ window.location.href = "grupo" + grupoNum + ".html?mes=" + mesNum + "&anio=" + anio; }; speechSynthesis.speak(voz); }catch(e){ window.location.href = "grupo" + grupoNum + ".html?mes=" + mesNum + "&anio=" + anio; }
       }
@@ -179,17 +183,14 @@ function procesarVoz(dicho){
   }
   hablarTTS("Te escuché: "+dicho, function(){ if(modoAIActivo) escuchar(); });
 }
-// 👇 ESTA LA LLAMA KODULAR CON RunJavaScript - Bro 👇
 function recibirVozDesdeKodular(dicho){
   if(!dicho) return;
-  // Si Kodular manda "VOZ|texto", quitamos el prefijo, Bro.
   if(String(dicho).indexOf("VOZ|") === 0) dicho = String(dicho).substring(4);
   if(dicho === ultimoVozKodular) return;
   ultimoVozKodular = dicho;
   procesarVoz(dicho);
 }
 window.recibirVozDesdeKodular = recibirVozDesdeKodular;
-// 👇 RESPALDO: SI KODULAR USA WebViewString = "VOZ|...", LO LEEMOS CADA 500ms - Bro 👇
 setInterval(function(){
   if(!esperandoVozKodular || !window.AppInventor) return;
   try{
@@ -205,14 +206,12 @@ setInterval(function(){
 }, 500);
 function escuchar(){
   if(!modoAIActivo) return; escuchando = true; hablando = false; estadoEl.innerText = "● ESCUCHÁNDOTE... HABLA"; estadoEl.style.color = "#06b6d4"; estadoEl.classList.add('escuchando'); textoEl.innerText = "Te estoy escuchando...";
-  // 👇 CAMINO 1 - APP: NO USES MIC DE WEB, PÍDELE A KODULAR - Bro 👇
   if(window.AppInventor){
     esperandoVozKodular = true; ultimoVozKodular = "";
     try{ window.AppInventor.setWebViewString("ESCUCHAR"); }catch(e){}
     textoEl.innerText = "Te estoy escuchando... (Mic de Kodular)";
     return;
   }
-  // 👇 CAMINO 2 - WEB: SÍ USA MIC DE CHROME - Bro 👇
   if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){ textoEl.innerText = "Tu navegador no tiene micrófono"; return; }
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition; const rec = new Rec(); rec.lang='es-MX'; rec.interimResults=false; recActual = rec; escuchando = true;
   rec.onresult = (e)=>{ let dicho = e.results[0][0].transcript; procesarVoz(dicho); };
