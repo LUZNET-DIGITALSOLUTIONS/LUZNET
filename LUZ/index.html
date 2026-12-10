@@ -31,7 +31,7 @@
 </style>
 </head>
 <body>
-  <div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ test 3</h1><div id="texto">Hola ingeniero Felipe, ¿en qué te puedo ayudar?</div><div id="miniReporte"></div></div>
+  <div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ test 4</h1><div id="texto">Hola ingeniero Felipe, ¿en qué te puedo ayudar?</div><div id="miniReporte"></div></div>
   <div id="wrap"><canvas id="onda" width="1000" height="600"></canvas><div class="glow-center" id="nucleo"></div></div>
   <div class="controles"><button class="btn-luz" id="btnManual" onclick="activarManual()"> MODO MANUAL</button><button class="btn-luz" id="btnAI" onclick="activarAI()"><span class="mic-ico">🎤</span> <span id="txtAI">MODO LUZ IA</span></button></div>
   <div class="controles"><button class="btn-luz" id="btnSalir" onclick="salirApp()" style="padding:12px 22px; font-size:14px;">SALIR</button></div>
@@ -143,43 +143,53 @@ function anioEnPalabrasCorto(anio){
   let mapa = {2024:"dos mil veinticuatro",2025:"dos mil veinticinco",2026:"dos mil veintiséis",2027:"dos mil veintisiete",2028:"dos mil veintiocho",2029:"dos mil veintinueve",2030:"dos mil treinta",2031:"dos mil treinta y uno"};
   return mapa[anio] || String(anio);
 }
+// Bro. NUEVO: abrir como <a href> según grupo, Bro.
+function abrirComoEnlace(grupo, mes, anio){
+  var enlace = "grupo" + grupo + ".html?mes=" + mes + "&anio=" + anio;
+  var a = document.createElement("a");
+  a.href = enlace;
+  a.style.display = "none";
+  document.body.appendChild(a);
+  a.click();
+}
 function procesarVoz(dicho){
   esperandoVozKodular = false; escuchando = false;
   textoEl.innerText = "Dijiste: "+dicho; let bajo = String(dicho||"").toLowerCase();
   if(bajo.includes("manual")){ activarManual(); return; }
   if(bajo.includes("salir") || bajo.includes("cerrar")){ salirApp(); return; }
-  if(bajo.includes("muestra") || bajo.includes("consulta") || bajo.includes("muestrame") || bajo.includes("muéstrame") || bajo.includes("dime") || bajo.includes("dame")){
-    let meses = {"enero":1,"febrero":2,"marzo":3,"abril":4,"mayo":5,"junio":6,"julio":7,"agosto":8,"septiembre":9,"octubre":10,"noviembre":11,"diciembre":12};
-    let mesNum = 0; let nombreMes = "";
-    for(let m in meses){ if(bajo.includes(m)){ mesNum = meses[m]; nombreMes = m; } }
-    let esMesActual = bajo.includes("mes actual") || bajo.includes("este mes") || bajo.includes("mes en curso") || bajo.includes("mes de ahora");
-    if(mesNum === 0 && esMesActual){
-      let hoy = new Date(); mesNum = hoy.getMonth() + 1; nombreMes = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][mesNum - 1];
-    }
-    let grupoNum = 0;
-    if(bajo.includes("grupo 1") || bajo.includes("grupo uno")) grupoNum = 1;
-    if(bajo.includes("grupo 2") || bajo.includes("grupo dos")) grupoNum = 2;
-    if(bajo.includes("grupo 3") || bajo.includes("grupo tres")) grupoNum = 3;
+  // Bro. TODAS LAS VARIABLES DE CONSULTA, Bro.
+  let meses = {"enero":1,"febrero":2,"marzo":3,"abril":4,"mayo":5,"junio":6,"julio":7,"agosto":8,"septiembre":9,"octubre":10,"noviembre":11,"diciembre":12};
+  let mesNum = 0; let nombreMes = "";
+  for(let m in meses){ if(bajo.includes(m)){ mesNum = meses[m]; nombreMes = m; } }
+  let esMesActual = bajo.includes("mes actual") || bajo.includes("este mes") || bajo.includes("mes en curso") || bajo.includes("mes de ahora");
+  if(mesNum === 0 && esMesActual){
+    let hoy = new Date(); mesNum = hoy.getMonth() + 1; nombreMes = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][mesNum - 1];
+  }
+  let grupoNum = 0;
+  if(bajo.includes("grupo 1") || bajo.includes("grupo uno")) grupoNum = 1;
+  if(bajo.includes("grupo 2") || bajo.includes("grupo dos")) grupoNum = 2;
+  if(bajo.includes("grupo 3") || bajo.includes("grupo tres")) grupoNum = 3;
+  // Bro. Si dice mes + grupo, aunque solo diga el mes, es consulta, Bro.
+  let palabrasConsulta = ["muestra","muestrame","muéstrame","pasame","pásame","consultame","consúltame","consulta","dime","dame","enseñame","enséñame","abre","quiero ver","ver","calendario"];
+  let esConsulta = false;
+  for(let p of palabrasConsulta){ if(bajo.includes(p)){ esConsulta = true; } }
+  // Bro. Solo el nombre del mes + grupo = también consulta, Bro. Ej: "diciembre grupo 2", Bro.
+  if(mesNum > 0 && grupoNum > 0) esConsulta = true;
+  if(esConsulta){
     if(mesNum > 0 && grupoNum > 0){
       let anio;
       if(esMesActual && !bajo.match(/20\d{2}/) && !bajo.includes("veint") && !bajo.includes("treinta")){ anio = new Date().getFullYear(); } else { anio = parseAnio(bajo); }
-      let mensaje = "CONSULTA|" + grupoNum + "|" + mesNum + "|" + anio;
       textoEl.innerText = "Consultando " + nombreMes + " " + anio + " del grupo " + grupoNum;
       let fraseConsulta = "Consultando " + nombreMes + " " + anioEnPalabrasCorto(anio) + " del grupo " + grupoNum;
       if(window.AppInventor){
         try{ window.AppInventor.setWebViewString("HABLAR|" + fraseConsulta); }catch(e){}
-        setTimeout(function(){
-          try{ window.AppInventor.setWebViewString(mensaje); }catch(e){}
-          // Bro. CORREGIDO TEST 2: ya NO mandamos ESCUCHAR, Bro. Y vamos con URL absoluta a luznet, Bro.
-          setTimeout(function(){
-            window.location.href = "https://luznet.com.mx/LUZ/grupo" + grupoNum + ".html?mes=" + mesNum + "&anio=" + anio;
-          }, 500);
-        }, 2500);
+        // Bro. Ya NO mandamos CONSULTA|, Bro. Solo hablamos y picamos el <a>, Bro.
+        setTimeout(function(){ abrirComoEnlace(grupoNum, mesNum, anio); }, 3000);
       } else {
-        try{ speechSynthesis.cancel(); var voz = new SpeechSynthesisUtterance(fraseConsulta); voz.lang = "es-MX"; voz.onend = function(){ window.location.href = "https://luznet.com.mx/LUZ/grupo" + grupoNum + ".html?mes=" + mesNum + "&anio=" + anio; }; speechSynthesis.speak(voz); }catch(e){ window.location.href = "https://luznet.com.mx/LUZ/grupo" + grupoNum + ".html?mes=" + mesNum + "&anio=" + anio; }
+        try{ speechSynthesis.cancel(); var voz = new SpeechSynthesisUtterance(fraseConsulta); voz.lang = "es-MX"; voz.onend = function(){ abrirComoEnlace(grupoNum, mesNum, anio); }; speechSynthesis.speak(voz); }catch(e){ abrirComoEnlace(grupoNum, mesNum, anio); }
       }
       return;
-    } else { hablarTTS("¿De qué grupo y qué mes quieres consultar?", function(){ if(modoAIActivo) escuchar(); }); return; }
+    } else if(mesNum > 0 || grupoNum > 0){ hablarTTS("¿De qué grupo y qué mes quieres consultar?", function(){ if(modoAIActivo) escuchar(); }); return; }
   }
   hablarTTS("Te escuché: "+dicho, function(){ if(modoAIActivo) escuchar(); });
 }
