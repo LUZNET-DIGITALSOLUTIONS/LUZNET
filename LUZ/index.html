@@ -31,7 +31,7 @@
 </style>
 </head>
 <body>
-  <div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ test 2</h1><div id="texto">Hola ingeniero Felipe, ¿en qué te puedo ayudar?</div><div id="miniReporte"></div></div>
+  <div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ test 3</h1><div id="texto">Hola ingeniero Felipe, ¿en qué te puedo ayudar?</div><div id="miniReporte"></div></div>
   <div id="wrap"><canvas id="onda" width="1000" height="600"></canvas><div class="glow-center" id="nucleo"></div></div>
   <div class="controles"><button class="btn-luz" id="btnManual" onclick="activarManual()"> MODO MANUAL</button><button class="btn-luz" id="btnAI" onclick="activarAI()"><span class="mic-ico">🎤</span> <span id="txtAI">MODO LUZ IA</span></button></div>
   <div class="controles"><button class="btn-luz" id="btnSalir" onclick="salirApp()" style="padding:12px 22px; font-size:14px;">SALIR</button></div>
@@ -170,13 +170,13 @@ function procesarVoz(dicho){
         try{ window.AppInventor.setWebViewString("HABLAR|" + fraseConsulta); }catch(e){}
         setTimeout(function(){
           try{ window.AppInventor.setWebViewString(mensaje); }catch(e){}
-          // Bro. CORREGIDO: ya NO mandamos ESCUCHAR aquí, Bro. Dejamos que navegue, Bro.
+          // Bro. CORREGIDO TEST 2: ya NO mandamos ESCUCHAR, Bro. Y vamos con URL absoluta a luznet, Bro.
           setTimeout(function(){
-            window.location.href = "grupo" + grupoNum + ".html?mes=" + mesNum + "&anio=" + anio;
+            window.location.href = "https://luznet.com.mx/LUZ/grupo" + grupoNum + ".html?mes=" + mesNum + "&anio=" + anio;
           }, 500);
         }, 2500);
       } else {
-        try{ speechSynthesis.cancel(); var voz = new SpeechSynthesisUtterance(fraseConsulta); voz.lang = "es-MX"; voz.onend = function(){ window.location.href = "grupo" + grupoNum + ".html?mes=" + mesNum + "&anio=" + anio; }; speechSynthesis.speak(voz); }catch(e){ window.location.href = "grupo" + grupoNum + ".html?mes=" + mesNum + "&anio=" + anio; }
+        try{ speechSynthesis.cancel(); var voz = new SpeechSynthesisUtterance(fraseConsulta); voz.lang = "es-MX"; voz.onend = function(){ window.location.href = "https://luznet.com.mx/LUZ/grupo" + grupoNum + ".html?mes=" + mesNum + "&anio=" + anio; }; speechSynthesis.speak(voz); }catch(e){ window.location.href = "https://luznet.com.mx/LUZ/grupo" + grupoNum + ".html?mes=" + mesNum + "&anio=" + anio; }
       }
       return;
     } else { hablarTTS("¿De qué grupo y qué mes quieres consultar?", function(){ if(modoAIActivo) escuchar(); }); return; }
