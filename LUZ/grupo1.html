@@ -1,227 +1,232 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<title>CALENDARIO INFINITO 2-2-2</title>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>LUZ PRO - Ingeniero Felipe</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{background: radial-gradient(ellipse at center, #0a0a25 0%, #050510 40%, #000000 100%);color:white; font-family:'Segoe UI', Arial, sans-serif;height:100vh; overflow:hidden; display:flex; flex-direction:column;align-items:center; justify-content:center;}
-  .top{ text-align:center; z-index:10; }
-  .logo{ font-size:11px; letter-spacing:8px; color:#a78bfa; opacity:.8; }
-  h1{font-size:52px; font-weight:900; letter-spacing:6px;background: linear-gradient(90deg,#6366f1,#ec4899,#f59e0b,#22c55e,#06b6d4);-webkit-background-clip:text; -webkit-text-fill-color:transparent;filter: drop-shadow(0 0 20px rgba(168,85,247,.8));margin:5px 0;}
-  #texto{ min-height:56px; font-size:17px; color:#e9d5ff; text-shadow:0 0 15px #a855f7; padding:0 20px; text-align:center; }
-  #miniReporte{ display:none; margin-top:10px; background:rgba(34,197,94,.15); border:1px solid #22c55e; padding:12px 14px; border-radius:14px; font-size:14px; max-width:360px; text-align:left; max-height:260px; overflow-y:auto; }
-  #miniReporte b{color:#fff;}
-  #miniReporte .resumen{border-bottom:1px solid rgba(34,197,94,.5); padding-bottom:8px; margin-bottom:8px;}
-  #miniReporte .detalle{line-height:1.5;}
-  #wrap{ position:relative; width:100%; max-width:520px; height:280px; }
-  canvas{ width:100%; height:100%; display:block; }
-  .glow-center{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);width:90px; height:90px; border-radius:50%;background: radial-gradient(circle, #fff 0%, #fde047 20%, #f97316 45%, transparent 70%);filter:blur(8px); opacity:.85; mix-blend-mode:screen; pointer-events:none; transition:all .2s;}
-  .controles{ display:flex; gap:12px; z-index:10; margin-top:8px; flex-wrap:wrap; justify-content:center; }
-  /* TEST 15 - BOTONES COMO ANTES, SIN ANIMACION */
-  .btn-luz{border:none; cursor:pointer; font-weight:800; color:white;padding:16px 22px; border-radius:50px; font-size:16px;background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c);box-shadow:0 0 30px #a855f7, inset 0 0 15px rgba(255,255,255,.3);transition: transform .1s, box-shadow .2s;display:flex; align-items:center; justify-content:center; gap:8px;}
-  .btn-luz:active{ transform:scale(.95); }
-  .btn-luz.activo{ box-shadow:0 0 40px #22c55e; outline:2px solid #22c55e; }
-  #btnAI.activo .mic-ico{display:inline-block;animation: micPulso 0.9s infinite ease-in-out;text-shadow:0 0 12px #fff;font-size:20px;}
-  @keyframes micPulso{ 0%,100%{transform:scale(1)} 50%{transform:scale(1.45)} }
-  #estado.escuchando{color:#22c55e !important;animation: estadoParpadeo 1s infinite;text-shadow:0 0 12px #22c55e;}
-  @keyframes estadoParpadeo{ 0%,100%{opacity:1} 50%{opacity:.4} }
-  #estado{ font-size:12px; letter-spacing:2px; color:#94a3b8; margin-top:12px; text-transform:uppercase; }
-  .barra{ width:220px; height:4px; background:#1e293b; border-radius:99px; overflow:hidden; margin-top:8px; }
-  #progreso{ height:100%; width:0%; background:linear-gradient(90deg,#6366f1,#ec4899,#f59e0b,#22c55e); transition:width .12s; }
-  .footer{ position:absolute; bottom:14px; font-size:11px; color:#475569; letter-spacing:2px; }
-  #micCirculo{ display:none; width:52px; height:52px; margin:8px auto; border-radius:50%; background:red; color:white; font-size:28px; text-align:center; line-height:52px; box-shadow:0 0 0 0 rgba(255,0,0,.7); animation: late 1s infinite; }
-  @keyframes late{ 0%{box-shadow:0 0 0 0 rgba(255,0,0,.7); transform:scale(1);} 70%{box-shadow:0 0 0 18px rgba(255,0,0,0); transform:scale(1.1);} 100%{box-shadow:0 0 0 0 rgba(255,0,0,0); transform:scale(1);} }
-  #btnAI{ transition: all .3s; }
-  #btnAI.estado-activar{ background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c); box-shadow:0 0 30px #a855f7, inset 0 0 15px rgba(255,255,255,.3); }
-  #btnAI.estado-consultar{ background: linear-gradient(90deg,#16a34a,#22c55e,#06b6d4,#2563eb); background-size:200% 200%; animation: fondoConsultar 3s infinite; box-shadow:0 0 30px #22c55e, 0 0 40px #2563eb, inset 0 0 15px rgba(255,255,255,.4); outline:2px solid #38bdf8; }
-  @keyframes fondoConsultar{ 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
-  #btnAI.estado-consultando{ background: linear-gradient(90deg,#dc2626,#ea580c,#f59e0b); background-size:200% 200%; animation: fondoConsultando 1s infinite, pulsoConsultando 0.9s infinite; box-shadow:0 0 40px #f97316, 0 0 60px #ef4444; outline:2px solid #fbbf24; }
-  @keyframes fondoConsultando{ 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
-  @keyframes pulsoConsultando{ 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
-  #btnAI.estado-consultando .mic-ico{ animation: micPulso 0.7s infinite; }
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Baloo 2',sans-serif; }
+html, body { margin:0; padding:0; width:100%; height:100%; height:100dvh; overflow:hidden; overscroll-behavior:none; }
+body { display:flex; align-items:center; justify-content:center; height:100%; height:100dvh; background:#000000; overflow:hidden; position:fixed; top:0; left:0; width:100%; touch-action:none; color:white; }
+#cosmos{ position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+.card { position:relative; z-index:10; width:100%; max-width:400px; height:100dvh; max-height:100dvh; min-height:0; text-align:center; border-radius:0; padding:6px 10px 6px; background: rgba(255,255,255,0.04); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); border:1px solid rgba(255,255,255,0.18); border-top:1px solid rgba(255,255,255,0.35); box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.25); overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; }
+.card > *{ position:relative; z-index:6; }
+.titulo { color:#e9d5ff; font-size:15px; text-transform:uppercase; margin:0; text-shadow:0 0 15px #a855f7; letter-spacing:2px; }
+.espectro-wrap{ width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; margin: 0 0 4px; }
+.barra{ width:270px; max-width:85vw; height:5px; background:#1e293b; border-radius:99px; overflow:hidden; }
+#progreso{ height:100%; width:0%; background:linear-gradient(90deg,#6366f1,#ec4899,#f59e0b,#22c55e); transition:width .12s; margin:0 auto; }
+#textoLuz{ font-size:11px; color:#e9d5ff; text-shadow:0 0 15px #a855f7; min-height:14px; margin-top:2px; padding:0 10px; text-align:center; }
+.calendario { background: rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.18); border-radius:14px; width:100%; padding:2px; overflow:hidden; flex-shrink:0; }
+table { border-collapse:collapse; width:100%; table-layout:fixed; font-weight:bold; }
+th, td { border:1px solid rgba(255,255,255,0.15); text-align:center; overflow:hidden; }
+th { background:rgba(255,255,255,0.12); color:white; padding:2px 1px; font-size:10px; white-space:nowrap; }
+td { background:rgba(255,255,255,0.85); color:black; font-size:7px; height:32px; min-height:32px; max-height:32px; cursor:pointer; padding:0; vertical-align:middle; line-height:1; }
+td .num { display:block; font-size:9px; line-height:1.1; }
+td .turno-txt { display:block; font-size:7px; line-height:1.1; white-space:nowrap; }
+td .extra-tag { display:block; font-size:6px; line-height:1.1; font-weight:700; white-space:nowrap; }
+td.vacio { background:rgba(255,255,255,0.25); border:1px solid rgba(255,255,255,0.15); cursor:default; }
+td.dia { background: rgba(255, 255, 255, 0.85) !important; color: black !important; }
+td.noche { background: rgba(137, 138, 142, 0.85) !important; color: white !important; }
+td.descanso { background: rgba(70, 70, 72, 0.85) !important; color: white !important; }
+td.extra { background: rgba(255, 215, 0, 0.95) !important; color: black !important; border: 2px solid gold !important; }
+td.extra-realizado { background: rgba(34, 197, 94, 0.95) !important; color: white !important; border: 2px solid #16a34a !important; }
+td.extra-pagado { background: rgba(37, 99, 235, 0.95) !important; color: white !important; border: 2px solid #1d4ed8 !important; }
+td.hoy { background: linear-gradient(135deg,#7c3aed,#db2777,#ea580c) !important; color:white !important; border:3px solid #fff !important; transform:scale(1.14); box-shadow: 0 0 18px rgba(219,39,119,.95), 0 6px 18px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.6), inset 0 -3px 0 rgba(0,0,0,.25) !important; position:relative; z-index:5; border-radius:10px; }
+td.hoy .num{ font-size:12px; text-shadow:0 1px 3px rgba(0,0,0,.5); }
+td.hoy .turno-txt{ color:#fff; }
+td.hoy-extra-agendado { background: linear-gradient(135deg,#7c3aed,#FFD700,#db2777,#ea580c) !important; border:3px solid #FFD700 !important; box-shadow: 0 0 20px rgba(255,215,0,.95), 0 6px 18px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.6) !important; }
+td.hoy-extra-pendiente { background: linear-gradient(135deg,#7c3aed,#22c55e,#db2777,#ea580c) !important; border:3px solid #22c55e !important; box-shadow: 0 0 20px rgba(34,197,94,.95), 0 6px 18px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.6) !important; }
+td.hoy-extra-pagado { background: linear-gradient(135deg,#7c3aed,#2563eb,#db2777,#ea580c) !important; border:3px solid #60a5fa !important; box-shadow: 0 0 20px rgba(37,99,235,.95), 0 6px 18px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.6) !important; }
+td .hoy-tag{ display:block; font-size:6px; background:#fff; color:#db2777; border-radius:99px; padding:0 3px; font-weight:900; margin:1px auto 0; width:fit-content; line-height:1.3; }
+.controles { display:flex; justify-content:space-between; gap:6px; margin-top:4px; }
+.btn { flex:1; background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c); color:white; border:1px solid rgba(255,255,255,0.35); border-top:1px solid rgba(255,255,255,0.65); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 25px rgba(0,0,0,0.35); border-radius:50px; padding:7px 4px; cursor:pointer; font-size:12px; text-decoration:none; font-weight:800; letter-spacing:1px; }
+.btn:active { transform:scale(.95); }
+.btn.hoy { border:1px solid rgba(255,255,255,0.35); }
+.btn.extra-btn { background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c) !important; color:white !important; border:1px solid rgba(255,255,255,0.35) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 10px 25px rgba(0,0,0,0.35) !important; font-weight:800 !important; }
+#nombreConsulta { line-height:1; font-size:18px; color:white; text-shadow:0 0 15px #a855f7; }
+#nombreConsulta span { display:block; }
+.modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); justify-content:center; align-items:center; z-index:99; }
+.modal-caja { background: rgba(255,255,255,0.08); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color:white; width:92%; max-width:340px; padding:18px 14px 14px; border-radius:28px; text-align:left; max-height:88vh; max-height:88dvh; overflow:visible; display:flex; flex-direction:column; touch-action:pan-y; border:1px solid rgba(255,255,255,0.22); border-top:1px solid rgba(255,255,255,0.45); box-shadow: 0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.25); position:relative; }
+#modalLista .modal-caja, #modalImagen .modal-caja { overflow:hidden; }
+.modal-caja::before{ content:""; position:absolute; top:0; left:10%; right:10%; height:1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent); }
+.modal-caja h3 { text-align:center; margin-bottom:12px; color:#e9d5ff; text-shadow:0 0 15px #a855f7; letter-spacing:1px; font-size:17px; text-transform:uppercase; flex:none; }
+.modal-caja label { font-size:13px; font-weight:700; color:#e9d5ff; letter-spacing:0.5px; display:block; margin-top:2px; }
+.modal-caja p { color:#e9d5ff; }
+#contenidoLista{ flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; touch-action:pan-y; -webkit-overflow-scrolling:touch; padding-right:2px; padding-bottom:6px; margin-bottom:8px; scrollbar-width:thin; scrollbar-color:#db2777 rgba(255,255,255,0.08); }
+#contenidoLista::-webkit-scrollbar{ width:6px; }
+#contenidoLista::-webkit-scrollbar-track{ background: rgba(255,255,255,0.08); border-radius:99px; }
+#contenidoLista::-webkit-scrollbar-thumb{ background: linear-gradient(180deg,#7c3aed,#db2777,#ea580c); border-radius:99px; border:1px solid rgba(255,255,255,0.35); box-shadow: 0 0 10px rgba(219,39,119,0.6); }
+.modal-botones-fijos{ flex:none; display:flex; flex-direction:column; }
+.lista-item { background: rgba(255,255,255,0.08); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border:1px solid rgba(255,255,255,0.22); border-left:2px solid rgba(255,255,255,0.65); border-radius:14px; padding:10px; margin-bottom:8px; font-size:14px; color:white; box-shadow: inset 0 1px 0 rgba(255,255,255,0.15); }
+.lista-item b { color:white; }
+.lista-item small { color:#c4b5fd; }
+.btn-modal { width:100%; flex:none; margin-bottom:8px; padding:11px 8px; font-size:14px; }
+.btn-modal-row { flex:1; padding:10px 4px; font-size:13px; }
+.btn-borrar{ width:auto; min-width:120px; padding:7px 18px; font-size:12px; margin:8px auto 0 auto; display:block; }
+.leyenda { display:flex; gap:5px; justify-content:center; margin-top:3px; font-size:9px; color:white; flex-wrap:wrap; }
+.leyenda span { padding:2px 6px; border-radius:10px; font-weight:bold; white-space:nowrap; }
+.logo{ font-size:11px; letter-spacing:6px; color:#a78bfa; opacity:.95; text-align:center; width:100%; }
+.luz-titulo{ font-size:11px; letter-spacing:6px; color:#a78bfa; opacity:.95; text-align:center; width:100%; margin-top:2px; padding-left:6px; }
+.cs-wrap{ position:relative; margin:5px 0 12px 0; }
+.cs-btn{ width:100%; padding:10px 12px; border-radius:14px; font-size:15px; text-align:left; display:flex; justify-content:space-between; align-items:center; cursor:pointer; background: rgba(0,0,0,0.35); color:white; border:1px solid rgba(255,255,255,0.35); border-top:1px solid rgba(255,255,255,0.6); }
+.cs-btn span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cs-btn b{ background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c); -webkit-background-clip: text; background-clip: text; color: transparent; font-size:20px; font-weight:900; line-height:1; transition: transform .2s; }
+.cs-wrap.abierto .cs-btn b{ transform: rotate(180deg); }
+.cs-wrap.abierto{ z-index:100; }
+.cs-lista{ display:none; position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:100; border-radius:16px; padding:6px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.25); background: #1e1b2e; max-height:200px; overflow-y:auto; overflow-x:hidden; touch-action:pan-y; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#db2777 rgba(255,255,255,0.08); }
+.cs-lista::-webkit-scrollbar{ width:6px; }
+.cs-lista::-webkit-scrollbar-track{ background: rgba(255,255,255,0.08); border-radius:99px; }
+.cs-lista::-webkit-scrollbar-thumb{ background: linear-gradient(180deg,#7c3aed,#db2777,#ea580c); border-radius:99px; border:1px solid rgba(255,255,255,0.35); }
+.cs-wrap.abierto .cs-lista{ display:block; }
+#cs-motivo .cs-lista{ top:auto; bottom:calc(100% + 4px); }
+.cs-opcion{ display:flex; justify-content:space-between; align-items:center; padding:13px 12px; font-size:16px; font-weight:700; cursor:pointer; border-radius:12px; border-bottom:1px solid rgba(255,255,255,0.12); color:white; touch-action:pan-y; }
+.cs-opcion:last-child{ border-bottom:none; }
+.cs-opcion:active{ background: rgba(124,58,237,0.25); }
+.cs-opcion .radio{ width:22px; height:22px; border:2px solid #888; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; }
+.cs-opcion.sel .radio{ border-color:#db2777; }
+.cs-opcion.sel .radio::after{ content:""; width:12px; height:12px; border-radius:50%; background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c); display:block; }
+.cs-opcion.placeholder{ opacity:0.55; font-weight:400; }
 </style>
 </head>
 <body>
-  <div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ TEST 15</h1><div id="texto">Hola ingeniero Felipe, ¿en qué te puedo ayudar?</div><div id="micCirculo">🎤</div><div id="miniReporte"></div></div>
-  <div id="wrap"><canvas id="onda" width="1000" height="600"></canvas><div class="glow-center" id="nucleo"></div></div>
-  <div class="controles"><button class="btn-luz" id="btnManual" onclick="activarManual()"> MODO MANUAL</button><button class="btn-luz estado-activar" id="btnAI" onclick="manejarBotonAI()"><span class="mic-ico">🎤</span> <span id="txtAI">ACTIVAR MODO IA</span></button></div>
-  <div class="controles"><button class="btn-luz" id="btnSalir" onclick="salirApp()" style="padding:12px 22px; font-size:14px;">SALIR</button></div>
-  <div id="estado">● LUZ EN ESPERA</div><div class="barra"><div id="progreso"></div></div><div class="footer">DISEÑADO PARA INGENIERO FELIPE • VERSIÓN PRO</div>
+<canvas id="cosmos"></canvas>
+<div class="card">
+<div class="logo">✦ ASISTENTE PERSONAL ✦</div>
+<div class="luz-titulo">✦ LUZ ✦</div>
+<div class="luz-titulo">✦ GRUPO 1 ✦</div>
+<div class="luz-titulo">✦ V1 ✦</div>
+<h1 id="nombreConsulta"></h1>
+<div class="titulo" id="titulo"></div>
+<div class="espectro-wrap"><div class="barra"><div id="progreso"></div></div><div id="textoLuz">Hola ingeniero Felipe, ¿qué extra guardamos hoy?</div></div>
+<div class="calendario" id="calendario"></div>
+<div class="leyenda"><span style="background:#FFD700; color:black;">🟡 AGENDADO</span><span style="background:#22c55e; color:white;">🟢 PENDIENTE DE PAGO</span><span style="background:#2563eb; color:white;">🔵 PAGADO</span></div>
+<div class="controles"><button class="btn" onclick="cambiarMes(-1)"> ANTERIOR ◀</button><button class="btn hoy" onclick="irHoy()">HOY</button><button class="btn" onclick="cambiarMes(1)">SIGUIENTE ▶</button></div>
+<div style="margin-top:4px; display:flex; gap:6px;"><button class="btn" onclick="irGrupos()" style="flex:1;">GRUPOS</button><button class="btn" onclick="irInicio()" style="flex:1;">INICIO</button></div>
+<div style="margin-top:4px; display:flex; gap:6px;"><button class="btn extra-btn" onclick="abrirLista()" style="flex:1;">⭐ VER TIEMPOS EXTRAS</button></div>
+</div>
+<div class="modal" id="modalGuardar"><div class="modal-caja"><h3 id="tituloModal">TIEMPO EXTRA</h3>
+<label>Servicio</label>
+<div class="cs-wrap" id="cs-servicio"><div class="cs-btn" onclick="toggleCS('cs-servicio')"><span id="cs-servicio-texto">Selecciona servicio...</span><b>▼</b></div><div class="cs-lista" id="cs-servicio-lista"></div></div>
+<input type="hidden" id="servicio" value="">
+<label>Turno del extra</label>
+<div class="cs-wrap" id="cs-turno"><div class="cs-btn" onclick="toggleCS('cs-turno')"><span id="cs-turno-texto">Selecciona turno...</span><b>▼</b></div><div class="cs-lista" id="cs-turno-lista"></div></div>
+<input type="hidden" id="turnoExtra" value="">
+<label>Motivo</label>
+<div class="cs-wrap" id="cs-motivo"><div class="cs-btn" onclick="toggleCS('cs-motivo')"><span id="cs-motivo-texto">Selecciona motivo...</span><b>▼</b></div><div class="cs-lista" id="cs-motivo-lista"></div></div>
+<input type="hidden" id="motivo" value="">
+<div style="display:flex; gap:8px; margin-top:6px;"><button class="btn btn-modal-row" onclick="guardarExtra()">GUARDAR</button><button class="btn btn-modal-row" onclick="borrarExtra()">BORRAR</button><button class="btn btn-modal-row" onclick="cerrarModal()">CERRAR</button></div></div></div>
+<div class="modal" id="modalPagado"><div class="modal-caja" style="text-align:center;"><h3 id="tituloPagado">EXTRA REALIZADO</h3><p id="textoPagado" style="font-size:14px; margin-bottom:12px;"></p><button class="btn btn-modal" onclick="marcarComoPagado()">🔵 SÍ, YA ME LO PAGARON</button><button class="btn btn-modal" onclick="regresarAPendiente()">🟢 TODAVÍA NO ME LO PAGAN</button><button class="btn btn-modal" onclick="editarExtraDesdePagado()">✏️ EDITAR DATOS DEL EXTRA</button><button class="btn btn-modal" onclick="cerrarModal()">CERRAR</button></div></div>
+<div class="modal" id="modalLista"><div class="modal-caja"><h3>⭐ TIEMPOS EXTRAS GUARDADOS</h3><div id="contenidoLista"></div><div class="modal-botones-fijos"><button class="btn btn-modal" onclick="descargarListaImagen()">📸 VER COMO IMAGEN</button><button class="btn btn-modal" onclick="borrarPagados()">✂️ CORTAR Y PEGAR PAGADOS (AZULES)</button><button class="btn btn-modal" onclick="verHistorial()">📚 VER HISTORIAL PAGADOS</button><button class="btn btn-modal" onclick="cerrarModal()">CERRAR</button></div></div></div>
+<div class="modal" id="modalImagen"><div class="modal-caja" style="text-align:center;"><h3>📸 TU LISTA COMO IMAGEN</h3><p style="font-size:13px; margin-bottom:10px;">Mantén presionada la imagen para guardarla o usa los botones:</p><img id="imgGenerada" style="width:100%; border:1px solid rgba(255,255,255,0.35); border-radius:14px;"><button class="btn btn-modal" onclick="descargarImagen()">⬇️ DESCARGAR IMAGEN POR CHROME</button><button class="btn btn-modal" onclick="compartirImagen()">📤 COMPARTIR IMAGEN A WHATSAPP</button><button class="btn btn-modal" onclick="cerrarImagenYVolverInicio()">⬅️ VOLVER A LA APP - DALE ATRÁS ◀</button></div></div>
 <script>
-const canvas=document.getElementById('onda');const ctx=canvas.getContext('2d');const nucleo=document.getElementById('nucleo');const textoEl=document.getElementById('texto');const estadoEl=document.getElementById('estado');const progresoEl=document.getElementById('progreso');const reporteEl=document.getElementById('miniReporte');const btnManual=document.getElementById('btnManual');const btnAI=document.getElementById('btnAI');const btnSalir=document.getElementById('btnSalir');const txtAI=document.getElementById('txtAI');
-const AUDIO_BIENVENIDA="https://dl.dropboxusercontent.com/scl/fi/a1k7eam106y8nxmrhwnkm/bienvenida.mp3?rlkey=62ye9fj8a9zulsal6fid01vht&st=8l82w2z9";const AUDIO_MANUAL="https://dl.dropboxusercontent.com/scl/fi/3dsyg2ioourwroc5cmbnc/modo-manual.mp3?rlkey=9fdiff8tae3reoflux8gizrit&st=tmjnm5fc";const AUDIO_SALIDA="https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
-const URL_INICIO="inicio.html";
+function toggleCS(id){var wrap=document.getElementById(id);var estaba=wrap.classList.contains('abierto');document.querySelectorAll('.cs-wrap').forEach(function(w){w.classList.remove('abierto');});if(!estaba)wrap.classList.add('abierto');}
+function cerrarTodosCS(){document.querySelectorAll('.cs-wrap').forEach(function(w){w.classList.remove('abierto');});}
+document.addEventListener('click',function(e){if(!e.target.closest('.cs-wrap'))cerrarTodosCS();});
+function setCS(idWrap,idTexto,idHidden,valor,etiqueta){document.getElementById(idHidden).value=valor;document.getElementById(idTexto).textContent=etiqueta;cerrarTodosCS();var lista=document.querySelectorAll('#'+idWrap+' .cs-opcion');lista.forEach(function(op){op.classList.toggle('sel',op.getAttribute('data-v')===valor);});}
+function pintarCS(idLista,opciones,idWrap,idTexto,idHidden,placeholder){var lista=document.getElementById(idLista);var html='<div class="cs-opcion placeholder" data-v="" onclick="setCS(\''+idWrap+'\',\''+idTexto+'\',\''+idHidden+'\',\'\',\''+placeholder+'\')"><span>'+placeholder+'</span><span class="radio"></span></div>';opciones.forEach(function(o){html+='<div class="cs-opcion" data-v="'+o.v+'" onclick="setCS(\''+idWrap+'\',\''+idTexto+'\',\''+idHidden+'\',\''+o.v+'\',\''+o.t+'\')"><span>'+o.t+'</span><span class="radio"></span></div>';});lista.innerHTML=html;}
+function initCSFijos(){pintarCS('cs-turno-lista',[{v:'dia',t:'DÍA ☀️'},{v:'noche',t:'NOCHE 🌙'}],'cs-turno','cs-turno-texto','turnoExtra','Selecciona turno...');pintarCS('cs-motivo-lista',[{v:'500',t:'500'},{v:'ARREGLO',t:'ARREGLO'},{v:'ADELANTO',t:'ADELANTO'}],'cs-motivo','cs-motivo-texto','motivo','Selecciona motivo...');}
+function asegurarMotivos(){pintarCS('cs-turno-lista',[{v:'dia',t:'DÍA ☀️'},{v:'noche',t:'NOCHE 🌙'}],'cs-turno','cs-turno-texto','turnoExtra','Selecciona turno...');pintarCS('cs-motivo-lista',[{v:'500',t:'500'},{v:'ARREGLO',t:'ARREGLO'},{v:'ADELANTO',t:'ADELANTO'}],'cs-motivo','cs-motivo-texto','motivo','Selecciona motivo...');}
+initCSFijos();
+</script>
+<script>
+const cCosmos=document.getElementById('cosmos');const xCosmos=cCosmos.getContext('2d');let W,H,polvo=[];
+function resizeCosmos(){W=cCosmos.width=window.innerWidth;H=cCosmos.height=window.innerHeight;}
+window.addEventListener('resize',resizeCosmos);resizeCosmos();
+let coloresPolvo=['#6366f1','#ec4899','#f59e0b','#22c55e','#06b6d4','#a78bfa','#ffffff'];
+for(let i=0;i<130;i++){polvo.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.5+0.4,vx:(Math.random()-0.5)*0.45,vy:(Math.random()-0.5)*0.45,color:coloresPolvo[Math.floor(Math.random()*coloresPolvo.length)],parpadeo:Math.random()*Math.PI*2});}
+function dibujarPolvo(){requestAnimationFrame(dibujarPolvo);xCosmos.clearRect(0,0,W,H);polvo.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.parpadeo+=0.05;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;let alpha=0.4+Math.abs(Math.sin(p.parpadeo))*0.6;xCosmos.beginPath();xCosmos.arc(p.x,p.y,p.r,0,Math.PI*2);xCosmos.fillStyle=p.color;xCosmos.globalAlpha=alpha;xCosmos.shadowColor=p.color;xCosmos.shadowBlur=10;xCosmos.fill();xCosmos.globalAlpha=1;xCosmos.shadowBlur=0;});}
+dibujarPolvo();
+</script>
+<script>
+const textoLuz=document.getElementById('textoLuz');const progresoEl=document.getElementById('progreso');let hablando=false;
+setInterval(function(){if(hablando){progresoEl.style.width=(30+Math.random()*70)+'%';}else{progresoEl.style.width='0%';}},120);
+function decirLuz(texto,ms){textoLuz.innerText=texto;hablando=true;setTimeout(function(){hablando=false;textoLuz.innerText="Hola ingeniero Felipe, ¿qué extra guardamos hoy?";},ms||2500);}
+function hablarTexto(frase){decirLuz(frase,3200);try{if(window.AppInventor){window.AppInventor.setWebViewString("HABLAR|"+frase);return;}}catch(e){}try{if('speechSynthesis' in window){speechSynthesis.cancel();var v=new SpeechSynthesisUtterance(frase);v.lang='es-MX';v.rate=1;v.pitch=1;v.onend=function(){hablando=false;};hablando=true;speechSynthesis.speak(v);}}catch(e){}}
+function anioEnPalabras(anio){anio=parseInt(anio);if(anio===2024)return "dos mil veinticuatro";if(anio===2025)return "dos mil veinticinco";if(anio===2026)return "dos mil veintiséis";if(anio===2027)return "dos mil veintisiete";if(anio===2028)return "dos mil veintiocho";if(anio===2029)return "dos mil veintinueve";if(anio===2030)return "dos mil treinta";if(anio===2031)return "dos mil treinta y uno";var resto=anio-2000;if(resto===0)return "dos mil";if(resto>0&&resto<10)return "dos mil "+["","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve"][resto];if(resto>=10&&resto<30)return "dos mil "+["diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte","veintiuno","veintidós","veintitrés","veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve"][resto-10];return "dos mil "+resto;}
+function diaEnPalabras(n){var d=["","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte","veintiuno","veintidós","veintitrés","veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve","treinta","treinta y uno"];return d[n]||String(n);}
+function fechaVoz(iso,conAnio){var dias=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];var meses=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];var p=String(iso).split("-");if(p.length<3)return iso;var anio=parseInt(p[0]),mes=parseInt(p[1]),dia=parseInt(p[2]);var fecha=new Date(anio,mes-1,dia);var txt=dias[fecha.getDay()]+" "+dia+" de "+meses[mes-1];if(conAnio){txt+=" de "+anioEnPalabras(anio);}return txt;}
+function fechaBonita(iso){return fechaVoz(iso,false);}
+function decirMesConVoz(){var mesesVoz=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];var nombreMes=mesesVoz[vista.getMonth()];var anio=vista.getFullYear();var frase="Mes de "+nombreMes+" de "+anioEnPalabras(anio);decirLuz(frase+", ingeniero Felipe...",2500);try{if(window.AppInventor){window.AppInventor.setWebViewString("HABLAR|"+frase);}}catch(e){}try{if('speechSynthesis' in window){speechSynthesis.cancel();var v=new SpeechSynthesisUtterance(frase);v.lang='es-MX';v.rate=1;v.pitch=1;v.onend=function(){hablando=false;};hablando=true;speechSynthesis.speak(v);}}catch(e){}}
+function hablarYIr(frase,urlDestino,codigoKodular){textoLuz.innerText=frase;hablando=true;progresoEl.style.width='60%';if(window.AppInventor){try{window.AppInventor.setWebViewString("HABLAR|"+frase);}catch(e){}}else{try{speechSynthesis.cancel();var v=new SpeechSynthesisUtterance(frase);v.lang='es-MX';v.rate=1;v.pitch=1;speechSynthesis.speak(v);}catch(e){}}setTimeout(function(){hablando=false;if(window.AppInventor){try{window.AppInventor.setWebViewString(codigoKodular+"|"+urlDestino);}catch(e){}}window.location.href=urlDestino;},1800);}
+</script>
+<script>
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzvr06FZ7vATePu_41HVRH_aUPigg-V8rUrU8ZK7yeAOxv72PO1X65nEb6EGlZ67mA/exec";
-const ANCLAS_TURNO={1:new Date(2026,0,4),2:new Date(2026,0,2),3:new Date(2026,0,6)};
-const CICLO_TURNO=["dia","dia","noche","noche","descanso","descanso"];
-const MAPA_FIJO={"felipe":2,"yo":2,"ing felipe":2,"enrique":1,"ana":1,"ricardo":3,"leticia":3,"doña leticia":3,"dona leticia":3,"doña":3};
-const GRUPO_PALABRA={1:"uno",2:"dos",3:"tres"};
-let cacheMapaElementos=null;
-let hablando=false,escuchando=false;let nivel=8,objetivo=8,t=0;let audioActual=null;let bienvenidaSonada=false;let recActual=null;let modoAIActivo=false;let esperandoVozKodular=false;let ultimoVozKodular="";
-let estadoBotonAI="off";
-let procesandoVoz=false;
-let particulas=[];for(let i=0;i<70;i++){particulas.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*3+0.5,vx:(Math.random()-0.5)*0.6,vy:(Math.random()-0.5)*0.6,color:['#6366f1','#ec4899','#f59e0b','#22c55e','#06b6d4'][Math.floor(Math.random()*5)]});}
-function dibujar(){requestAnimationFrame(dibujar);t+=0.06;ctx.clearRect(0,0,canvas.width,canvas.height);nivel+=(objetivo-nivel)*0.12;if(hablando){objetivo=55+Math.abs(Math.sin(t*2.5))*110+Math.random()*40;nucleo.style.width=(90+nivel)+'px';nucleo.style.height=(90+nivel)+'px';nucleo.style.opacity=1;progresoEl.style.width=(40+Math.random()*60)+'%';}else if(escuchando){objetivo=10+Math.sin(t)*4;nucleo.style.width='80px';nucleo.style.height='80px';nucleo.style.opacity=.45;progresoEl.style.width=(30+Math.random()*50)+'%';}else{objetivo=10+Math.sin(t)*4;nucleo.style.width='80px';nucleo.style.height='80px';nucleo.style.opacity=.45;progresoEl.style.width='0%';}particulas.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>canvas.width)p.vx*=-1;if(p.y<0||p.y>canvas.height)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.color;ctx.globalAlpha=.7;ctx.shadowColor=p.color;ctx.shadowBlur=12;ctx.fill();ctx.globalAlpha=1;ctx.shadowBlur=0;});let colores=[{c:'#6366f1',w:2.5,f:0.012,s:1.2},{c:'#ec4899',w:2,f:0.018,s:1.8},{c:'#f59e0b',w:3,f:0.009,s:0.9},{c:'#22c55e',w:2,f:0.015,s:1.5},{c:'#06b6d4',w:1.5,f:0.022,s:2.2}];colores.forEach((onda,idx)=>{ctx.beginPath();for(let x=0;x<=canvas.width;x+=4){let centroY=canvas.height/2;let envelope=Math.sin(Math.PI*x/canvas.width);let y=centroY+Math.sin(x*onda.f+t*onda.s+idx)*nivel*envelope*1.8+Math.sin(x*0.008-t*2+idx*1.5)*nivel*0.6*envelope;if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.strokeStyle=onda.c;ctx.lineWidth=onda.w;ctx.shadowColor=onda.c;ctx.shadowBlur=22;ctx.stroke();ctx.shadowBlur=0;});ctx.save();ctx.globalAlpha=.25;ctx.translate(0,canvas.height);ctx.scale(1,-0.55);ctx.drawImage(canvas,0,0);ctx.restore();}
-dibujar();
-function mostrarCirculo(si){var c=document.getElementById("micCirculo");if(c)c.style.display=si?"block":"none";}
-function reproducirAudio(url,texto,estadoTexto,alTerminar){if(audioActual){audioActual.pause();audioActual=null;}try{speechSynthesis.cancel();}catch(e){}textoEl.innerText=texto;estadoEl.innerText=estadoTexto;estadoEl.style.color="#f59e0b";estadoEl.classList.remove('escuchando');hablando=true;escuchando=false;mostrarCirculo(false);if(url&&!url.includes("XXXXXX")){audioActual=new Audio(url);audioActual.play().catch(()=>{hablando=false;if(alTerminar)alTerminar();});audioActual.onended=()=>{hablando=false;estadoEl.innerText="● LUZ TE ESCUCHA";estadoEl.style.color="#22c55e";if(alTerminar)alTerminar();};return;}if(window.AppInventor){try{window.AppInventor.setWebViewString("HABLAR|"+texto);}catch(e){}setTimeout(function(){hablando=false;if(alTerminar)alTerminar();},Math.min(8000,Math.max(2000,texto.length*70)));return;}let v=new SpeechSynthesisUtterance(texto);v.lang='es-MX';v.onend=()=>{hablando=false;if(alTerminar)alTerminar();};speechSynthesis.speak(v);}
-function hablarTTS(texto,alTerminar){if(audioActual){audioActual.pause();audioActual=null;}textoEl.innerText=texto;estadoEl.innerText="● MODO LUZ IA ACTIVADO";estadoEl.style.color="#22c55e";estadoEl.classList.remove('escuchando');hablando=true;escuchando=false;mostrarCirculo(false);if(window.AppInventor){try{window.AppInventor.setWebViewString("HABLAR|"+texto);}catch(e){}let tiempo=Math.min(12000,Math.max(2000,texto.length*70));setTimeout(function(){hablando=false;if(alTerminar)alTerminar();},tiempo);return;}try{speechSynthesis.cancel();var voz=new SpeechSynthesisUtterance(texto);voz.lang="es-MX";voz.rate=1;voz.onend=function(){hablando=false;if(alTerminar)alTerminar();};speechSynthesis.speak(voz);}catch(e){hablando=false;if(alTerminar)alTerminar();}}
-function hablarReporte(textoHablar,textoMostrar,alTerminar){if(audioActual){audioActual.pause();audioActual=null;}textoEl.innerText=textoMostrar;estadoEl.innerText="● MODO LUZ IA ACTIVADO";estadoEl.style.color="#22c55e";estadoEl.classList.remove('escuchando');hablando=true;escuchando=false;mostrarCirculo(false);if(window.AppInventor){try{window.AppInventor.setWebViewString("HABLAR|"+textoHablar);}catch(e){}let tiempo=Math.min(30000,Math.max(4000,textoHablar.length*70));setTimeout(function(){hablando=false;if(alTerminar)alTerminar();},tiempo);return;}try{speechSynthesis.cancel();var voz=new SpeechSynthesisUtterance(textoHablar);voz.lang="es-MX";voz.rate=1;voz.onend=function(){hablando=false;if(alTerminar)alTerminar();};speechSynthesis.speak(voz);}catch(e){hablando=false;if(alTerminar)alTerminar();}}
-function mostrarReporte(html,tiempo){reporteEl.innerHTML=html;reporteEl.style.display='block';if(tiempo){setTimeout(()=>{reporteEl.style.display='none';},tiempo);}}
-function ocultarReporte(){reporteEl.style.display='none';reporteEl.innerHTML='';}
-// TEST 15 - BIENVENIDA: ESPECTRO 2 SEG AL ABRIR, SIN TOCAR NADA
-function bienvenida(){
-  if(bienvenidaSonada) return;
-  bienvenidaSonada = true;
-  hablando = true;
-  objetivo = 120;
-  textoEl.innerText = "Hola ingeniero Felipe, bienvenido a LUZ.";
-  estadoEl.innerText = "● LUZ EN ESPERA";
-  if(audioActual){ try{audioActual.pause();}catch(e){} audioActual=null; }
-  try{ speechSynthesis.cancel(); }catch(e){}
-  try{
-    audioActual = new Audio(AUDIO_BIENVENIDA);
-    // NO apagamos el espectro si el audio falla, el espectro lo apaga el timer de 2 seg
-    audioActual.play().catch(()=>{});
-    audioActual.onended = ()=>{ hablando = false; objetivo = 8; };
-  }catch(e){}
-  // Apaga espectro SIEMPRE a los 2 segundos, aunque el audio siga o falle
-  setTimeout(()=>{ hablando = false; objetivo = 8; }, 2000);
-}
-window.addEventListener('load',()=>{ setTimeout(bienvenida, 300); });
-// Respaldo: si Kodular tarda en cargar, tambien intenta a los 800ms
-setTimeout(()=>{ if(!bienvenidaSonada) bienvenida(); }, 800);
-function setBotonAI(estado){estadoBotonAI=estado;btnAI.className="btn-luz estado-"+(estado==="off"?"activar":estado==="listo"?"consultar":"consultando");if(estado==="off"){txtAI.innerText="ACTIVAR MODO IA";btnAI.classList.remove('activo');}if(estado==="listo"){txtAI.innerText="CONSULTAR";btnAI.classList.add('activo');}if(estado==="consultando"){txtAI.innerText="CONSULTANDO...";btnAI.classList.add('activo');}}
-function manejarBotonAI(){if(estadoBotonAI==="off"){modoAIActivo=true;setBotonAI("listo");btnManual.classList.remove('activo');estadoEl.classList.add('escuchando');if(window.AppInventor){try{window.AppInventor.setWebViewString("MODO_AI_ON");}catch(e){}}hablarTTS("Modo LUZ IA activado, ingeniero Felipe. Pica CONSULTAR cuando quieras preguntar.",function(){volverAConsultar();});return;}if(estadoBotonAI==="listo"){setBotonAI("consultando");escucharUnaVez();return;}}
-function volverAConsultar(){if(!modoAIActivo)return;mostrarCirculo(false);escuchando=false;procesandoVoz=false;setBotonAI("listo");estadoEl.innerText="● PICA CONSULTAR PARA PREGUNTAR";}
-function apagarAI(){modoAIActivo=false;escuchando=false;esperandoVozKodular=false;procesandoVoz=false;mostrarCirculo(false);setBotonAI("off");estadoEl.classList.remove('escuchando');try{if(recActual)recActual.stop();}catch(e){}recActual=null;try{speechSynthesis.cancel();}catch(e){}if(window.AppInventor){try{window.AppInventor.setWebViewString("MODO_AI_OFF");}catch(e){}}}
-function abrirComoEnlace(grupo,mes,anio){var enlace="grupo"+grupo+".html?mes="+mes+"&anio="+anio;var a=document.createElement("a");a.href=enlace;a.style.display="none";document.body.appendChild(a);a.click();}
-function abrirCalendario(grupo,mes,anio){grupo=grupo||1;mes=mes||0;anio=anio||0;if(mes>0&&anio>0){abrirComoEnlace(grupo,mes,anio);return;}abrirInicioComoEnlace();}
-function abrirInicioComoEnlace(){var a=document.createElement("a");a.href="inicio.html";a.style.display="none";document.body.appendChild(a);a.click();setTimeout(function(){try{window.location.href="inicio.html";}catch(e){}},500);}
-function abrirInicio(){abrirInicioComoEnlace();}
-function activarManual(){apagarAI();ocultarReporte();btnManual.classList.add('activo');if(window.AppInventor){try{window.AppInventor.setWebViewString("MODO_MANUAL_ON");}catch(e){}}reproducirAudio(AUDIO_MANUAL,"Modo manual activado, ingeniero Felipe.","● MODO MANUAL ACTIVADO",function(){abrirInicioComoEnlace();});setTimeout(function(){abrirInicioComoEnlace();},1500);}
-function salirApp(){apagarAI();btnSalir.classList.add('activo');reproducirAudio(AUDIO_SALIDA,"Hasta luego ingeniero Felipe, LUZ se despide.","● LUZ SE DESPIDE",()=>{if(window.AppInventor){try{window.AppInventor.setWebViewString("CERRAR_APP");}catch(e){}}setTimeout(()=>{try{window.close();}catch(e){}},800);});}
-function parseAnio(bajo){let m=bajo.match(/20\s?(\d{2})/);if(m){let anio=parseInt("20"+m[1]);if(anio>=2024&&anio<=2035)return anio;}if(bajo.includes("treinta y uno")||bajo.includes("dos mil treinta y uno"))return 2031;if(bajo.includes("treinta"))return 2030;if(bajo.includes("veintinueve")||bajo.includes("veinte nueve"))return 2029;if(bajo.includes("veintiocho")||bajo.includes("veinte ocho"))return 2028;if(bajo.includes("veintisiete")||bajo.includes("veinte siete"))return 2027;if(bajo.includes("veintiseis")||bajo.includes("veintiséis")||bajo.includes("veinte seis"))return 2026;if(bajo.includes("veinticinco")||bajo.includes("veinte cinco"))return 2025;if(bajo.includes("veinticuatro")||bajo.includes("veinte cuatro"))return 2024;let m2=bajo.match(/dos mil\s+(\d{1,2})/);if(m2){let n=parseInt(m2[1]);if(n>=24&&n<=35)return 2000+n;}return new Date().getFullYear();}
-function anioEnPalabrasCorto(anio){let mapa={2024:"dos mil veinticuatro",2025:"dos mil veinticinco",2026:"dos mil veintiséis",2027:"dos mil veintisiete",2028:"dos mil veintiocho",2029:"dos mil veintinueve",2030:"dos mil treinta",2031:"dos mil treinta y uno"};return mapa[anio]||String(anio);}
-function sinAcentos(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();}
-function parseDiaTurno(bajo){let mNum=bajo.match(/\b(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/);if(mNum)return parseInt(mNum[1]);let mapa={"uno":1,"dos":2,"tres":3,"cuatro":4,"cinco":5,"seis":6,"siete":7,"ocho":8,"nueve":9,"diez":10,"once":11,"doce":12,"trece":13,"catorce":14,"quince":15,"dieciseis":16,"diecisiete":17,"dieciocho":18,"diecinueve":19,"veinte":20,"veintiuno":21,"veintidos":22,"veintitres":23,"veinticuatro":24,"veinticinco":25,"veintiseis":26,"veintisiete":27,"veintiocho":28,"veintinueve":29,"treinta":30,"treinta y uno":31,"primero":1};let b=sinAcentos(bajo);if(b.includes("treinta y uno"))return 31;for(let k in mapa){if(b.includes(k+" de "))return mapa[k];}let m2=b.match(/\b(\d{1,2})\b/);if(m2)return parseInt(m2[1]);return 0;}
-function parseMesTurno(bajo){let meses={"enero":1,"febrero":2,"marzo":3,"abril":4,"mayo":5,"junio":6,"julio":7,"agosto":8,"septiembre":9,"octubre":10,"noviembre":11,"diciembre":12};let b=sinAcentos(bajo);for(let m in meses){if(b.includes(m))return meses[m];}return 0;}
-function parseGrupoResumen(bajo){let b=sinAcentos(bajo);if(b.includes("grupo 1")||b.includes("grupo uno"))return 1;if(b.includes("grupo 2")||b.includes("grupo dos"))return 2;if(b.includes("grupo 3")||b.includes("grupo tres"))return 3;return 0;}
-function parseAnioInteligente(bajo){let b=sinAcentos(bajo);let m=b.match(/20\s?(\d{2})/);if(m){let anio=parseInt("20"+m[1]);if(anio>=2024&&anio<=2035)return anio;}if(b.includes("dos mil veintiocho"))return 2028;if(b.includes("dos mil veintisiete"))return 2027;if(b.includes("dos mil veintiseis"))return 2026;if(b.includes("dos mil veinticinco"))return 2025;if(b.includes("dos mil veintinueve"))return 2029;if(b.includes("dos mil treinta"))return 2030;return new Date().getFullYear();}
-function parseMesYAnio(bajo){let b=sinAcentos(bajo);let hoy=new Date();let mes=parseMesTurno(b);let anio=parseAnioInteligente(b);if(b.includes("mes actual")||b.includes("este mes")||b.includes("mes en curso")){mes=hoy.getMonth()+1;anio=hoy.getFullYear();return{mes:mes,anio:anio};}if(b.includes("mes anterior")||b.includes("mes pasado")){let d=new Date(hoy.getFullYear(),hoy.getMonth()-1,1);mes=d.getMonth()+1;anio=d.getFullYear();return{mes:mes,anio:anio};}if(b.includes("mes siguiente")||b.includes("mes que viene")||b.includes("proximo mes")||b.includes("mes posterior")||b.includes("siguiente mes")){let d=new Date(hoy.getFullYear(),hoy.getMonth()+1,1);mes=d.getMonth()+1;anio=d.getFullYear();return{mes:mes,anio:anio};}if(!mes){mes=hoy.getMonth()+1;}return{mes:mes,anio:anio};}
-function extraerNombreTurno(bajo){let b=sinAcentos(bajo);if(b.includes("leticia"))return "doña leticia";if(b.includes("enrique"))return "enrique";if(b.includes("ricardo"))return "ricardo";if(b.includes("ana")&&!b.includes("mañana"))return "ana";if(b.includes("felipe"))return "felipe";if(b.includes("jose"))return "jose";if(b.includes("voy a tener")||b.includes("mi turno")||b.includes("que turno tengo"))return "yo";let m=b.match(/(?:va a tener|tiene|tener)\s+([a-z ]+?)\s+el\s+\d/);if(m){let nom=m[1].trim().replace(/\b(el|la|de|del|grupo|uno|dos|tres)\b/g,"").trim();if(nom)return nom;}return "";}
-function calcularTurnoPorFecha(grupo,dia,mes,anio){let ancla=ANCLAS_TURNO[grupo]||ANCLAS_TURNO[1];let fecha=new Date(anio,mes-1,dia);let diff=Math.floor((fecha-ancla)/(1000*60*60*24));let idx=diff%6;if(idx<0)idx+=6;return CICLO_TURNO[idx];}
-function turnoEnPalabras(turno){if(turno==="dia")return "día";if(turno==="noche")return "noche";return "descanso";}
-function parseSemana(bajo,mes,anio){let b=sinAcentos(bajo);let m=b.match(/semana\s*(\d)/);if(m)return parseInt(m[1]);if(b.includes("semana uno")||b.includes("primera semana"))return 1;if(b.includes("semana dos")||b.includes("segunda semana"))return 2;if(b.includes("semana tres")||b.includes("tercera semana"))return 3;if(b.includes("semana cuatro")||b.includes("cuarta semana"))return 4;if(b.includes("semana cinco")||b.includes("quinta semana"))return 5;if(b.includes("semana")){let hoy=new Date();if(mes===hoy.getMonth()+1&&anio===hoy.getFullYear()){return Math.ceil(hoy.getDate()/7);}return 1;}return 0;}
-async function resolverGrupo(nombreCrudo,grupoExplicito){
-  if(grupoExplicito) return grupoExplicito;
-  let buscado=sinAcentos(nombreCrudo);
-  if(MAPA_FIJO[buscado]) return MAPA_FIJO[buscado];
-  if(buscado==="yo") return 2;
-  try{
-    if(!cacheMapaElementos){cacheMapaElementos={};}
-    for(let g=1;g<=3;g++){
-      try{
-        let r=await fetch(SCRIPT_URL+"?action=registros&tipo=elementos&grupo="+g+"&t="+Date.now());
-        let data=await r.json();let lista=data.registros||data.lista||[];
-        lista.forEach(function(el){
-          let crudo=(el.nombre||el.name||el[1]||el||"").toString();
-          crudo.split(/[,;\/\n\|]+/).forEach(function(p){
-            let nom=p.toUpperCase().trim();if(!nom||nom==="NOMBRE")return;
-            let key=sinAcentos(nom);
-            if(!cacheMapaElementos[key])cacheMapaElementos[key]=g;
-            let primer=key.split(" ")[0];
-            if(primer&&!cacheMapaElementos[primer])cacheMapaElementos[primer]=g;
-          });
-        });
-      }catch(e){}
-    }
-    if(cacheMapaElementos[buscado]) return cacheMapaElementos[buscado];
-    let primerBus=buscado.split(" ")[0];
-    if(cacheMapaElementos[primerBus]) return cacheMapaElementos[primerBus];
-  }catch(e){}
-  return 0;
-}
-async function buscarGrupoDeElemento(nombreBuscado){return resolverGrupo(nombreBuscado,0);}
-async function consultarTurnoIndividual(dicho,bajo){let esYo=bajo.includes("voy a tener")||bajo.includes("voy tener")||bajo.includes("mi turno")||(bajo.includes("que turno")&&bajo.includes("yo"))||bajo.includes("que turno tengo");let nombreCrudo=esYo?"felipe":extraerNombreTurno(bajo);if(!nombreCrudo)nombreCrudo="felipe";let dia=parseDiaTurno(bajo);let mes=parseMesTurno(bajo);let anio=parseAnio(bajo);if(!dia||!mes){hablarTTS("¿De quién y qué día quieres saber el turno? Dime por ejemplo, ¿qué turno va a tener José el 15 de diciembre del 2027?",function(){volverAConsultar();});return true;}let grupoExplicito=parseGrupoResumen(bajo);let grupo=await resolverGrupo(nombreCrudo,grupoExplicito);if(!grupo){let nomTmp=nombreCrudo.charAt(0).toUpperCase()+nombreCrudo.slice(1);hablarTTS("¿De qué grupo es "+nomTmp+"? Dime por ejemplo, turno de "+nomTmp+" grupo 2 el "+dia+".",function(){volverAConsultar();});return true;}textoEl.innerText="Buscando turno de "+nombreCrudo+" el "+dia+" ...";let turno=calcularTurnoPorFecha(grupo,dia,mes,anio);let turnoPal=turnoEnPalabras(turno);let mesesNom=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];let grupoPal=GRUPO_PALABRA[grupo]||grupo;let nombreMostrar=esYo?"Ingeniero Felipe":(nombreCrudo.charAt(0).toUpperCase()+nombreCrudo.slice(1));if(nombreCrudo==="doña leticia")nombreMostrar="Doña Leticia";let fraseBase="";if(esYo){fraseBase="Ingeniero Felipe, actualmente te encuentras en Grupo "+grupoPal+", y el "+dia+" de "+mesesNom[mes-1]+" del "+anioEnPalabrasCorto(anio)+", tu turno va a ser de "+turnoPal;}else{fraseBase=nombreMostrar+", actualmente te encuentras en Grupo "+grupoPal+", y el "+dia+" de "+mesesNom[mes-1]+" del "+anioEnPalabrasCorto(anio)+", tu turno va a ser de "+turnoPal;}let extraTxt="";try{let iso=anio+"-"+String(mes).padStart(2,'0')+"-"+String(dia).padStart(2,'0');let r=await fetch(SCRIPT_URL+"?action=list&grupo="+encodeURIComponent("Calendario"+grupo)+"&t="+Date.now());let data=await r.json();if(data&&data.extras&&data.extras[iso]){let ex=data.extras[iso];let estado=(ex.pagado===true||ex.estado==="pagado")?"pagado":(iso<=new Date().toISOString().slice(0,10)?"pendiente de pago":"agendado");if(estado==="pagado")extraTxt=", y tienes un extra pagado ese día";else if(estado==="agendado")extraTxt=", y tienes un extra agendado ese día";else extraTxt=", y tienes un extra pendiente de pago ese día";}}catch(e){}let fraseFinal=fraseBase+extraTxt+", ingeniero Felipe.";hablarTTS(fraseFinal,function(){volverAConsultar();});return true;}
-async function consultarMesConCalendario(dicho,bajo){
-  ocultarReporte();
-  try{localStorage.removeItem("LUZ_mes_pedido");}catch(e){}
-  let b=sinAcentos(bajo);
-  let {mes,anio}=parseMesYAnio(b);
-  let grupo=parseGrupoResumen(b);
-  if(!grupo){hablarTTS("¿De qué grupo? Dime por ejemplo, muéstrame el mes de diciembre grupo 1.",function(){volverAConsultar();});return true;}
-  let mesesNom=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-  let grupoPal=GRUPO_PALABRA[grupo]||grupo;
-  let frase="Mes de "+mesesNom[mes-1]+" "+anio+", grupo "+grupoPal+".";
-  hablarTTS(frase,function(){abrirCalendario(grupo,mes,anio);});
-  return true;
-}
-async function consultarTurnosPorSemana(dicho,bajo){
-  let b=sinAcentos(bajo);
-  let {mes,anio}=parseMesYAnio(b);
-  let semana=parseSemana(b,mes,anio);
-  let mesesNom=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-  let mesesNomCap=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
-  let esYo=b.includes("mis turnos")||b.includes("mi semana")||b.includes("mis")||b.includes("yo")||b.includes("que turno tengo")||!extraerNombreTurno(b);
-  let nombreCrudo=esYo?"felipe":extraerNombreTurno(b);
-  if(!nombreCrudo) nombreCrudo="felipe";
-  if(!semana){hablarTTS("¿Qué semana? Dime por ejemplo, turnos de Enrique semana 1.",function(){volverAConsultar();});return true;}
-  let diasEnMes=new Date(anio,mes,0).getDate();
-  let totalSemanas=Math.ceil(diasEnMes/7);
-  if(semana>totalSemanas){
-    let fraseNo="Este mes solo trae "+totalSemanas+" semanas, ingeniero Felipe. No existe la semana "+semana+" de "+mesesNom[mes-1]+" "+anio+".";
-    hablarTTS(fraseNo,function(){volverAConsultar();});
-    return true;
-  }
-  let grupoExplicito=parseGrupoResumen(b);
-  let grupo=await resolverGrupo(nombreCrudo,grupoExplicito);
-  if(!grupo){
-    let nomTmp=nombreCrudo.charAt(0).toUpperCase()+nombreCrudo.slice(1);
-    hablarTTS("¿De qué grupo es "+nomTmp+"? Dime por ejemplo, turnos de "+nomTmp+" semana "+semana+" grupo 2.",function(){volverAConsultar();});
-    return true;
-  }
-  let grupoPal=GRUPO_PALABRA[grupo]||grupo;
-  let nombreMostrar=esYo?"Ingeniero Felipe":(nombreCrudo.charAt(0).toUpperCase()+nombreCrudo.slice(1));
-  if(nombreCrudo==="doña leticia")nombreMostrar="Doña Leticia";
-  let inicio=(semana-1)*7+1;
-  let fin=Math.min(semana*7,diasEnMes);
-  textoEl.innerText="Armando semana "+semana+" de "+nombreMostrar+"...";
-  let frase="Turnos de "+nombreMostrar+", semana "+semana+" de "+mesesNom[mes-1]+" "+anio+", grupo "+grupoPal+". Del "+inicio+" al "+fin+". Ahora el detalle: ";
-  let html="<div class='resumen'><b>📅 TURNOS SEMANA "+semana+" - "+mesesNomCap[mes-1].toUpperCase()+" "+anio+"</b><br>"+nombreMostrar+" | Grupo "+grupo+" | Del "+inicio+" al "+fin+" de "+mesesNom[mes-1]+"</div><div class='detalle'>";
-  for(let dia=inicio;dia<=fin;dia++){
-    let turno=calcularTurnoPorFecha(grupo,dia,mes,anio);
-    let turnoPal=turnoEnPalabras(turno);
-    frase+="El "+dia+", "+turnoPal+". ";
-    html+=dia+" de "+mesesNom[mes-1]+": "+turnoPal+".<br>";
-  }
-  html+="</div>";
-  mostrarReporte(html);
-  hablarReporte(frase,"Turnos semana "+semana+" de "+nombreMostrar+", "+mesesNom[mes-1]+" "+anio+". Revisa el cuadro verde.",function(){volverAConsultar();});
-  return true;
-}
-async function consultarReporteMensual(dicho,bajo){let b=sinAcentos(bajo);let {mes,anio}=parseMesYAnio(b);let grupo=parseGrupoResumen(b);if(!grupo){hablarTTS("¿De qué grupo quieres el reporte? Dime grupo 1, grupo 2 o grupo 3. Por ejemplo, reporte mensual grupo 1.",function(){volverAConsultar();});return true;}let mesesNom=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];let prefijo=anio+"-"+String(mes).padStart(2,'0');let grupoPal=GRUPO_PALABRA[grupo]||grupo;textoEl.innerText="Armando reporte mensual de "+mesesNom[mes-1]+" "+anio+" grupo "+grupo+"...";try{let r=await fetch(SCRIPT_URL+"?action=list&grupo="+encodeURIComponent("Calendario"+grupo)+"&t="+Date.now());let data=await r.json();let extras=(data&&data.extras)?data.extras:{};let lista=[];for(let iso in extras){if(iso.startsWith(prefijo))lista.push({iso:iso,ex:extras[iso]});}lista.sort((a,b)=>a.iso.localeCompare(b.iso));let hoyISO=new Date().toISOString().slice(0,10);let pagados=lista.filter(x=>x.ex.pagado===true||x.ex.estado==="pagado").length;let pendientes=lista.filter(x=>!(x.ex.pagado===true||x.ex.estado==="pagado")&&x.iso<=hoyISO).length;let agendados=lista.filter(x=>!(x.ex.pagado===true||x.ex.estado==="pagado")&&x.iso>hoyISO).length;let total=lista.length;if(total===0){let frase0="Reporte mensual de "+mesesNom[mes-1]+" del "+anioEnPalabrasCorto(anio)+", grupo "+grupoPal+": usted no tiene ningún tiempo extra.";let html0="<div class='resumen'><b>📋 REPORTE MENSUAL "+mesesNom[mes-1].toUpperCase()+" "+anio+" GRUPO "+grupo+"</b><br>Total: 0 | Pagados: 0 | Pendientes: 0 | Agendados: 0</div><div class='detalle'>Usted no tiene ningún tiempo extra.</div>";mostrarReporte(html0);hablarReporte(frase0,"Reporte mensual de "+mesesNom[mes-1]+" "+anio+", grupo "+grupo+". Sin tiempos extra.",function(){volverAConsultar();});return true;}let frase="Reporte mensual de "+mesesNom[mes-1]+" del "+anioEnPalabrasCorto(anio)+", grupo "+grupoPal+". Total general: "+total+" tiempos extra. ";frase+="Por filtro: "+pagados+" pagados, "+pendientes+" realizados pendientes de pago, "+agendados+" agendados. ";frase+="Ahora el detalle: ";let html="<div class='resumen'><b>📋 REPORTE MENSUAL "+mesesNom[mes-1].toUpperCase()+" "+anio+" GRUPO "+grupo+"</b><br>Total: "+total+" | Pagados: "+pagados+" | Pendientes: "+pendientes+" | Agendados: "+agendados+"</div><div class='detalle'>";lista.forEach(function(item,idx){let dia=parseInt(item.iso.split("-")[2]);let servicio=(item.ex.servicio||"sin servicio").toString();let turno=(item.ex.turno||"").toString().toLowerCase();if(turno==="dia")turno="día";let motivo=String(item.ex.motivo||item.ex.cantidad||"500").toUpperCase();let estado="agendado";if(item.ex.pagado===true||item.ex.estado==="pagado")estado="pagado";else if(item.iso<=hoyISO)estado="pendiente de pago";frase+=(idx+1)+". El "+dia+" de "+mesesNom[mes-1]+", servicio "+servicio+", turno "+turno+", "+motivo+", "+estado+". ";html+=(idx+1)+". El "+dia+" de "+mesesNom[mes-1]+", servicio "+servicio+", turno "+turno+", "+motivo+", "+estado+".<br>";});html+="</div>";mostrarReporte(html);hablarReporte(frase,"Reporte mensual de "+mesesNom[mes-1]+" "+anio+", grupo "+grupo+". Total: "+total+". Revisa el cuadro verde.",function(){volverAConsultar();});return true;}catch(e){hablarTTS("No pude cargar el reporte mensual, ingeniero Felipe.",function(){volverAConsultar();});return true;}}
-function procesarVoz(dicho){
-  if(procesandoVoz)return;
-  procesandoVoz=true;
-  mostrarCirculo(false);esperandoVozKodular=false;escuchando=false;
-  textoEl.innerText="Dijiste: "+dicho;
-  let bajo=String(dicho||"").toLowerCase();
-  if(bajo.includes("manual")){procesandoVoz=false;activarManual();return;}
-  if(bajo.includes("salir")||bajo.includes("cerrar")){procesandoVoz=false;salirApp();return;}
-  if(bajo.includes("semana")){consultarTurnosPorSemana(dicho,bajo);return;}
-  if(bajo.includes("reporte")){consultarReporteMensual(dicho,bajo);return;}
-  let mesesLista=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];let tieneMes=false;for(let mm of mesesLista){if(bajo.includes(mm))tieneMes=true;}let tieneMesPalabra=bajo.includes("mes");let tieneGrupo=bajo.includes("grupo 1")||bajo.includes("grupo uno")||bajo.includes("grupo 2")||bajo.includes("grupo dos")||bajo.includes("grupo 3")||bajo.includes("grupo tres");
-  if((tieneMes||tieneMesPalabra)&&tieneGrupo){consultarMesConCalendario(dicho,bajo);return;}
-  if(bajo.includes("turno")||bajo.includes("turnos")){consultarTurnoIndividual(dicho,bajo);return;}
-  procesandoVoz=false;
-  hablarTTS("No te entendí, ingeniero Felipe. Dime muéstrame el mes de diciembre grupo 1, turnos de Enrique semana 1, o reporte mensual grupo 1.",function(){volverAConsultar();});
-}
-function escucharUnaVez(){if(!modoAIActivo)return;escuchando=true;esperandoVozKodular=true;mostrarCirculo(true);estadoEl.innerText="● LUZ TE ESCUCHA";estadoEl.style.color="#22c55e";estadoEl.classList.add('escuchando');textoEl.innerText="Te estoy escuchando, ingeniero Felipe...";if(window.AppInventor){try{window.AppInventor.setWebViewString("ESCUCHAR");}catch(e){}return;}try{var Rec=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Rec)return;if(recActual){try{recActual.stop();}catch(e){}}recActual=new Rec();recActual.lang="es-MX";recActual.interimResults=false;recActual.onresult=function(ev){var txt=ev.results[0][0].transcript;procesarVoz(txt);};recActual.onerror=function(){volverAConsultar();};recActual.onend=function(){};recActual.start();}catch(e){volverAConsultar();}}
-function escuchar(){escucharUnaVez();}
-function recibirVozDesdeKodular(texto){if(!texto)return;if(texto===ultimoVozKodular)return;ultimoVozKodular=texto;procesarVoz(texto);}
+const GRUPO="Calendario1";const GRUPO_HISTORIAL="Calendario1_Pagados";const GRUPO_SERVICIOS="1";const ANCLA=new Date(2026,0,4);const CICLO=["dia","dia","noche","noche","descanso","descanso"];
+let vista=new Date();let PARAMS_CONSULTA=new URLSearchParams(window.location.search);let MES_CONSULTA=parseInt(PARAMS_CONSULTA.get("mes"));let ANIO_CONSULTA=parseInt(PARAMS_CONSULTA.get("anio"));let MODO_VOZ=(PARAMS_CONSULTA.get("modo")||"COMPLETO").toUpperCase();let VIENE_DE_VOZ_MES=PARAMS_CONSULTA.get("voz")==="mes";let ES_CONSULTA=(MES_CONSULTA>=1&&MES_CONSULTA<=12);
+try{if(ES_CONSULTA){let anioFinal=(ANIO_CONSULTA>=2024&&ANIO_CONSULTA<=2035)?ANIO_CONSULTA:new Date().getFullYear();vista=new Date(anioFinal,MES_CONSULTA-1,1);}}catch(e){}
+let fechaSeleccionada="";let ultimaImagenURL="";let ultimaImagenBlob=null;let memoriaExtras={};let ultimoWebViewString="";let yaDijoHoy=false;let yaAnuncioConsulta=false;
+var URL_INICIO="index.html";var URL_GRUPOS="grupos.html";var URL_WEB_GRUPO1="https://luznet.com.mx/LUZ/grupo1.html?ver=imagen";
+const KEY_EXTRAS="1B_extras_"+GRUPO;const KEY_SERVICIOS="1B_servicios_"+GRUPO_SERVICIOS;const KEY_ELEMENTOS="1B_elementos_1";const KEY_HISTORIAL="1B_historial_"+GRUPO_HISTORIAL;const KEY_COLA="1B_cola_"+GRUPO;
+function leerCache(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}}
+function guardarCache(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function leerCola(){return leerCache(KEY_COLA)||[];}
+function guardarCola(c){guardarCache(KEY_COLA,c);}
+function encolar(accion){var c=leerCola();c.push(accion);guardarCola(c);}
+async function procesarCola(){var cola=leerCola();if(!cola.length)return;var resto=[];for(var i=0;i<cola.length;i++){try{await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",body:JSON.stringify(cola[i])});}catch(e){resto.push(cola[i]);}}guardarCola(resto);if(resto.length===0&&cola.length>0){cargarDeCloud();}}
+window.addEventListener("online",procesarCola);setInterval(procesarCola,30000);
+function pintarElementos(lista){var caja=document.getElementById("nombreConsulta");if(!lista||lista.length===0){caja.innerHTML="";return;}var unicos=[];lista.forEach(function(el){var crudo=(el.nombre||el.name||el[1]||el).toString();var partes=crudo.split(/[,;\/\n\|]+| Y | y | & | \+ /);partes.forEach(function(p){var nom=p.toUpperCase().trim();if(!nom)return;if(nom==="NOMBRE"||nom==="GRUPO"||nom==="FECHA")return;if(unicos.indexOf(nom)===-1)unicos.push(nom);});});caja.innerHTML=unicos.map(function(n){return "<span>"+n+"</span>";}).join("");}
+async function cargarElementos(){var cache=leerCache(KEY_ELEMENTOS);if(cache)pintarElementos(cache);try{var url=SCRIPT_URL+"?action=registros&tipo=elementos&grupo=1&t="+Date.now();var r=await fetch(url);var data=await r.json();var lista=data.registros||data.lista||[];if(lista&&lista.length){guardarCache(KEY_ELEMENTOS,lista);pintarElementos(lista);}}catch(e){}}
+function pintarServicios(lista){var unicos=[];lista.forEach(function(el){var nom=(el.nombre||el).toString().toUpperCase().trim();if(!nom)return;if(nom==="NOMBRE"||nom==="GRUPO"||nom==="FECHA")return;if(unicos.indexOf(nom)===-1)unicos.push(nom);});unicos.sort();var ops=unicos.map(function(n){return{v:n,t:n};});pintarCS('cs-servicio-lista',ops,'cs-servicio','cs-servicio-texto','servicio','Selecciona servicio...');if(unicos.length===0){pintarCS('cs-servicio-lista',[],'cs-servicio','cs-servicio-texto','servicio','No hay servicios, Bro');}}
+async function cargarServicios(){var cache=leerCache(KEY_SERVICIOS);if(cache&&cache.length)pintarServicios(cache);try{var url=SCRIPT_URL+"?action=registros&tipo=servicios&grupo="+GRUPO_SERVICIOS+"&t="+Date.now();var r=await fetch(url);var data=await r.json();var lista=data.registros||[];if(lista&&lista.length){guardarCache(KEY_SERVICIOS,lista);pintarServicios(lista);}else if(!cache){document.getElementById("cs-servicio-texto").textContent="No hay servicios, Bro";}}catch(e){if(!cache)document.getElementById("cs-servicio-texto").textContent="Sin WiFi, Bro";}}
+function getExtras(){return memoriaExtras;}
+function setExtras(obj,guardarEnNube=true){memoriaExtras=obj;const txt=JSON.stringify(obj);ultimoWebViewString=txt;guardarCache(KEY_EXTRAS,obj);try{if(window.AppInventor)window.AppInventor.setWebViewString(txt);}catch(e){}if(guardarEnNube&&SCRIPT_URL){syncACloud();}}
+function normalizarFecha(k){k=String(k).trim();if(k.length>=10&&k[4]==="-"){let y=parseInt(k.substring(0,4));if(y===2001)return "2026"+k.substring(4,10);return k.substring(0,10);}let d=new Date(k);if(!isNaN(d)){let y=d.getFullYear();if(y===2001)y=2026;return y+"-"+String(d.getMonth()+1).padStart(2,'0')+"-"+String(d.getDate()).padStart(2,'0');}return k.substring(0,10);}
+function hoyISO(){const h=new Date();return h.getFullYear()+"-"+String(h.getMonth()+1).padStart(2,'0')+"-"+String(h.getDate()).padStart(2,'0');}
+function esRealizado(iso){return iso<=hoyISO();}
+function getEstado(iso,extra){if(!extra)return "";if(extra.pagado===true||extra.estado==="pagado")return "pagado";if(esRealizado(iso))return "pendiente";return "agendado";}
+function textoEstado(iso,extra){const e=getEstado(iso,extra);if(e==="pagado")return "🔵 EXTRA PAGADO";if(e==="pendiente")return "🟢 PENDIENTE DE PAGO";return "🟡 EXTRA AGENDADO";}
+function colorEstado(iso,extra){const e=getEstado(iso,extra);if(e==="pagado")return "#2563eb";if(e==="pendiente")return "#22c55e";return "#FFD700";}
+function tipoMotivo(extra){var m=((extra&&(extra.motivo||extra.cantidad||extra.dato2))||"").toString().toUpperCase().trim();if(m==="ADELANTO")return "ADELANTO";if(m==="ARREGLO")return "ARREGLO";return "EXTRA";}
+function fraseEstadoVoz(iso,extra){var e=getEstado(iso,extra);if(e==="pagado")return "pagado";if(e==="agendado")return "agendado";var t=tipoMotivo(extra);if(t==="ADELANTO")return "adelanto de turno";if(t==="ARREGLO")return "arreglo";var mm=((extra&&(extra.motivo||extra.cantidad||extra.dato2))||"").toString().toUpperCase().trim();if(mm==="500"||mm==="50")return "registrado, pendiente de pago, motivo quinientos";return "registrado, pendiente de pago";}
+function turnoVoz(turno){var t=(turno||"").toString().toLowerCase().trim();if(t==="noche")return "turno de noche";if(t==="dia"||t==="día")return "turno de día";return "turno "+turno;}
+function motivoVoz(motivo){var m=(motivo||"").toString().toUpperCase().trim();if(m==="ARREGLO")return ", motivo arreglo";if(m==="ADELANTO")return ", motivo adelanto";if(m==="500"||m==="50")return ", motivo quinientos";if(m)return ", motivo "+m.toLowerCase();return "";}
+function motivoVozRegistro(motivo){var m=(motivo||"").toString().toUpperCase().trim();if(m==="500"||m==="50"||m==="")return "";if(m==="ARREGLO")return ", motivo arreglo";if(m==="ADELANTO")return ", motivo adelanto";return "";}
+function detalleVoz(iso,extra){var t=tipoMotivo(extra);var base="El "+fechaVoz(iso,false)+", servicio "+(extra.servicio||"")+", "+turnoVoz(extra.turno);if(getEstado(iso,extra)==="pagado")return base+motivoVoz(extra.motivo||extra.cantidad)+", pagado";if(getEstado(iso,extra)==="agendado")return base+motivoVoz(extra.motivo||extra.cantidad)+", agendado";if(t==="ADELANTO")return base+", motivo adelanto";if(t==="ARREGLO")return base+", motivo arreglo";var mm=((extra&&(extra.motivo||extra.cantidad))||"").toString().toUpperCase().trim();if(mm==="500"||mm==="50")return base+", motivo quinientos, registrado, pendiente de pago";return base+", registrado, pendiente de pago";}
+function resumenVoz(extras){var keys=Object.keys(extras);var ag=0,reg=0,pag=0,ade=0,arr=0;keys.forEach(function(k){var e=getEstado(k,extras[k]);if(e==="agendado")ag++;else if(e==="pagado")pag++;else{var t=tipoMotivo(extras[k]);if(t==="ADELANTO")ade++;else if(t==="ARREGLO")arr++;else reg++;}});var partes=[];if(ag>0)partes.push(ag+" agendado"+(ag>1?"s":""));if(reg>0)partes.push(reg+" registrado"+(reg>1?"s":"")+" pendiente de pago");if(ade>0)partes.push(ade+" adelanto"+(ade>1?"s":"")+" de turno");if(arr>0)partes.push(arr+" arreglo"+(arr>1?"s":""));if(pag>0)partes.push(pag+" pagado"+(pag>1?"s":""));if(partes.length===0)return "Usted no tiene tiempos extras registrados.";if(partes.length===1)return "Usted tiene "+partes[0]+".";if(partes.length===2)return "Usted tiene "+partes[0]+" y "+partes[1]+".";var ultimo=partes.pop();return "Usted tiene "+partes.join(", ")+" y "+ultimo+".";}
+function hablarListaUnoPorUno(extras){var keys=Object.keys(extras).sort();if(keys.length===0){hablarTexto("Consulta realizada, ingeniero Felipe. Usted no tiene tiempos extras registrados.");return;}var ordinales=["Primero","Segundo","Tercero","Cuarto","Quinto","Sexto","Séptimo","Octavo","Noveno","Décimo","Undécimo","Duodécimo","Decimotercero","Decimocuarto","Decimoquinto","Decimosexto","Decimoséptimo","Decimoctavo","Decimonoveno","Vigésimo"];var frase="Consulta realizada, ingeniero Felipe. "+resumenVoz(extras)+" Detalle, uno por uno: ";keys.forEach(function(k,i){var ord=ordinales[i]||("Extra número "+(i+1));frase+=ord+": "+detalleVoz(k,extras[k])+". ";});hablarTexto(frase);}
+function filtrarPorConsulta(extras){if(!ES_CONSULTA)return extras;let anioF=(ANIO_CONSULTA>=2024&&ANIO_CONSULTA<=2035)?ANIO_CONSULTA:vista.getFullYear();let pref=anioF+"-"+String(MES_CONSULTA).padStart(2,'0');let out={};Object.keys(extras).forEach(k=>{if(String(k).startsWith(pref))out[k]=extras[k];});return out;}
+function anunciarConsulta(){if(VIENE_DE_VOZ_MES)return;if(!ES_CONSULTA||yaAnuncioConsulta)return;yaAnuncioConsulta=true;var hoy=new Date();var esMesActualReal=(vista.getMonth()===hoy.getMonth()&&vista.getFullYear()===hoy.getFullYear());if(MODO_VOZ==="CORTO"&&esMesActualReal){var mesesCorto=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];hablarTexto("Estamos en "+mesesCorto[vista.getMonth()]+" de "+anioEnPalabras(vista.getFullYear())+", ingeniero Felipe.");return;}let filtrados=filtrarPorConsulta(getExtras());if(Object.keys(filtrados).length===0){hablarTexto("Consulta realizada, ingeniero Felipe. Usted no tiene tiempos extras en "+["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][vista.getMonth()]+" de "+vista.getFullYear()+".");}else{hablarListaUnoPorUno(filtrados);}}
+function cargarDatos(txt){try{if(!txt||txt===""||txt==="{}"){var c=leerCache(KEY_EXTRAS);memoriaExtras=c||{};}else{let obj=JSON.parse(txt);let limpios={};for(let k in obj)limpios[normalizarFecha(k)]=obj[k];memoriaExtras=limpios;guardarCache(KEY_EXTRAS,limpios);}ultimoWebViewString=JSON.stringify(memoriaExtras);render();}catch(e){}}
+async function cargarDeCloud(){var cache=leerCache(KEY_EXTRAS);if(cache){memoriaExtras=cache;ultimoWebViewString=JSON.stringify(cache);render();}if(!SCRIPT_URL){if(ES_CONSULTA)setTimeout(anunciarConsulta,800);return;}try{const r=await fetch(SCRIPT_URL+"?action=list&grupo="+encodeURIComponent(GRUPO));const data=await r.json();if(data&&data.extras){let limpios={};for(let k in data.extras)limpios[normalizarFecha(k)]=data.extras[k];if(leerCola().length===0){memoriaExtras=limpios;guardarCache(KEY_EXTRAS,limpios);}ultimoWebViewString=JSON.stringify(memoriaExtras);try{if(window.AppInventor)window.AppInventor.setWebViewString(ultimoWebViewString);}catch(e){}render();setTimeout(render,500);setTimeout(render,1200);if(ES_CONSULTA)setTimeout(anunciarConsulta,800);}else{if(ES_CONSULTA)setTimeout(anunciarConsulta,800);}}catch(e){if(ES_CONSULTA)setTimeout(anunciarConsulta,1000);}}
+async function syncACloud(){if(!SCRIPT_URL)return;var payload={action:"saveAll",grupo:GRUPO,extras:memoriaExtras};try{await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",body:JSON.stringify(payload)});}catch(e){encolar(payload);}}
+function getTurno(fecha){const diff=Math.floor((fecha-ANCLA)/(1000*60*60*24));let index=diff%6;if(index<0)index+=6;return CICLO[index];}
+function turnoCorto(turno){if(turno==="descanso")return "DESC.";if(turno==="dia")return "DÍA";if(turno==="noche")return "NOCHE";return turno;}
+function decirHoyVoz(){if(VIENE_DE_VOZ_MES)return;if(yaDijoHoy)return;yaDijoHoy=true;if(ES_CONSULTA){let mesesVoz=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];decirLuz("Consultando "+mesesVoz[vista.getMonth()]+" de "+anioEnPalabras(vista.getFullYear())+", ingeniero Felipe...",2500);return;}var ahora=new Date();var dias=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];var meses=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];var diaSemana=dias[ahora.getDay()];var diaNum=ahora.getDate();var mesTxt=meses[ahora.getMonth()];var anioTxt=anioEnPalabras(ahora.getFullYear());var extraHoy=getExtras()[hoyISO()];var frase="Hoy estamos a "+diaSemana+" "+diaEnPalabras(diaNum)+" de "+mesTxt+" del "+anioTxt+", ingeniero Felipe.";var yaSaludo=frase.indexOf("ingeniero Felipe")!==-1;if(extraHoy){frase+=" Hoy tiene un tiempo extra "+fraseEstadoVoz(hoyISO(),extraHoy)+", servicio "+(extraHoy.servicio||"")+", "+turnoVoz(extraHoy.turno)+".";}if(yaSaludo){frase+=" ... ¿Quiere agendar un tiempo extra hoy?";}else{frase+=" ... ¿Quiere agendar un tiempo extra hoy, ingeniero Felipe?";}hablarTexto(frase);}
+function render(){const año=vista.getFullYear();const mes=vista.getMonth();const mesesNombres=["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"];document.getElementById("titulo").innerText=`${mesesNombres[mes]} ${año}`;const diasSemana=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];const diasEnMes=new Date(año,mes+1,0).getDate();let primerDia=new Date(año,mes,1).getDay();primerDia=primerDia===0?6:primerDia-1;const extras=getExtras();const isoHoy=hoyISO();let html=`<table><thead><tr>${diasSemana.map(d=>`<th>${d}</th>`).join("")}</tr></thead><tbody><tr>`;for(let i=0;i<primerDia;i++)html+=`<td class="vacio"></td>`;for(let d=1;d<=diasEnMes;d++){const pos=(primerDia+d-1)%7;if(pos===0&&d!==1)html+=`</tr><tr>`;const fecha=new Date(año,mes,d);const turno=getTurno(fecha);const iso=`${año}-${String(mes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;let claseExtra="";let estrella="";let claseHoy="";let tagHoy="";if(iso===isoHoy){claseHoy="hoy";tagHoy=`<span class="hoy-tag">★ HOY</span>`;if(extras[iso]){const estHoy=getEstado(iso,extras[iso]);if(estHoy==="pagado")claseHoy+=" hoy-extra-pagado";else if(estHoy==="pendiente")claseHoy+=" hoy-extra-pendiente";else claseHoy+=" hoy-extra-agendado";}}if(extras[iso]){const estado=getEstado(iso,extras[iso]);if(estado==="pagado"){claseExtra="extra-pagado";estrella=`<span class="extra-tag">★ EXTRA</span><span class="extra-tag">PAGADO</span>`;}else if(estado==="pendiente"){claseExtra="extra-realizado";estrella=`<span class="extra-tag">★ EXTRA</span><span class="extra-tag">PEND. PAGO</span>`;}else{claseExtra="extra";estrella=`<span class="extra-tag">★ EXTRA</span><span class="extra-tag">AGENDADO</span>`;}}html+=`<td class="${turno} ${claseExtra} ${claseHoy}" onclick="abrirModal('${iso}', ${d})"><span class="num">${d}</span><span class="turno-txt">${turnoCorto(turno)}</span>${tagHoy}${estrella}</td>`;}let total=primerDia+diasEnMes;while(total<42){const pos=total%7;if(pos===0)html+=`</tr><tr>`;html+=`<td class="vacio"></td>`;total++;}html+=`</tr></tbody></table>`;document.getElementById("calendario").innerHTML=html;}
+function cambiarMes(dir){vista.setMonth(vista.getMonth()+dir);render();decirMesConVoz();}
+function irHoy(){vista=new Date();render();decirMesConVoz();}
+var yaVaGrupos=false;function irGrupos(){if(yaVaGrupos)return;yaVaGrupos=true;hablarYIr("Regresando a grupos, ingeniero...",URL_GRUPOS,"IR_GRUPOS");}
+var yaVaInicio=false;function irInicio(){if(yaVaInicio)return;yaVaInicio=true;hablarYIr("Regresando al menú principal, ingeniero...",URL_INICIO,"IR_INICIO");}
+function abrirModal(iso,dia){asegurarMotivos();fechaSeleccionada=iso;const extras=getExtras();const guardado=extras[iso];if(guardado&&getEstado(iso,guardado)!=="agendado"){abrirModalPagado(iso);return;}document.getElementById("tituloModal").innerText="TIEMPO EXTRA - "+iso;if(guardado){setCS('cs-servicio','cs-servicio-texto','servicio',guardado.servicio||"",guardado.servicio||"Selecciona servicio...");let t=(guardado.turno||"").toLowerCase().trim();if(t==="día"||t==="dia")t="dia";if(t==="noche")t="noche";setCS('cs-turno','cs-turno-texto','turnoExtra',t||"",t==="dia"?"DÍA ☀️":t==="noche"?"NOCHE 🌙":"Selecciona turno...");let m=(guardado.motivo||guardado.cantidad||"").toString().toUpperCase().trim();m=m.replace("P","").trim();if(m==="50"||m==="500")m="500";setCS('cs-motivo','cs-motivo-texto','motivo',(m==="500"||m==="ARREGLO"||m==="ADELANTO")?m:"",(m==="500"||m==="ARREGLO"||m==="ADELANTO")?m:"Selecciona motivo...");hablarTexto("Ingeniero Felipe, este tiempo extra del "+fechaVoz(iso,false)+" está agendado, servicio "+(guardado.servicio||"")+", "+turnoVoz(guardado.turno)+".");}else{setCS('cs-servicio','cs-servicio-texto','servicio','','Selecciona servicio...');setCS('cs-turno','cs-turno-texto','turnoExtra','','Selecciona turno...');setCS('cs-motivo','cs-motivo-texto','motivo','','Selecciona motivo...');}document.getElementById("modalGuardar").style.display="flex";}
+function abrirModalPagado(iso){fechaSeleccionada=iso;const extras=getExtras();const e=extras[iso];document.getElementById("tituloPagado").innerText="EXTRA - "+iso;document.getElementById("textoPagado").innerHTML="<b>"+textoDeExtra(e)+"</b><br><br>Estado actual: <b>"+textoEstado(iso,e)+"</b><br>¿Ya te pagaron este extra, carnal?";document.getElementById("modalPagado").style.display="flex";if(getEstado(iso,e)==="pagado"){hablarTexto("Ingeniero Felipe, este tiempo extra del "+fechaVoz(iso,false)+", servicio "+(e.servicio||"")+", "+turnoVoz(e.turno)+motivoVoz(e.motivo||e.cantidad)+", ya está pagado.");}else if(tipoMotivo(e)==="ADELANTO"){hablarTexto("Ingeniero Felipe, este tiempo extra del "+fechaVoz(iso,false)+", servicio "+(e.servicio||"")+", "+turnoVoz(e.turno)+", motivo adelanto.");}else if(tipoMotivo(e)==="ARREGLO"){hablarTexto("Ingeniero Felipe, este tiempo extra del "+fechaVoz(iso,false)+", servicio "+(e.servicio||"")+", "+turnoVoz(e.turno)+", motivo arreglo.");}else{hablarTexto("Ingeniero Felipe, este tiempo extra del "+fechaVoz(iso,false)+", servicio "+(e.servicio||"")+", "+turnoVoz(e.turno)+motivoVoz(e.motivo||e.cantidad)+", está registrado, pendiente de pago. ¿Ya fue pagado?");}}
+function marcarComoPagado(){const extras=getExtras();if(extras[fechaSeleccionada]){extras[fechaSeleccionada].pagado=true;extras[fechaSeleccionada].estado="pagado";setExtras(extras);}cerrarModal();render();hablarTexto("Enhorabuena, ingeniero Felipe. Su tiempo extra del "+fechaVoz(fechaSeleccionada,false)+", "+turnoVoz(getExtras()[fechaSeleccionada]?getExtras()[fechaSeleccionada].turno:"")+", ha sido registrado como pagado.");}
+function regresarAPendiente(){const extras=getExtras();if(extras[fechaSeleccionada]){extras[fechaSeleccionada].pagado=false;extras[fechaSeleccionada].estado="pendiente";setExtras(extras);}cerrarModal();render();hablarTexto("Entendido, ingeniero Felipe. Su tiempo extra queda registrado, pendiente de pago.");}
+function editarExtraDesdePagado(){asegurarMotivos();document.getElementById("modalPagado").style.display="none";const extras=getExtras();const guardado=extras[fechaSeleccionada];document.getElementById("tituloModal").innerText="EDITAR EXTRA - "+fechaSeleccionada;if(guardado){setCS('cs-servicio','cs-servicio-texto','servicio',guardado.servicio||"",guardado.servicio||"Selecciona servicio...");let t=(guardado.turno||"").toLowerCase().trim();if(t==="día"||t==="dia")t="dia";setCS('cs-turno','cs-turno-texto','turnoExtra',t||"",t==="dia"?"DÍA ☀️":"NOCHE 🌙");let m=(guardado.motivo||guardado.cantidad||"").toString().toUpperCase().trim();setCS('cs-motivo','cs-motivo-texto','motivo',(m==="500"||m==="ARREGLO"||m==="ADELANTO")?m:"",(m==="500"||m==="ARREGLO"||m==="ADELANTO")?m:"Selecciona motivo...");}document.getElementById("modalGuardar").style.display="flex";}
+function hablar(texto){decirLuz("Tiempo extra registrado, ingeniero Felipe...",2500);}
+function reproducirAudioExtra(motivo){}
+function reproducirAudioReporte(){decirLuz("Generando su reporte, ingeniero Felipe...",2500);}
+function guardarExtra(){const servicio=document.getElementById("servicio").value.trim();const turno=document.getElementById("turnoExtra").value.trim();const motivo=document.getElementById("motivo").value.trim();if(!servicio){alert("Selecciona el servicio");return;}if(!turno){alert("Selecciona el turno Día o Noche");return;}if(!motivo){alert("Selecciona el motivo");return;}const extras=getExtras();const anterior=extras[fechaSeleccionada]||{};extras[fechaSeleccionada]={servicio:servicio,turno:turno,cantidad:motivo,motivo:motivo,dato1:servicio+" turno "+turno,dato2:motivo,pagado:anterior.pagado||false,estado:anterior.estado||""};setExtras(extras);cerrarModal();render();if(fechaSeleccionada>hoyISO()){hablarTexto("Ingeniero Felipe. Tiempo extra agendado el día "+fechaVoz(fechaSeleccionada,false)+", servicio "+servicio+", "+turnoVoz(turno)+motivoVozRegistro(motivo)+".");}else if(motivo.toUpperCase()==="ADELANTO"){hablarTexto("Ingeniero Felipe. Tiempo extra registrado el día "+fechaVoz(fechaSeleccionada,false)+", servicio "+servicio+", "+turnoVoz(turno)+", motivo adelanto.");}else if(motivo.toUpperCase()==="ARREGLO"){hablarTexto("Ingeniero Felipe. Tiempo extra registrado el día "+fechaVoz(fechaSeleccionada,false)+", servicio "+servicio+", "+turnoVoz(turno)+", motivo arreglo.");}else{hablarTexto("Ingeniero Felipe. Tiempo extra registrado el día "+fechaVoz(fechaSeleccionada,false)+", servicio "+servicio+", "+turnoVoz(turno)+". Queda pendiente de pago.");}}
+function borrarExtra(){const extras=getExtras();delete extras[fechaSeleccionada];setExtras(extras);cerrarModal();render();hablarTexto("Tiempo extra eliminado, ingeniero Felipe.");}
+function textoDeExtra(e){const mot=e.motivo||e.cantidad||e.dato2||"";if(e.servicio)return e.servicio+" - turno "+e.turno+" - "+mot;return (e.dato1||"")+" | "+mot;}
+function abrirLista(){render();if(VIENE_DE_VOZ_MES){let extras=filtrarPorConsulta(getExtras());let keys=Object.keys(extras).sort();let html="";if(keys.length===0){html="<p style='text-align:center;'>No hay tiempos extras en este mes</p>";}keys.forEach(k=>{const estado=textoEstado(k,extras[k]);html+=`<div class="lista-item"><b>${k}</b> - ${estado}<br>1: ${textoDeExtra(extras[k])}<br><button onclick="borrarDesdeLista('${k}')" class="btn btn-modal btn-borrar">Borrar</button></div>`;});document.getElementById("contenidoLista").innerHTML=html;document.getElementById("modalLista").style.display="flex";document.getElementById("contenidoLista").scrollTop=0;return;}const extrasCompletos=getExtras();let extras=filtrarPorConsulta(extrasCompletos);let keys=Object.keys(extras).sort();if(keys.length===0){if(ES_CONSULTA){hablarTexto("Consulta realizada, ingeniero Felipe. Usted no tiene tiempos extras en "+["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][vista.getMonth()]+" de "+vista.getFullYear()+".");}else{hablarTexto("Consulta realizada, ingeniero Felipe. Usted no tiene tiempos extras registrados.");}}else{hablarListaUnoPorUno(extras);}let html="";if(keys.length===0){html="<p style='text-align:center;'>No hay tiempos extras en este mes</p>";}keys.forEach(k=>{const estado=textoEstado(k,extras[k]);html+=`<div class="lista-item"><b>${k}</b> - ${estado}<br>1: ${textoDeExtra(extras[k])}<br><button onclick="borrarDesdeLista('${k}')" class="btn btn-modal btn-borrar">Borrar</button></div>`;});document.getElementById("contenidoLista").innerHTML=html;document.getElementById("modalLista").style.display="flex";document.getElementById("contenidoLista").scrollTop=0;}
+function borrarDesdeLista(iso){const extras=getExtras();delete extras[iso];setExtras(extras);abrirLista();render();}
+async function borrarPagados(){const extras=getExtras();const paraBorrar=Object.keys(extras).filter(k=>getEstado(k,extras[k])==="pagado");if(paraBorrar.length===0){alert("No hay extras PAGADOS (azules) para mover, carnal.");hablarTexto("Consulta realizada, ingeniero Felipe. Usted no tiene extras pagados para trasladar.");return;}if(!confirm("¿Mover "+paraBorrar.length+" extras PAGADOS (azules) a Calendario1_Pagados?")){return;}let movidos={};paraBorrar.forEach(k=>{movidos[k]=extras[k];movidos[k].fechaMovido=hoyISO();});try{const r=await fetch(SCRIPT_URL+"?action=list&grupo="+encodeURIComponent(GRUPO_HISTORIAL));const data=await r.json();let historialActual=(data&&data.extras)?data.extras:{};let nuevoHistorial={...historialActual,...movidos};guardarCache(KEY_HISTORIAL,nuevoHistorial);await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",body:JSON.stringify({action:"saveAll",grupo:GRUPO_HISTORIAL,extras:nuevoHistorial})});}catch(e){var hCache=leerCache(KEY_HISTORIAL)||{};var nuevoH={...hCache,...movidos};guardarCache(KEY_HISTORIAL,nuevoH);encolar({action:"saveAll",grupo:GRUPO_HISTORIAL,extras:nuevoH});}paraBorrar.forEach(k=>{delete extras[k];});setExtras(extras);abrirLista();render();hablarTexto("Enhorabuena, ingeniero Felipe. Se trasladaron "+paraBorrar.length+" extras pagados al historial.");alert("Listo, carnal. Se CORTARON "+paraBorrar.length+" pagados.");}
+async function verHistorial(){var cache=leerCache(KEY_HISTORIAL);function pintarHist(hist){let keys=Object.keys(hist).sort();let html="<h4 style='text-align:center;'>📚 HISTORIAL PAGADOS</h4>";if(keys.length===0){html+="<p style='text-align:center;'>Aún no hay pagados movidos</p>";hablarTexto("Consulta realizada, ingeniero Felipe. Usted aún no tiene extras pagados en el historial.");}else{hablarListaUnoPorUno(hist);}keys.forEach(k=>{html+=`<div class="lista-item"><b>${k}</b><br>${textoDeExtra(hist[k])}<br><small>Movido: ${hist[k].fechaMovido||''}</small></div>`;});document.getElementById("contenidoLista").innerHTML=html;}if(cache)pintarHist(cache);try{const r=await fetch(SCRIPT_URL+"?action=list&grupo="+encodeURIComponent(GRUPO_HISTORIAL));const data=await r.json();let hist=(data&&data.extras)?data.extras:{};if(Object.keys(hist).length){guardarCache(KEY_HISTORIAL,hist);pintarHist(hist);}}catch(e){if(!cache)alert("No se pudo cargar historial - Sin WiFi, Bro");}}
+function borrarRealizados(){borrarPagados();}
+function cerrarModal(){cerrarTodosCS();document.getElementById("modalGuardar").style.display="none";document.getElementById("modalLista").style.display="none";document.getElementById("modalImagen").style.display="none";document.getElementById("modalPagado").style.display="none";render();}
+function cerrarImagenYVolverInicio(){cerrarModal();if(window.AppInventor){hablarTexto("Regresando a la app, ingeniero Felipe.");try{window.AppInventor.setWebViewString("IR_INICIO|"+URL_INICIO);return;}catch(e){}}hablarTexto("Para volver a la app, dale al botón Atrás de tu celular, ingeniero Felipe.");try{window.close();}catch(e){}try{window.history.back();}catch(e){}}
+function generarTextoLista(){const extras=filtrarPorConsulta(getExtras());const keys=Object.keys(extras).sort();let txt="⭐ TIEMPOS EXTRAS\n\n";keys.forEach(k=>{txt+=k+" - "+textoDeExtra(extras[k])+"\n";});return{txt,keys,extras};}
+function descargarListaImagen(){if(window.AppInventor){decirLuz("Abriendo Chrome para tu imagen, ingeniero Felipe...",2500);setTimeout(function(){try{window.AppInventor.setWebViewString("ABRIR_CHROME|"+URL_WEB_GRUPO1);}catch(e){}},1200);return;}const{keys,extras}=generarTextoLista();if(keys.length===0){alert("No hay nada que descargar");return;}hablarTexto("Generando su reporte de tiempos extras, ingeniero Felipe.");setTimeout(()=>{const canvas=document.createElement("canvas");const ctx=canvas.getContext("2d");canvas.width=700;canvas.height=100+keys.length*88;var grad=ctx.createLinearGradient(0,0,700,canvas.height);grad.addColorStop(0,"#7c3aed");grad.addColorStop(0.5,"#db2777");grad.addColorStop(1,"#ea580c");ctx.fillStyle=grad;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle="white";ctx.font="bold 32px Arial";ctx.textAlign="center";ctx.shadowColor="rgba(0,0,0,0.4)";ctx.shadowBlur=10;ctx.fillText("⭐ TIEMPOS EXTRAS",350,58);ctx.shadowBlur=0;ctx.textAlign="left";let y=112;keys.forEach(k=>{var grad2=ctx.createLinearGradient(20,y-28,680,y+44);grad2.addColorStop(0,"rgba(255,255,255,0.96)");grad2.addColorStop(1,"rgba(233,213,255,0.96)");ctx.fillStyle=grad2;ctx.beginPath();if(ctx.roundRect){ctx.roundRect(20,y-28,660,72,14);ctx.fill();}else{ctx.fillRect(20,y-28,660,72);}ctx.fillStyle="black";ctx.font="bold 19px Arial";ctx.fillText(k+"  -  "+textoDeExtra(extras[k]),30,y+4);ctx.font="bold 17px Arial";ctx.fillText(textoEstado(k,extras[k]),30,y+28);y+=88;});canvas.toBlob(function(blob){ultimaImagenBlob=blob;ultimaImagenURL=URL.createObjectURL(blob);document.getElementById("imgGenerada").src=ultimaImagenURL;document.getElementById("modalLista").style.display="none";document.getElementById("modalImagen").style.display="flex";},"image/png");},800);}
+function descargarImagen(){if(!ultimaImagenBlob){alert("Primero dale a VER COMO IMAGEN");return;}hablarTexto("Descargando imagen en Chrome, ingeniero Felipe.");var url=URL.createObjectURL(ultimaImagenBlob);var a=document.createElement("a");a.href=url;a.download="tiempos_extras.png";document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(url);},2000);}
+async function compartirImagen(){if(!ultimaImagenBlob){alert("Primero dale a VER COMO IMAGEN");return;}hablarTexto("Compartiendo imagen, ingeniero Felipe.");try{var file=new File([ultimaImagenBlob],"tiempos_extras.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Tiempos Extras",text:"⭐ TIEMPOS EXTRAS"});return;}}catch(e){}descargarImagen();}
+window.addEventListener("load",()=>{cargarElementos();cargarServicios();cargarDeCloud();render();setTimeout(render,800);procesarCola();setTimeout(function(){decirHoyVoz();},1500);if(window.location.search.includes("ver=imagen")&&!window.AppInventor){setTimeout(function(){descargarListaImagen();},2500);setTimeout(function(){descargarListaImagen();},4500);}});
+window.cargarDatos=cargarDatos;window.cargarDeCloud=cargarDeCloud;
+document.addEventListener('touchmove',function(e){if(e.target.closest('#contenidoLista'))return;if(e.target.closest('.cs-lista'))return;if(e.target.closest('.modal-caja'))return;if(e.target.closest('.card'))return;e.preventDefault();},{passive:false});
 </script>
 </body>
 </html>
