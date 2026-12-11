@@ -19,6 +19,7 @@
   canvas{ width:100%; height:100%; display:block; }
   .glow-center{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);width:90px; height:90px; border-radius:50%;background: radial-gradient(circle, #fff 0%, #fde047 20%, #f97316 45%, transparent 70%);filter:blur(8px); opacity:.85; mix-blend-mode:screen; pointer-events:none; transition:all .2s;}
   .controles{ display:flex; gap:12px; z-index:10; margin-top:8px; flex-wrap:wrap; justify-content:center; }
+  /* TEST 15 - BOTONES COMO ANTES, SIN ANIMACION */
   .btn-luz{border:none; cursor:pointer; font-weight:800; color:white;padding:16px 22px; border-radius:50px; font-size:16px;background: linear-gradient(90deg,#7c3aed,#db2777,#ea580c);box-shadow:0 0 30px #a855f7, inset 0 0 15px rgba(255,255,255,.3);transition: transform .1s, box-shadow .2s;display:flex; align-items:center; justify-content:center; gap:8px;}
   .btn-luz:active{ transform:scale(.95); }
   .btn-luz.activo{ box-shadow:0 0 40px #22c55e; outline:2px solid #22c55e; }
@@ -43,7 +44,7 @@
 </style>
 </head>
 <body>
-  <div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ TEST 13</h1><div id="texto">Hola ingeniero Felipe, ¿en qué te puedo ayudar?</div><div id="micCirculo">🎤</div><div id="miniReporte"></div></div>
+  <div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ TEST 15</h1><div id="texto">Hola ingeniero Felipe, ¿en qué te puedo ayudar?</div><div id="micCirculo">🎤</div><div id="miniReporte"></div></div>
   <div id="wrap"><canvas id="onda" width="1000" height="600"></canvas><div class="glow-center" id="nucleo"></div></div>
   <div class="controles"><button class="btn-luz" id="btnManual" onclick="activarManual()"> MODO MANUAL</button><button class="btn-luz estado-activar" id="btnAI" onclick="manejarBotonAI()"><span class="mic-ico">🎤</span> <span id="txtAI">ACTIVAR MODO IA</span></button></div>
   <div class="controles"><button class="btn-luz" id="btnSalir" onclick="salirApp()" style="padding:12px 22px; font-size:14px;">SALIR</button></div>
@@ -55,7 +56,6 @@ const URL_INICIO="inicio.html";
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzvr06FZ7vATePu_41HVRH_aUPigg-V8rUrU8ZK7yeAOxv72PO1X65nEb6EGlZ67mA/exec";
 const ANCLAS_TURNO={1:new Date(2026,0,4),2:new Date(2026,0,2),3:new Date(2026,0,6)};
 const CICLO_TURNO=["dia","dia","noche","noche","descanso","descanso"];
-// TEST 13: IGUAL QUE TURNO POR DIA - DEDUCE GRUPO POR NOMBRE
 const MAPA_FIJO={"felipe":2,"yo":2,"ing felipe":2,"enrique":1,"ana":1,"ricardo":3,"leticia":3,"doña leticia":3,"dona leticia":3,"doña":3};
 const GRUPO_PALABRA={1:"uno",2:"dos",3:"tres"};
 let cacheMapaElementos=null;
@@ -71,8 +71,28 @@ function hablarTTS(texto,alTerminar){if(audioActual){audioActual.pause();audioAc
 function hablarReporte(textoHablar,textoMostrar,alTerminar){if(audioActual){audioActual.pause();audioActual=null;}textoEl.innerText=textoMostrar;estadoEl.innerText="● MODO LUZ IA ACTIVADO";estadoEl.style.color="#22c55e";estadoEl.classList.remove('escuchando');hablando=true;escuchando=false;mostrarCirculo(false);if(window.AppInventor){try{window.AppInventor.setWebViewString("HABLAR|"+textoHablar);}catch(e){}let tiempo=Math.min(30000,Math.max(4000,textoHablar.length*70));setTimeout(function(){hablando=false;if(alTerminar)alTerminar();},tiempo);return;}try{speechSynthesis.cancel();var voz=new SpeechSynthesisUtterance(textoHablar);voz.lang="es-MX";voz.rate=1;voz.onend=function(){hablando=false;if(alTerminar)alTerminar();};speechSynthesis.speak(voz);}catch(e){hablando=false;if(alTerminar)alTerminar();}}
 function mostrarReporte(html,tiempo){reporteEl.innerHTML=html;reporteEl.style.display='block';if(tiempo){setTimeout(()=>{reporteEl.style.display='none';},tiempo);}}
 function ocultarReporte(){reporteEl.style.display='none';reporteEl.innerHTML='';}
-function bienvenida(){if(bienvenidaSonada)return;bienvenidaSonada=true;hablando=true;textoEl.innerText="Hola ingeniero Felipe, bienvenido a LUZ.";estadoEl.innerText="● LUZ EN ESPERA";if(audioActual){audioActual.pause();audioActual=null;}try{speechSynthesis.cancel();}catch(e){}audioActual=new Audio(AUDIO_BIENVENIDA);audioActual.play().catch(()=>{hablando=false;});audioActual.onended=()=>{hablando=false;};setTimeout(()=>{hablando=false;},6000);}
-window.addEventListener('load',()=>{setTimeout(bienvenida,600);});
+// TEST 15 - BIENVENIDA: ESPECTRO 2 SEG AL ABRIR, SIN TOCAR NADA
+function bienvenida(){
+  if(bienvenidaSonada) return;
+  bienvenidaSonada = true;
+  hablando = true;
+  objetivo = 120;
+  textoEl.innerText = "Hola ingeniero Felipe, bienvenido a LUZ.";
+  estadoEl.innerText = "● LUZ EN ESPERA";
+  if(audioActual){ try{audioActual.pause();}catch(e){} audioActual=null; }
+  try{ speechSynthesis.cancel(); }catch(e){}
+  try{
+    audioActual = new Audio(AUDIO_BIENVENIDA);
+    // NO apagamos el espectro si el audio falla, el espectro lo apaga el timer de 2 seg
+    audioActual.play().catch(()=>{});
+    audioActual.onended = ()=>{ hablando = false; objetivo = 8; };
+  }catch(e){}
+  // Apaga espectro SIEMPRE a los 2 segundos, aunque el audio siga o falle
+  setTimeout(()=>{ hablando = false; objetivo = 8; }, 2000);
+}
+window.addEventListener('load',()=>{ setTimeout(bienvenida, 300); });
+// Respaldo: si Kodular tarda en cargar, tambien intenta a los 800ms
+setTimeout(()=>{ if(!bienvenidaSonada) bienvenida(); }, 800);
 function setBotonAI(estado){estadoBotonAI=estado;btnAI.className="btn-luz estado-"+(estado==="off"?"activar":estado==="listo"?"consultar":"consultando");if(estado==="off"){txtAI.innerText="ACTIVAR MODO IA";btnAI.classList.remove('activo');}if(estado==="listo"){txtAI.innerText="CONSULTAR";btnAI.classList.add('activo');}if(estado==="consultando"){txtAI.innerText="CONSULTANDO...";btnAI.classList.add('activo');}}
 function manejarBotonAI(){if(estadoBotonAI==="off"){modoAIActivo=true;setBotonAI("listo");btnManual.classList.remove('activo');estadoEl.classList.add('escuchando');if(window.AppInventor){try{window.AppInventor.setWebViewString("MODO_AI_ON");}catch(e){}}hablarTTS("Modo LUZ IA activado, ingeniero Felipe. Pica CONSULTAR cuando quieras preguntar.",function(){volverAConsultar();});return;}if(estadoBotonAI==="listo"){setBotonAI("consultando");escucharUnaVez();return;}}
 function volverAConsultar(){if(!modoAIActivo)return;mostrarCirculo(false);escuchando=false;procesandoVoz=false;setBotonAI("listo");estadoEl.innerText="● PICA CONSULTAR PARA PREGUNTAR";}
@@ -94,11 +114,7 @@ function parseMesYAnio(bajo){let b=sinAcentos(bajo);let hoy=new Date();let mes=p
 function extraerNombreTurno(bajo){let b=sinAcentos(bajo);if(b.includes("leticia"))return "doña leticia";if(b.includes("enrique"))return "enrique";if(b.includes("ricardo"))return "ricardo";if(b.includes("ana")&&!b.includes("mañana"))return "ana";if(b.includes("felipe"))return "felipe";if(b.includes("jose"))return "jose";if(b.includes("voy a tener")||b.includes("mi turno")||b.includes("que turno tengo"))return "yo";let m=b.match(/(?:va a tener|tiene|tener)\s+([a-z ]+?)\s+el\s+\d/);if(m){let nom=m[1].trim().replace(/\b(el|la|de|del|grupo|uno|dos|tres)\b/g,"").trim();if(nom)return nom;}return "";}
 function calcularTurnoPorFecha(grupo,dia,mes,anio){let ancla=ANCLAS_TURNO[grupo]||ANCLAS_TURNO[1];let fecha=new Date(anio,mes-1,dia);let diff=Math.floor((fecha-ancla)/(1000*60*60*24));let idx=diff%6;if(idx<0)idx+=6;return CICLO_TURNO[idx];}
 function turnoEnPalabras(turno){if(turno==="dia")return "día";if(turno==="noche")return "noche";return "descanso";}
-function parseSemana(bajo,mes,anio){let b=sinAcentos(bajo);let m=b.match(/semana\s*(\d)/);if(m)return parseInt(m[1]);if(b.includes("semana uno")||b.includes("primera semana"))return 1;if(b.includes("semana dos")||b.includes("segunda semana"))return 2;if(b.includes("semana tres")||b.includes("tercera semana"))return 3;if(b.includes("semana cuatro")||b.includes("cuarta semana"))return 4;if(b.includes("semana cinco")||b.includes("quinta semana"))return 5;
-// Si dices "mis turnos de la semana" sin numero, usa la semana actual
-if(b.includes("semana")){let hoy=new Date();if(mes===hoy.getMonth()+1&&anio===hoy.getFullYear()){return Math.ceil(hoy.getDate()/7);}return 1;}
-return 0;}
-// TEST 13: MISMA LOGICA QUE TURNO POR DIA - 1) Grupo que dices manda, 2) Si no, deduce por nombre, 3) Si no, Sheet
+function parseSemana(bajo,mes,anio){let b=sinAcentos(bajo);let m=b.match(/semana\s*(\d)/);if(m)return parseInt(m[1]);if(b.includes("semana uno")||b.includes("primera semana"))return 1;if(b.includes("semana dos")||b.includes("segunda semana"))return 2;if(b.includes("semana tres")||b.includes("tercera semana"))return 3;if(b.includes("semana cuatro")||b.includes("cuarta semana"))return 4;if(b.includes("semana cinco")||b.includes("quinta semana"))return 5;if(b.includes("semana")){let hoy=new Date();if(mes===hoy.getMonth()+1&&anio===hoy.getFullYear()){return Math.ceil(hoy.getDate()/7);}return 1;}return 0;}
 async function resolverGrupo(nombreCrudo,grupoExplicito){
   if(grupoExplicito) return grupoExplicito;
   let buscado=sinAcentos(nombreCrudo);
@@ -143,14 +159,12 @@ async function consultarMesConCalendario(dicho,bajo){
   hablarTTS(frase,function(){abrirCalendario(grupo,mes,anio);});
   return true;
 }
-// TEST 13 - SEMANA IGUAL QUE DIA, SIN EXTRAS, DEDUCE GRUPO
 async function consultarTurnosPorSemana(dicho,bajo){
   let b=sinAcentos(bajo);
   let {mes,anio}=parseMesYAnio(b);
   let semana=parseSemana(b,mes,anio);
   let mesesNom=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   let mesesNomCap=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
-  // Si dices "mis turnos" o "turnos de la semana" sin nombre, eres tu = Felipe
   let esYo=b.includes("mis turnos")||b.includes("mi semana")||b.includes("mis")||b.includes("yo")||b.includes("que turno tengo")||!extraerNombreTurno(b);
   let nombreCrudo=esYo?"felipe":extraerNombreTurno(b);
   if(!nombreCrudo) nombreCrudo="felipe";
@@ -197,7 +211,6 @@ function procesarVoz(dicho){
   let bajo=String(dicho||"").toLowerCase();
   if(bajo.includes("manual")){procesandoVoz=false;activarManual();return;}
   if(bajo.includes("salir")||bajo.includes("cerrar")){procesandoVoz=false;salirApp();return;}
-  // TEST 13: Semana tambien si dices "mis turnos de la semana" sin la palabra semana + numero, o con "turnos" + "semana"
   if(bajo.includes("semana")){consultarTurnosPorSemana(dicho,bajo);return;}
   if(bajo.includes("reporte")){consultarReporteMensual(dicho,bajo);return;}
   let mesesLista=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];let tieneMes=false;for(let mm of mesesLista){if(bajo.includes(mm))tieneMes=true;}let tieneMesPalabra=bajo.includes("mes");let tieneGrupo=bajo.includes("grupo 1")||bajo.includes("grupo uno")||bajo.includes("grupo 2")||bajo.includes("grupo dos")||bajo.includes("grupo 3")||bajo.includes("grupo tres");
