@@ -8,6 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 * { margin:0; padding:0; box-sizing:border-box; font-family:'Baloo 2',sans-serif; }
@@ -99,7 +100,7 @@ td .hoy-tag{ display:block; font-size:6px; background:#fff; color:#db2777; borde
 <div class="logo">✦ ASISTENTE PERSONAL ✦</div>
 <div class="luz-titulo">✦ LUZ ✦</div>
 <div class="luz-titulo">✦ GRUPO 2 ✦</div>
-<h1 id="nombreConsulta"></h1>
+<div class="luz-titulo">✦ V2 ✦</div><h1 id="nombreConsulta"></h1>
   <div class="titulo" id="titulo"></div>
   <div class="espectro-wrap">
     <div class="barra"><div id="progreso"></div></div>
@@ -260,6 +261,7 @@ function fechaVoz(iso, conAnio){
 }
 function fechaBonita(iso){ return fechaVoz(iso, false); }
 function decirMesConVoz(){
+  if(typeof VIENE_DE_VOZ_MES !== "undefined" && VIENE_DE_VOZ_MES) { decirLuz("Mes de " + ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][vista.getMonth()] + " de " + anioEnPalabras(vista.getFullYear()) + ", ingeniero Felipe...", 2500); return; }
   var mesesVoz = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
   var nombreMes = mesesVoz[vista.getMonth()];
   var anio = vista.getFullYear();
@@ -310,6 +312,7 @@ let PARAMS_CONSULTA = new URLSearchParams(window.location.search);
 let MES_CONSULTA = parseInt(PARAMS_CONSULTA.get("mes"));
 let ANIO_CONSULTA = parseInt(PARAMS_CONSULTA.get("anio"));
 let MODO_VOZ = (PARAMS_CONSULTA.get("modo") || "COMPLETO").toUpperCase();
+let VIENE_DE_VOZ_MES = PARAMS_CONSULTA.get("voz") === "mes";
 let ES_CONSULTA = (MES_CONSULTA >= 1 && MES_CONSULTA <= 12);
 try{
   if(ES_CONSULTA){
@@ -508,9 +511,9 @@ function filtrarPorConsulta(extras){
   return out;
 }
 function anunciarConsulta(){
+  if(VIENE_DE_VOZ_MES) return;
   if(!ES_CONSULTA || yaAnuncioConsulta) return;
   yaAnuncioConsulta = true;
-  // 👇 EXCEPCIÓN SOLO VOZ, SOLO MES ACTUAL - Bro 👇
   var hoy = new Date();
   var esMesActualReal = (vista.getMonth() === hoy.getMonth() && vista.getFullYear() === hoy.getFullYear());
   if(MODO_VOZ === "CORTO" && esMesActualReal){
@@ -518,7 +521,6 @@ function anunciarConsulta(){
     hablarTexto("Estamos en " + mesesCorto[vista.getMonth()] + " de " + anioEnPalabras(vista.getFullYear()) + ", ingeniero Felipe.");
     return;
   }
-  // 👇 FIN EXCEPCIÓN - Bro. Abajo queda COMPLETO como siempre - Bro 👇
   let filtrados = filtrarPorConsulta(getExtras());
   if(Object.keys(filtrados).length === 0){
     hablarTexto("Consulta realizada, ingeniero Felipe. Usted no tiene tiempos extras en " + ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][vista.getMonth()] + " de " + vista.getFullYear() + ".");
@@ -546,6 +548,7 @@ async function syncACloud() {
 function getTurno(fecha) { const diff = Math.floor((fecha - ANCLA) / (1000*60*60*24)); let index = diff % 6; if(index < 0) index += 6; return CICLO[index]; }
 function turnoCorto(turno){ if(turno === "descanso") return "DESC."; if(turno === "dia") return "DÍA"; if(turno === "noche") return "NOCHE"; return turno; }
 function decirHoyVoz(){
+  if(VIENE_DE_VOZ_MES) return;
   if(yaDijoHoy) return; yaDijoHoy = true;
   if(ES_CONSULTA){
     let mesesVoz = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
@@ -598,6 +601,14 @@ function borrarExtra() { const extras = getExtras(); delete extras[fechaSeleccio
 function textoDeExtra(e) { const mot = e.motivo || e.cantidad || e.dato2 || ""; if (e.servicio) return e.servicio + " - turno " + e.turno + " - " + mot; return (e.dato1 || "") + " | " + mot; }
 function abrirLista() {
   render();
+  if(VIENE_DE_VOZ_MES){
+    let ex = filtrarPorConsulta(getExtras());
+    let keys = Object.keys(ex).sort();
+    let html = "";
+    if(!keys.length) html = "<p style='text-align:center;'>No hay tiempos extras en este mes</p>";
+    keys.forEach(k => { html += `<div class="lista-item"><b>${k}</b> - ${textoEstado(k, ex[k])}<br>1: ${textoDeExtra(ex[k])}<br><button onclick="borrarDesdeLista('${k}')" class="btn btn-modal btn-borrar">Borrar</button></div>`; });
+    document.getElementById("contenidoLista").innerHTML = html; document.getElementById("modalLista").style.display = "flex"; document.getElementById("contenidoLista").scrollTop = 0; return;
+  }
   const extrasCompletos = getExtras();
   let extras = filtrarPorConsulta(extrasCompletos);
   let keys = Object.keys(extras).sort();
