@@ -47,7 +47,7 @@ canvas{ width:100%; height:100%; display:block; }
 </style>
 </head>
 <body>
-<div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ 28</h1><div id="texto">Hola ingeniero Felipe, ¿en qué te puedo ayudar?</div><div id="micCirculo">🎤</div><div id="miniReporte"></div></div>
+<div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ 29</h1><div id="texto">Hola, soy Luz, su asistente virtual. Bienvenido, ingeniero Felipe. Es un gusto saludarlo. ¿En qué le puedo ayudar el día de hoy?</div><div id="micCirculo">🎤</div><div id="miniReporte"></div></div>
 <div id="wrap"><canvas id="onda" width="1000" height="600"></canvas><div class="glow-center" id="nucleo"></div></div>
 <div class="controles"><button class="btn-luz" id="btnManual" onclick="activarManual()"> MODO MANUAL</button><button class="btn-luz estado-activar" id="btnAI" onclick="manejarBotonAI()"><span class="mic-ico">🎤</span> <span id="txtAI">ACTIVAR MODO IA</span></button></div>
 <div class="controles"><button class="btn-luz" id="btnSalir" onclick="salirApp()" style="padding:12px 22px; font-size:14px;">SALIR</button></div>
@@ -91,10 +91,14 @@ function hablarReporte(textoHablar,textoMostrar,alTerminar){if(bloqueoReporteAct
 function mostrarReporte(html,tiempo){if(bloqueoReporteActivo())return;reporteEl.innerHTML=html;reporteEl.style.display='block';if(tiempo){setTimeout(()=>{reporteEl.style.display='none';},tiempo);}}
 function ocultarReporte(){reporteEl.style.display='none';reporteEl.innerHTML='';}
 function bienvenida(){
+  // BIENVENIDA APAGADA EN HTML - LA HACE PLAYER1 EN KODULAR
   if(bienvenidaSonada) return;
   bienvenidaSonada=true;
-  // hablarTTS("Hola, soy Luz, su asistente virtual. Bienvenido, ingeniero Felipe. Es un gusto saludarlo. ¿En qué le puedo ayudar el día de hoy?",function(){estadoEl.innerText="● LUZ EN ESPERA";objetivo=8;}); // COMENTADO - NO SUENA TEXTO AUDIO
-  reproducirAudio(AUDIO_BIENVENIDA,"Hola, soy Luz, su asistente virtual. Bienvenido, ingeniero Felipe. Es un gusto saludarlo. ¿En qué le puedo ayudar el día de hoy?","● LUZ EN ESPERA",function(){estadoEl.innerText="● LUZ EN ESPERA";objetivo=8;}); // SOLO SUENA LA .dl luz-v1.mp3
+  // hablarTTS("Hola, soy Luz, su asistente virtual. Bienvenido, ingeniero Felipe. Es un gusto saludarlo. ¿En qué le puedo ayudar el día de hoy?",function(){estadoEl.innerText="● LUZ EN ESPERA";objetivo=8;}); // COMENTADO
+  // reproducirAudio(AUDIO_BIENVENIDA,"Hola, soy Luz...", "● LUZ EN ESPERA", function(){...}); // COMENTADO - LO HACE KODULAR
+  estadoEl.innerText="● LUZ EN ESPERA";
+  objetivo=8;
+  return;
 }
 window.addEventListener('load',()=>{setTimeout(bienvenida,300);});setTimeout(()=>{if(!bienvenidaSonada)bienvenida();},800);
 function setBotonAI(estado){estadoBotonAI=estado;btnAI.className="btn-luz estado-"+(estado==="off"?"activar":estado==="listo"?"consultar":estado==="continuar"?"continuar":"consultando");if(estado==="off"){txtAI.innerText="ACTIVAR MODO IA";btnAI.classList.remove('activo');}if(estado==="listo"){txtAI.innerText="CONSULTAR";btnAI.classList.add('activo');}if(estado==="consultando"){txtAI.innerText="CONSULTANDO...";btnAI.classList.add('activo');}if(estado==="continuar"){txtAI.innerText="CONTINUAR";btnAI.classList.add('activo');}}
