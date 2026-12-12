@@ -109,7 +109,23 @@ function parseMesTurno(bajo){let meses={"enero":1,"febrero":2,"marzo":3,"abril":
 function parseGrupoResumen(bajo){let b=sinAcentos(bajo);if(b.includes("grupo 1")||b.includes("grupo uno"))return 1;if(b.includes("grupo 2")||b.includes("grupo dos"))return 2;if(b.includes("grupo 3")||b.includes("grupo tres"))return 3;return 0;}
 function parseAnioInteligente(bajo){let b=sinAcentos(bajo);let m=b.match(/20\s?(\d{2})/);if(m){let anio=parseInt("20"+m[1]);if(anio>=2024&&anio<=2035)return anio;}if(b.includes("dos mil veintiocho"))return 2028;if(b.includes("dos mil veintisiete"))return 2027;if(b.includes("dos mil veintiseis"))return 2026;if(b.includes("dos mil veinticinco"))return 2025;if(b.includes("dos mil veintinueve"))return 2029;if(b.includes("dos mil treinta"))return 2030;return new Date().getFullYear();}
 function parseMesYAnio(bajo){let b=sinAcentos(bajo);let hoy=new Date();let mes=parseMesTurno(b);let anio=parseAnioInteligente(b);if(b.includes("mes actual")||b.includes("este mes")||b.includes("mes en curso")){mes=hoy.getMonth()+1;anio=hoy.getFullYear();return{mes:mes,anio:anio};}if(b.includes("mes anterior")||b.includes("mes pasado")){let d=new Date(hoy.getFullYear(),hoy.getMonth()-1,1);mes=d.getMonth()+1;anio=d.getFullYear();return{mes:mes,anio:anio};}if(b.includes("mes siguiente")||b.includes("mes que viene")||b.includes("proximo mes")||b.includes("mes posterior")||b.includes("siguiente mes")){let d=new Date(hoy.getFullYear(),hoy.getMonth()+1,1);mes=d.getMonth()+1;anio=d.getFullYear();return{mes:mes,anio:anio};}if(!mes){mes=hoy.getMonth()+1;}return{mes:mes,anio:anio};}
-function extraerNombreTurno(bajo){let b=sinAcentos(bajo);if(b.includes("leticia"))return "doña leticia";if(b.includes("enrique"))return "enrique";if(b.includes("ricardo"))return "ricardo";if(b.includes("ana")&&!b.includes("mañana"))return "ana";if(b.includes("felipe"))return "felipe";if(b.includes("jose"))return "jose";if(b.includes("voy a tener")||b.includes("mi turno")||b.includes("que turno tengo"))return "yo";let m=b.match(/(?:va a tener|tiene|tener)\s+([a-z ]+?)\s+el\s+\d/);if(m){let nom=m[1].trim().replace(/\b(el|la|de|del|grupo|uno|dos|tres)\b/g,"").trim();if(nom)return nom;}return "";}
+
+function extraerNombreTurno(bajo){
+  let b=sinAcentos(bajo);
+  if(b.includes("leticia"))return "doña leticia";
+  if(b.includes("enrique"))return "enrique";
+  if(b.includes("ricardo"))return "ricardo";
+  // ARREGLO: Solo detecta "ana" si es palabra sola, NO dentro de "semana"
+  // "semana 2 de diciembre" -> ya NO regresa "ana", regresa ""
+  // "turnos de ana semana 2" -> SI regresa "ana"
+  if(/\bana\b/.test(b))return "ana";
+  if(b.includes("felipe"))return "felipe";
+  if(b.includes("jose"))return "jose";
+  if(b.includes("voy a tener")||b.includes("mi turno")||b.includes("que turno tengo"))return "yo";
+  // ...
+  return "";
+}
+
 function calcularTurnoPorFecha(grupo,dia,mes,anio){let ancla=ANCLAS_TURNO[grupo]||ANCLAS_TURNO[1];let fecha=new Date(anio,mes-1,dia);let diff=Math.floor((fecha-ancla)/(1000*60*60*24));let idx=diff%6;if(idx<0)idx+=6;return CICLO_TURNO[idx];}
 function turnoEnPalabras(turno){if(turno==="dia")return "día";if(turno==="noche")return "noche";return "descanso";}
 function parseSemana(bajo,mes,anio){let b=sinAcentos(bajo);let m=b.match(/semana\s*(\d)/);if(m)return parseInt(m[1]);if(b.includes("semana uno")||b.includes("primera semana"))return 1;if(b.includes("semana dos")||b.includes("segunda semana"))return 2;if(b.includes("semana tres")||b.includes("tercera semana"))return 3;if(b.includes("semana cuatro")||b.includes("cuarta semana"))return 4;if(b.includes("semana cinco")||b.includes("quinta semana"))return 5;if(b.includes("semana")){let hoy=new Date();if(mes===hoy.getMonth()+1&&anio===hoy.getFullYear()){return Math.ceil(hoy.getDate()/7);}return 1;}return 0;}
