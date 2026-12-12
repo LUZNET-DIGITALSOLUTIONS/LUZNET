@@ -47,14 +47,15 @@ canvas{ width:100%; height:100%; display:block; }
 </style>
 </head>
 <body>
-<div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ 21</h1><div id="texto">Hola ingeniero Felipe, ¿en qué te puedo ayudar?</div><div id="micCirculo">🎤</div><div id="miniReporte"></div></div>
+<div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ 22</h1><div id="texto">Hola ingeniero Felipe, ¿en qué te puedo ayudar?</div><div id="micCirculo">🎤</div><div id="miniReporte"></div></div>
 <div id="wrap"><canvas id="onda" width="1000" height="600"></canvas><div class="glow-center" id="nucleo"></div></div>
 <div class="controles"><button class="btn-luz" id="btnManual" onclick="activarManual()"> MODO MANUAL</button><button class="btn-luz estado-activar" id="btnAI" onclick="manejarBotonAI()"><span class="mic-ico">🎤</span> <span id="txtAI">ACTIVAR MODO IA</span></button></div>
 <div class="controles"><button class="btn-luz" id="btnSalir" onclick="salirApp()" style="padding:12px 22px; font-size:14px;">SALIR</button></div>
 <div id="estado">● LUZ EN ESPERA</div><div class="barra"><div id="progreso"></div></div><div class="footer">DISEÑADO PARA INGENIERO FELIPE • VERSIÓN PRO</div>
 <script>
 const canvas=document.getElementById('onda');const ctx=canvas.getContext('2d');const nucleo=document.getElementById('nucleo');const textoEl=document.getElementById('texto');const estadoEl=document.getElementById('estado');const progresoEl=document.getElementById('progreso');const reporteEl=document.getElementById('miniReporte');const btnManual=document.getElementById('btnManual');const btnAI=document.getElementById('btnAI');const btnSalir=document.getElementById('btnSalir');const txtAI=document.getElementById('txtAI');
-const AUDIO_BIENVENIDA="https://dl.dropboxusercontent.com/scl/fi/a1k7eam106y8nxmrhwnkm/bienvenida.mp3?rlkey=62ye9fj8a9zulsal6fid01vht&st=8l82w2z9";const AUDIO_MANUAL="https://dl.dropboxusercontent.com/scl/fi/3dsyg2ioourwroc5cmbnc/modo-manual.mp3?rlkey=9fdiff8tae3reoflux8gizrit&st=tmjnm5fc";const AUDIO_SALIDA="https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
+/*const AUDIO_BIENVENIDA="https://dl.dropboxusercontent.com/scl/fi/a1k7eam106y8nxmrhwnkm/bienvenida.mp3?rlkey=62ye9fj8a9zulsal6fid01vht&st=8l82w2z9";*/
+const AUDIO_MANUAL="https://dl.dropboxusercontent.com/scl/fi/3dsyg2ioourwroc5cmbnc/modo-manual.mp3?rlkey=9fdiff8tae3reoflux8gizrit&st=tmjnm5fc";const AUDIO_SALIDA="https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
 const URL_INICIO="inicio.html";
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzvr06FZ7vATePu_41HVRH_aUPigg-V8rUrU8ZK7yeAOxv72PO1X65nEb6EGlZ67mA/exec";
 const ANCLAS_TURNO={1:new Date(2026,0,4),2:new Date(2026,0,2),3:new Date(2026,0,6)};
