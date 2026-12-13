@@ -240,14 +240,82 @@ async function eliminarElementoUnaLinea(dicho, bajo){
   }catch(e){ hablarTTS("No pude eliminar a " + p.nombre + ", ingeniero Felipe. Intenta de nuevo.", function(){ volverAConsultar(); }); }
   return true;
 }
-// 👇 FIN SOLO AGREGADO, BRO 👇
+// 👇 FIN SOLO AGREGADO ELEMENTO, BRO 👇
+// 👇 SOLO AGREGADO - SERVICIOS POR VOZ - EXACTO IGUAL QUE MANUAL, BRO 👇
+function esRegistroServicio(bajo){
+  let b = sinAcentos(bajo);
+  return b.includes("servicio") && (b.includes("registra") || b.includes("registrar") || b.includes("registrame") || b.includes("agrega") || b.includes("agregame"));
+}
+function esEliminarServicio(bajo){
+  let b = sinAcentos(bajo);
+  return b.includes("servicio") && (b.includes("elimina") || b.includes("eliminar") || b.includes("borra") || b.includes("borrar") || b.includes("quita") || b.includes("quitar"));
+}
+function parseServicioRegistroVoz(dicho, bajo){
+  let b = sinAcentos(bajo);
+  let grupo = parseGrupoResumen(b);
+  if(!grupo){ let m = b.match(/\b([123])\b/); if(m) grupo = parseInt(m[1]); }
+  let nombre = "";
+  let m2 = b.match(/servicio\s+(.+?)\s+(?:en el grupo|del grupo|de grupo|grupo)/);
+  if(m2) nombre = m2[1].trim();
+  nombre = nombre.replace(/^(el|la)\s+/, "").trim();
+  if(nombre){ nombre = nombre.split(" ").map(function(p){ return p.charAt(0).toUpperCase() + p.slice(1); }).join(" "); }
+  return { nombre: nombre, grupo: grupo };
+}
+function guardarServicioLocalVoz(grupo, nombreMayus){
+  try{
+    var key1 = "servicios" + grupo;
+    var key2 = "1B_servicios_" + grupo;
+    var a = JSON.parse(localStorage.getItem(key1) || "[]");
+    var existe = a.some(function(x){ return (x.nombre||x) == nombreMayus; });
+    if(!existe) a.push({ nombre: nombreMayus, grupo: String(grupo), fecha: new Date().toLocaleString() });
+    localStorage.setItem(key1, JSON.stringify(a));
+    localStorage.setItem(key2, JSON.stringify(a));
+  }catch(e){}
+}
+function borrarServicioLocalVoz(grupo, nombreMayus){
+  try{
+    var key1 = "servicios" + grupo;
+    var key2 = "1B_servicios_" + grupo;
+    var a = JSON.parse(localStorage.getItem(key1) || "[]");
+    a = a.filter(function(x){ return (x.nombre||x) != nombreMayus; });
+    localStorage.setItem(key1, JSON.stringify(a));
+    localStorage.setItem(key2, JSON.stringify(a));
+  }catch(e){}
+}
+async function registrarServicioUnaLinea(dicho, bajo){
+  let p = parseServicioRegistroVoz(dicho, bajo);
+  if(!p.nombre || !p.grupo){ hablarTTS("No te entendí, ingeniero Felipe. Dime por ejemplo, registra el servicio limpieza en el grupo uno.", function(){ volverAConsultar(); }); return true; }
+  let nombreMayus = p.nombre.toUpperCase();
+  textoEl.innerText = "Guardando servicio " + p.nombre + " en grupo " + p.grupo + "...";
+  try{
+    await fetch(SCRIPT_URL, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain" }, body: JSON.stringify({ action:"guardar", tipo:"servicios", grupoRegistro: String(p.grupo), nombre: p.nombre }) });
+    guardarServicioLocalVoz(p.grupo, nombreMayus);
+    if(cacheServiciosVoz[p.grupo]) delete cacheServiciosVoz[p.grupo];
+    hablarTTS("Listo, ingeniero Felipe. Registré el servicio " + p.nombre + " en el grupo " + p.grupo + ".", function(){ volverAConsultar(); });
+  }catch(e){ hablarTTS("No pude guardar el servicio " + p.nombre + ", ingeniero Felipe. Intenta de nuevo.", function(){ volverAConsultar(); }); }
+  return true;
+}
+async function eliminarServicioUnaLinea(dicho, bajo){
+  let p = parseServicioRegistroVoz(dicho, bajo);
+  if(!p.nombre || !p.grupo){ hablarTTS("No te entendí, ingeniero Felipe. Dime por ejemplo, elimina el servicio limpieza del grupo uno.", function(){ volverAConsultar(); }); return true; }
+  let nombreMayus = p.nombre.toUpperCase();
+  textoEl.innerText = "Borrando servicio " + p.nombre + " del grupo " + p.grupo + "...";
+  try{
+    await fetch(SCRIPT_URL, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain" }, body: JSON.stringify({ action:"eliminar", tipo:"servicios", grupoRegistro: String(p.grupo), nombres: [nombreMayus] }) });
+    borrarServicioLocalVoz(p.grupo, nombreMayus);
+    if(cacheServiciosVoz[p.grupo]) delete cacheServiciosVoz[p.grupo];
+    hablarTTS("Listo, ingeniero Felipe. Eliminé el servicio " + p.nombre + " del grupo " + p.grupo + ".", function(){ volverAConsultar(); });
+  }catch(e){ hablarTTS("No pude eliminar el servicio " + p.nombre + ", ingeniero Felipe. Intenta de nuevo.", function(){ volverAConsultar(); }); }
+  return true;
+}
+// 👇 FIN SERVICIOS POR VOZ, BRO 👇
 function procesarVoz(dicho){
   // 👇 FIX - PRIMERO IMAGEN, BRO. SI NO, NUNCA ENTRA AL V6, BRO. 👇
   if(typeof procesarReportePorVoz === "function" && procesarReportePorVoz(dicho)){
     procesandoVoz = false;
     return;
   }
-  if(procesandoVoz)return;procesandoVoz=true;mostrarCirculo(false);esperandoVozKodular=false;escuchando=false;textoEl.innerText="Dijiste: "+dicho;let bajo=String(dicho||"").toLowerCase();if(bajo.includes("manual")){procesandoVoz=false;activarManual();return;}if(bajo.includes("salir")||bajo.includes("cerrar")){procesandoVoz=false;salirApp();return;}if(esRegistroElemento(bajo)){registrarElementoUnaLinea(dicho,bajo);return;}if(esEliminarElemento(bajo)){eliminarElementoUnaLinea(dicho,bajo);return;}if(registroEnCurso){procesarPasoRegistro(dicho,bajo);return;}if(esActivacionRegistro(bajo)){iniciarRegistroExtra();return;}if(bajo.includes("reporte")){consultarReporteMensual(dicho,bajo);return;}if(bajo.includes("semana")){consultarTurnosPorSemana(dicho,bajo);return;}let mesesLista=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];let tieneMes=false;for(let mm of mesesLista){if(bajo.includes(mm))tieneMes=true;}let tieneMesPalabra=bajo.includes("mes");let tieneGrupo=bajo.includes("grupo 1")||bajo.includes("grupo uno")||bajo.includes("grupo 2")||bajo.includes("grupo dos")||bajo.includes("grupo 3")||bajo.includes("grupo tres");if((tieneMes||tieneMesPalabra)&&tieneGrupo){consultarMesConCalendario(dicho,bajo);return;}if(bajo.includes("turno")||bajo.includes("turnos")){consultarTurnoIndividual(dicho,bajo);return;}if(bajo.includes("tema")||bajo.includes("color")||bajo.includes("cambia de color")||bajo.includes("mixto")){procesandoVoz=false;abrirTemas();hablarTTS("Elige un tema, ingeniero Felipe. Tienes morado, azul, verde, naranja, rojo y mixto.",function(){volverAConsultar();});return;}procesandoVoz=false;hablarTTS("No te entendí, ingeniero Felipe. Dime registra extra, muéstrame el mes de diciembre grupo 1, o reporte mensual grupo 1.",function(){volverAConsultar();});}
+  if(procesandoVoz)return;procesandoVoz=true;mostrarCirculo(false);esperandoVozKodular=false;escuchando=false;textoEl.innerText="Dijiste: "+dicho;let bajo=String(dicho||"").toLowerCase();if(bajo.includes("manual")){procesandoVoz=false;activarManual();return;}if(bajo.includes("salir")||bajo.includes("cerrar")){procesandoVoz=false;salirApp();return;}if(esRegistroServicio(bajo)){registrarServicioUnaLinea(dicho,bajo);return;}if(esEliminarServicio(bajo)){eliminarServicioUnaLinea(dicho,bajo);return;}if(esRegistroElemento(bajo)){registrarElementoUnaLinea(dicho,bajo);return;}if(esEliminarElemento(bajo)){eliminarElementoUnaLinea(dicho,bajo);return;}if(registroEnCurso){procesarPasoRegistro(dicho,bajo);return;}if(esActivacionRegistro(bajo)){iniciarRegistroExtra();return;}if(bajo.includes("reporte")){consultarReporteMensual(dicho,bajo);return;}if(bajo.includes("semana")){consultarTurnosPorSemana(dicho,bajo);return;}let mesesLista=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];let tieneMes=false;for(let mm of mesesLista){if(bajo.includes(mm))tieneMes=true;}let tieneMesPalabra=bajo.includes("mes");let tieneGrupo=bajo.includes("grupo 1")||bajo.includes("grupo uno")||bajo.includes("grupo 2")||bajo.includes("grupo dos")||bajo.includes("grupo 3")||bajo.includes("grupo tres");if((tieneMes||tieneMesPalabra)&&tieneGrupo){consultarMesConCalendario(dicho,bajo);return;}if(bajo.includes("turno")||bajo.includes("turnos")){consultarTurnoIndividual(dicho,bajo);return;}if(bajo.includes("tema")||bajo.includes("color")||bajo.includes("cambia de color")||bajo.includes("mixto")){procesandoVoz=false;abrirTemas();hablarTTS("Elige un tema, ingeniero Felipe. Tienes morado, azul, verde, naranja, rojo y mixto.",function(){volverAConsultar();});return;}procesandoVoz=false;hablarTTS("No te entendí, ingeniero Felipe. Dime registra extra, muéstrame el mes de diciembre grupo 1, o reporte mensual grupo 1.",function(){volverAConsultar();});}
 function escucharUnaVez(){if(!modoAIActivo)return;escuchando=true;esperandoVozKodular=true;mostrarCirculo(true);estadoEl.innerText="● LUZ TE ESCUCHA";estadoEl.style.color="#22c55e";estadoEl.classList.add('escuchando');textoEl.innerText="Te estoy escuchando, ingeniero Felipe...";if(window.AppInventor){try{window.AppInventor.setWebViewString("ESCUCHAR");}catch(e){}return;}try{var Rec=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Rec)return;if(recActual){try{recActual.stop();}catch(e){}}recActual=new Rec();recActual.lang="es-MX";recActual.interimResults=false;recActual.onresult=function(ev){var txt=ev.results[0][0].transcript;procesarVoz(txt);};recActual.onerror=function(){if(registroEnCurso){esperarContinuarPaso();}else{volverAConsultar();}};recActual.onend=function(){};recActual.start();}catch(e){if(registroEnCurso){esperarContinuarPaso();}else{volverAConsultar();}}}
 function escuchar(){escucharUnaVez();}
 function recibirVozDesdeKodular(texto){if(!texto)return;if(texto===ultimoVozKodular)return;ultimoVozKodular=texto;procesarVoz(texto);}
