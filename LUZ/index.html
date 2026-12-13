@@ -72,14 +72,14 @@ body[data-tema="mixto"] #progreso{ background:linear-gradient(90deg,#7c3aed 0%, 
 </style>
 </head>
 <body data-tema="morado">
-<div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ 32</h1><div id="texto"></div><div id="micCirculo">🎤</div><div id="miniReporte"></div></div>
+<div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ V4</h1><div id="texto"></div><div id="micCirculo">🎤</div><div id="miniReporte"></div></div>
 <div id="wrap"><canvas id="onda" width="1000" height="600"></canvas><div class="glow-center" id="nucleo"></div></div>
 <div class="controles"><button class="btn-luz estado-activar" id="btnAI" onclick="manejarBotonAI()"><span class="mic-ico">🎤</span> <span id="txtAI">ACTIVAR MODO IA</span></button><button class="btn-luz" id="btnManual" onclick="activarManual()"> MODO MANUAL</button></div>
 <div class="controles"><button class="btn-luz" onclick="abrirTemas()">🎨 SELECCIONA TEMA</button><button class="btn-luz" id="btnSalir" onclick="salirApp()">SALIR</button></div>
 <div id="estado">● LUZ EN ESPERA</div>
 <!-- SOLO BARRA HORIZONTAL, SIN BARRAS VERTICALES -->
 <div class="barra"><div id="progreso"></div></div>
-<div class="footer">DISEÑADO PARA INGENIERO FELIPE • VERSIÓN PRO</div>
+<div class="footer">DISEÑADO POR EL INGENIERO FELIPE • VERSIÓN PRO</div>
 <div id="fondoGlass" onclick="cerrarTemas()"></div>
 <div id="panelTemas">
   <h3>🎨 SELECCIONA TEMA</h3>
@@ -184,6 +184,62 @@ function procesarVoz(dicho){if(procesandoVoz)return;procesandoVoz=true;mostrarCi
 function escucharUnaVez(){if(!modoAIActivo)return;escuchando=true;esperandoVozKodular=true;mostrarCirculo(true);estadoEl.innerText="● LUZ TE ESCUCHA";estadoEl.style.color="#22c55e";estadoEl.classList.add('escuchando');textoEl.innerText="Te estoy escuchando, ingeniero Felipe...";if(window.AppInventor){try{window.AppInventor.setWebViewString("ESCUCHAR");}catch(e){}return;}try{var Rec=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Rec)return;if(recActual){try{recActual.stop();}catch(e){}}recActual=new Rec();recActual.lang="es-MX";recActual.interimResults=false;recActual.onresult=function(ev){var txt=ev.results[0][0].transcript;procesarVoz(txt);};recActual.onerror=function(){if(registroEnCurso){esperarContinuarPaso();}else{volverAConsultar();}};recActual.onend=function(){};recActual.start();}catch(e){if(registroEnCurso){esperarContinuarPaso();}else{volverAConsultar();}}}
 function escuchar(){escucharUnaVez();}
 function recibirVozDesdeKodular(texto){if(!texto)return;if(texto===ultimoVozKodular)return;ultimoVozKodular=texto;procesarVoz(texto);}
+</script>
+<!-- 👇 REPORTE POR VOZ - NUEVO, BRO - NO TOCA NADA DE LO QUE YA TIENES 👇 -->
+<script>
+var esperandoGrupoReporte = false;
+
+function normalizarVozReporte(f){
+  return (f||"").toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-z0-9 ]/g," ");
+}
+
+function sacarGrupoDeFrase(frase){
+  if(frase.includes("grupo 1") || frase.includes("grupo uno")) return "1";
+  if(frase.includes("grupo 2") || frase.includes("grupo dos")) return "2";
+  if(frase.includes("grupo 3") || frase.includes("grupo tres")) return "3";
+  if(frase.trim() === "1" || frase.trim() === "uno") return "1";
+  if(frase.trim() === "2" || frase.trim() === "dos") return "2";
+  if(frase.trim() === "3" || frase.trim() === "tres") return "3";
+  return "";
+}
+
+function procesarReportePorVoz(fraseOriginal){
+  var frase = normalizarVozReporte(fraseOriginal);
+
+  // 👇 SI YA LE PREGUNTÓ, ESTÁ ESPERANDO EL GRUPO, BRO 👇
+  if(esperandoGrupoReporte){
+    var g2 = sacarGrupoDeFrase(frase);
+    esperandoGrupoReporte = false;
+    if(g2 !== ""){
+      hablarTexto("Claro ingeniero, generando su reporte en imagen del grupo " + g2 + ".");
+      setTimeout(function(){ window.location.href = "grupo" + g2 + ".html?voz=reporte-descargar"; }, 1500);
+      return true;
+    } else {
+      hablarTexto("No le entendí ingeniero, ¿grupo 1, grupo 2 o grupo 3?");
+      esperandoGrupoReporte = true;
+      return true;
+    }
+  }
+
+  // 👇 COMANDO: DESCARGAME EL REPORTE EN IMAGEN, BRO 👇
+  if(frase.includes("descargame") && frase.includes("reporte") && frase.includes("imagen")){
+    var g = sacarGrupoDeFrase(frase);
+    if(g !== ""){
+      // ¡COMPLETA, BRO! Ya dijo el grupo, directo, Bro.
+      hablarTexto("Claro ingeniero, generando su reporte en imagen del grupo " + g + ".");
+      setTimeout(function(){ window.location.href = "grupo" + g + ".html?voz=reporte-descargar"; }, 1500);
+    } else {
+      // ¡CORTA, BRO! No dijo grupo, le pregunta, Bro.
+      esperandoGrupoReporte = true;
+      hablarTexto("Claro ingeniero Felipe, ¿de qué grupo quiere su reporte? ¿Grupo 1, grupo 2 o grupo 3?");
+    }
+    return true;
+  }
+
+  return false;
+}
 </script>
 </body>
 </html>
