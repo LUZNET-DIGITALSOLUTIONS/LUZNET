@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>LUZ PRO - Ingeniero Felipe</title>
 <style>
-/* ===== TEMAS - DEEP -> MEDIO -> CIELO / GRADIENTE DE 3 ===== */
 :root{ --deep:#2e1065; --mid:#7c3aed; --light:#e9d5ff; --brillo:#a855f7; --brillo2:#d8b4fe; --texto:#e9d5ff; --btn1:#2e1065; --btn2:#7c3aed; --btn3:#e9d5ff; --fondo1:#0a0a25; --fondo2:#050510; }
 body[data-tema="morado"]{ --deep:#2e1065; --mid:#7c3aed; --light:#e9d5ff; --brillo:#a855f7; --brillo2:#d8b4fe; --texto:#e9d5ff; --btn1:#2e1065; --btn2:#7c3aed; --btn3:#e9d5ff; --fondo1:#120826; --fondo2:#050510; }
 body[data-tema="azul"]{ --deep:#020617; --mid:#2563eb; --light:#7dd3fc; --brillo:#38bdf8; --brillo2:#bae6fd; --texto:#dbeafe; --btn1:#020617; --btn2:#2563eb; --btn3:#7dd3fc; --fondo1:#010318; --fondo2:#020617; }
@@ -35,15 +34,10 @@ canvas{ width:100%; height:100%; display:block; }
 #estado.escuchando{color:#22c55e !important;animation: estadoParpadeo 1s infinite;text-shadow:0 0 12px #22c55e;}
 @keyframes estadoParpadeo{ 0%,100%{opacity:1} 50%{opacity:.4} }
 #estado{ font-size:12px; letter-spacing:2px; color:#94a3b8; margin-top:10px; text-transform:uppercase; text-align:center; }
-
-/* ===== BARRA DE SONIDO - SOLO HORIZONTAL, SIN BARRAS VERTICALES ===== */
 .barra{ display:block; width:220px; height:8px; background:#1e293b; border-radius:99px; overflow:hidden; margin:8px auto 0 auto; flex-shrink:0; border:1px solid rgba(255,255,255,.15); }
-/* POR DEFECTO: SIGUE EL TEMA - DEEP -> MEDIO -> CIELO */
 #progreso{ height:100%; width:0%; background:linear-gradient(90deg,var(--deep),var(--mid),var(--light)); transition:width .12s; }
-/* SOLO EN MODO MIXTO: MORADO AZUL VERDE NARANJA ROJO */
 body[data-tema="mixto"] #progreso{ background:linear-gradient(90deg,#7c3aed 0%, #2563eb 25%, #22c55e 50%, #ea580c 75%, #dc2626 100%); background-size:200% 100%; animation:barraMixta 2.2s linear infinite; box-shadow:0 0 12px rgba(124,58,237,.6); }
 @keyframes barraMixta{ 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
-
 .footer{ position:fixed; bottom:6px; left:0; right:0; text-align:center; font-size:11px; color:#475569; letter-spacing:2px; }
 #micCirculo{ display:none; width:52px; height:52px; margin:8px auto; border-radius:50%; background:red; color:white; font-size:28px; text-align:center; line-height:52px; box-shadow:0 0 0 0 rgba(255,0,0,.7); animation: late 1s infinite; }
 @keyframes late{ 0%{box-shadow:0 0 0 0 rgba(255,0,0,.7); transform:scale(1);} 70%{box-shadow:0 0 0 18px rgba(255,0,0,0); transform:scale(1.1);} 100%{box-shadow:0 0 0 0 rgba(255,0,0,0); transform:scale(1);} }
@@ -72,12 +66,11 @@ body[data-tema="mixto"] #progreso{ background:linear-gradient(90deg,#7c3aed 0%, 
 </style>
 </head>
 <body data-tema="morado">
-<div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ 10</h1><div id="texto"></div><div id="micCirculo">🎤</div><div id="miniReporte"></div></div>
+<div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ 11</h1><div id="texto"></div><div id="micCirculo">🎤</div><div id="miniReporte"></div></div>
 <div id="wrap"><canvas id="onda" width="1000" height="600"></canvas><div class="glow-center" id="nucleo"></div></div>
 <div class="controles"><button class="btn-luz estado-activar" id="btnAI" onclick="manejarBotonAI()"><span class="mic-ico">🎤</span> <span id="txtAI">ACTIVAR MODO IA</span></button><button class="btn-luz" id="btnManual" onclick="activarManual()"> MODO MANUAL</button></div>
 <div class="controles"><button class="btn-luz" onclick="abrirTemas()">🎨 SELECCIONA TEMA</button><button class="btn-luz" id="btnSalir" onclick="salirApp()">SALIR</button></div>
 <div id="estado">● LUZ EN ESPERA</div>
-<!-- SOLO BARRA HORIZONTAL, SIN BARRAS VERTICALES -->
 <div class="barra"><div id="progreso"></div></div>
 <div class="footer">DISEÑADO PARA INGENIERO FELIPE • VERSIÓN PRO</div>
 <div id="fondoGlass" onclick="cerrarTemas()"></div>
@@ -180,7 +173,13 @@ async function consultarTurnoIndividual(dicho,bajo){let esYo=bajo.includes("voy 
 async function consultarMesConCalendario(dicho,bajo){ocultarReporte();activarBloqueoReporte();try{speechSynthesis.cancel();}catch(e){}if(audioActual){try{audioActual.pause();}catch(e){}audioActual=null;}let b=sinAcentos(bajo);let {mes,anio}=parseMesYAnio(b);let grupo=parseGrupoResumen(b);if(!grupo){hablarTTS("¿De qué grupo? Dime por ejemplo, muéstrame el mes de diciembre grupo 1.",function(){volverAConsultar();});return true;}let mesesNom=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];let grupoPal=GRUPO_PALABRA[grupo]||grupo;let frase="Mes de "+mesesNom[mes-1]+" "+anio+", grupo "+grupoPal+".";hablarTTS(frase,function(){abrirCalendario(grupo,mes,anio);});return true;}
 async function consultarTurnosPorSemana(dicho,bajo){let b=sinAcentos(bajo);let {mes,anio}=parseMesYAnio(b);let semana=parseSemana(b,mes,anio);let mesesNom=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];let mesesNomCap=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];let esYo=b.includes("mis turnos")||b.includes("mi semana")||b.includes("mis")||b.includes("yo")||b.includes("que turno tengo")||!extraerNombreTurno(b);let nombreCrudo=esYo?"felipe":extraerNombreTurno(b);if(!nombreCrudo)nombreCrudo="felipe";if(!semana){hablarTTS("¿Qué semana? Dime por ejemplo, turnos de Enrique semana 1.",function(){volverAConsultar();});return true;}let diasEnMes=new Date(anio,mes,0).getDate();let totalSemanas=Math.ceil(diasEnMes/7);if(semana>totalSemanas){let fraseNo="Este mes solo trae "+totalSemanas+" semanas, ingeniero Felipe. No existe la semana "+semana+" de "+mesesNom[mes-1]+" "+anio+".";hablarTTS(fraseNo,function(){volverAConsultar();});return true;}let grupoExplicito=parseGrupoResumen(b);let grupo=await resolverGrupo(nombreCrudo,grupoExplicito);if(!grupo){let nomTmp=nombreCrudo.charAt(0).toUpperCase()+nombreCrudo.slice(1);hablarTTS("¿De qué grupo es "+nomTmp+"? Dime por ejemplo, turnos de "+nomTmp+" semana "+semana+" grupo 2.",function(){volverAConsultar();});return true;}let grupoPal=GRUPO_PALABRA[grupo]||grupo;let nombreMostrar=esYo?"Ingeniero Felipe":(nombreCrudo.charAt(0).toUpperCase()+nombreCrudo.slice(1));if(nombreCrudo==="doña leticia")nombreMostrar="Doña Leticia";let inicio=(semana-1)*7+1;let fin=Math.min(semana*7,diasEnMes);textoEl.innerText="Armando semana "+semana+" de "+nombreMostrar+"...";let frase="Turnos de "+nombreMostrar+", semana "+semana+" de "+mesesNom[mes-1]+" "+anio+", grupo "+grupoPal+". Del "+inicio+" al "+fin+". Ahora el detalle: ";let html="<div class='resumen'><b>📅 TURNOS SEMANA "+semana+" - "+mesesNomCap[mes-1].toUpperCase()+" "+anio+"</b><br>"+nombreMostrar+" | Grupo "+grupo+" | Del "+inicio+" al "+fin+" de "+mesesNom[mes-1]+"</div><div class='detalle'>";for(let dia=inicio;dia<=fin;dia++){let turno=calcularTurnoPorFecha(grupo,dia,mes,anio);let turnoPal=turnoEnPalabras(turno);frase+="El "+dia+", "+turnoPal+". ";html+=dia+" de "+mesesNom[mes-1]+": "+turnoPal+".<br>";}html+="</div>";mostrarReporte(html);hablarReporte(frase,"Turnos semana "+semana+" de "+nombreMostrar+", "+mesesNom[mes-1]+" "+anio+". Revisa el cuadro verde.",function(){volverAConsultar();});return true;}
 async function consultarReporteMensual(dicho,bajo){if(bloqueoReporteActivo()){volverAConsultar();return true;}let b=sinAcentos(bajo);let {mes,anio}=parseMesYAnio(b);let grupo=parseGrupoResumen(b);if(!grupo){hablarTTS("¿De qué grupo quieres el reporte? Dime grupo 1, grupo 2 o grupo 3. Por ejemplo, reporte mensual grupo 1.",function(){volverAConsultar();});return true;}let mesesNom=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];let prefijo=anio+"-"+String(mes).padStart(2,'0');let grupoPal=GRUPO_PALABRA[grupo]||grupo;textoEl.innerText="Armando reporte mensual de "+mesesNom[mes-1]+" "+anio+" grupo "+grupo+"...";try{let r=await fetch(SCRIPT_URL+"?action=list&grupo="+encodeURIComponent("Calendario"+grupo)+"&t="+Date.now());let data=await r.json();let extras=(data&&data.extras)?data.extras:{};let lista=[];for(let iso in extras){if(iso.startsWith(prefijo))lista.push({iso:iso,ex:extras[iso]});}lista.sort((a,b)=>a.iso.localeCompare(b.iso));let hoyISO=new Date().toISOString().slice(0,10);let pagados=lista.filter(x=>x.ex.pagado===true||x.ex.estado==="pagado").length;let pendientes=lista.filter(x=>!(x.ex.pagado===true||x.ex.estado==="pagado")&&x.iso<=hoyISO).length;let agendados=lista.filter(x=>!(x.ex.pagado===true||x.ex.estado==="pagado")&&x.iso>hoyISO).length;let total=lista.length;if(total===0){let frase0="Reporte mensual de "+mesesNom[mes-1]+" del "+anioEnPalabrasCorto(anio)+", grupo "+grupoPal+": usted no tiene ningún tiempo extra.";let html0="<div class='resumen'><b>📋 REPORTE MENSUAL "+mesesNom[mes-1].toUpperCase()+" "+anio+" GRUPO "+grupo+"</b><br>Total: 0 | Pagados: 0 | Pendientes: 0 | Agendados: 0</div><div class='detalle'>Usted no tiene ningún tiempo extra.</div>";mostrarReporte(html0);hablarReporte(frase0,"Reporte mensual de "+mesesNom[mes-1]+" "+anio+", grupo "+grupo+". Sin tiempos extra.",function(){volverAConsultar();});return true;}let frase="Reporte mensual de "+mesesNom[mes-1]+" del "+anioEnPalabrasCorto(anio)+", grupo "+grupoPal+". Total general: "+total+" tiempos extra. ";frase+="Por filtro: "+pagados+" pagados, "+pendientes+" realizados pendientes de pago, "+agendados+" agendados. ";frase+="Ahora el detalle: ";let html="<div class='resumen'><b>📋 REPORTE MENSUAL "+mesesNom[mes-1].toUpperCase()+" "+anio+" GRUPO "+grupo+"</b><br>Total: "+total+" | Pagados: "+pagados+" | Pendientes: "+pendientes+" | Agendados: "+agendados+"</div><div class='detalle'>";lista.forEach(function(item,idx){let dia=parseInt(item.iso.split("-")[2]);let servicio=(item.ex.servicio||"sin servicio").toString();let turno=(item.ex.turno||"").toString().toLowerCase();if(turno==="dia")turno="día";let motivo=String(item.ex.motivo||item.ex.cantidad||"500").toUpperCase();let estado="agendado";if(item.ex.pagado===true||item.ex.estado==="pagado")estado="pagado";else if(item.iso<=hoyISO)estado="pendiente de pago";frase+=(idx+1)+". El "+dia+" de "+mesesNom[mes-1]+", servicio "+servicio+", turno "+turno+", "+motivo+", "+estado+". ";html+=(idx+1)+". El "+dia+" de "+mesesNom[mes-1]+", servicio "+servicio+", turno "+turno+", "+motivo+", "+estado+".<br>";});html+="</div>";mostrarReporte(html);hablarReporte(frase,"Reporte mensual de "+mesesNom[mes-1]+" "+anio+", grupo "+grupo+". Total: "+total+". Revisa el cuadro verde.",function(){volverAConsultar();});return true;}catch(e){hablarTTS("No pude cargar el reporte mensual, ingeniero Felipe.",function(){volverAConsultar();});return true;}}
-function procesarVoz(dicho){if(procesandoVoz)return;procesandoVoz=true;mostrarCirculo(false);esperandoVozKodular=false;escuchando=false;textoEl.innerText="Dijiste: "+dicho;let bajo=String(dicho||"").toLowerCase();if(bajo.includes("manual")){procesandoVoz=false;activarManual();return;}if(bajo.includes("salir")||bajo.includes("cerrar")){procesandoVoz=false;salirApp();return;}if(registroEnCurso){procesarPasoRegistro(dicho,bajo);return;}if(esActivacionRegistro(bajo)){iniciarRegistroExtra();return;}if(bajo.includes("reporte")){consultarReporteMensual(dicho,bajo);return;}if(bajo.includes("semana")){consultarTurnosPorSemana(dicho,bajo);return;}let mesesLista=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];let tieneMes=false;for(let mm of mesesLista){if(bajo.includes(mm))tieneMes=true;}let tieneMesPalabra=bajo.includes("mes");let tieneGrupo=bajo.includes("grupo 1")||bajo.includes("grupo uno")||bajo.includes("grupo 2")||bajo.includes("grupo dos")||bajo.includes("grupo 3")||bajo.includes("grupo tres");if((tieneMes||tieneMesPalabra)&&tieneGrupo){consultarMesConCalendario(dicho,bajo);return;}if(bajo.includes("turno")||bajo.includes("turnos")){consultarTurnoIndividual(dicho,bajo);return;}if(bajo.includes("tema")||bajo.includes("color")||bajo.includes("cambia de color")||bajo.includes("mixto")){procesandoVoz=false;abrirTemas();hablarTTS("Elige un tema, ingeniero Felipe. Tienes morado, azul, verde, naranja, rojo y mixto.",function(){volverAConsultar();});return;}procesandoVoz=false;hablarTTS("No te entendí, ingeniero Felipe. Dime registra extra, muéstrame el mes de diciembre grupo 1, o reporte mensual grupo 1.",function(){volverAConsultar();});}
+function procesarVoz(dicho){
+  // 👇 FIX - PRIMERO IMAGEN, BRO. SI NO, NUNCA ENTRA AL V6, BRO. 👇
+  if(typeof procesarReportePorVoz === "function" && procesarReportePorVoz(dicho)){
+    procesandoVoz = false;
+    return;
+  }
+  if(procesandoVoz)return;procesandoVoz=true;mostrarCirculo(false);esperandoVozKodular=false;escuchando=false;textoEl.innerText="Dijiste: "+dicho;let bajo=String(dicho||"").toLowerCase();if(bajo.includes("manual")){procesandoVoz=false;activarManual();return;}if(bajo.includes("salir")||bajo.includes("cerrar")){procesandoVoz=false;salirApp();return;}if(registroEnCurso){procesarPasoRegistro(dicho,bajo);return;}if(esActivacionRegistro(bajo)){iniciarRegistroExtra();return;}if(bajo.includes("reporte")){consultarReporteMensual(dicho,bajo);return;}if(bajo.includes("semana")){consultarTurnosPorSemana(dicho,bajo);return;}let mesesLista=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];let tieneMes=false;for(let mm of mesesLista){if(bajo.includes(mm))tieneMes=true;}let tieneMesPalabra=bajo.includes("mes");let tieneGrupo=bajo.includes("grupo 1")||bajo.includes("grupo uno")||bajo.includes("grupo 2")||bajo.includes("grupo dos")||bajo.includes("grupo 3")||bajo.includes("grupo tres");if((tieneMes||tieneMesPalabra)&&tieneGrupo){consultarMesConCalendario(dicho,bajo);return;}if(bajo.includes("turno")||bajo.includes("turnos")){consultarTurnoIndividual(dicho,bajo);return;}if(bajo.includes("tema")||bajo.includes("color")||bajo.includes("cambia de color")||bajo.includes("mixto")){procesandoVoz=false;abrirTemas();hablarTTS("Elige un tema, ingeniero Felipe. Tienes morado, azul, verde, naranja, rojo y mixto.",function(){volverAConsultar();});return;}procesandoVoz=false;hablarTTS("No te entendí, ingeniero Felipe. Dime registra extra, muéstrame el mes de diciembre grupo 1, o reporte mensual grupo 1.",function(){volverAConsultar();});}
 function escucharUnaVez(){if(!modoAIActivo)return;escuchando=true;esperandoVozKodular=true;mostrarCirculo(true);estadoEl.innerText="● LUZ TE ESCUCHA";estadoEl.style.color="#22c55e";estadoEl.classList.add('escuchando');textoEl.innerText="Te estoy escuchando, ingeniero Felipe...";if(window.AppInventor){try{window.AppInventor.setWebViewString("ESCUCHAR");}catch(e){}return;}try{var Rec=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Rec)return;if(recActual){try{recActual.stop();}catch(e){}}recActual=new Rec();recActual.lang="es-MX";recActual.interimResults=false;recActual.onresult=function(ev){var txt=ev.results[0][0].transcript;procesarVoz(txt);};recActual.onerror=function(){if(registroEnCurso){esperarContinuarPaso();}else{volverAConsultar();}};recActual.onend=function(){};recActual.start();}catch(e){if(registroEnCurso){esperarContinuarPaso();}else{volverAConsultar();}}}
 function escuchar(){escucharUnaVez();}
 function recibirVozDesdeKodular(texto){if(!texto)return;if(texto===ultimoVozKodular)return;ultimoVozKodular=texto;procesarVoz(texto);}
@@ -188,9 +187,7 @@ function recibirVozDesdeKodular(texto){if(!texto)return;if(texto===ultimoVozKodu
 <!-- 👇 REPORTE EN IMAGEN V6 - INDEX - FRASE BREVE, URL FIJA, BRO 👇 -->
 <script>
 var esperandoGrupoReporte = false;
-
 function normalizarVozReporte(f){ return (f||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," "); }
-
 function sacarGrupoDeFrase(frase){
   if(frase.includes("grupo 1") || frase.includes("grupo uno")) return "1";
   if(frase.includes("grupo 2") || frase.includes("grupo dos")) return "2";
@@ -200,47 +197,34 @@ function sacarGrupoDeFrase(frase){
   if(frase.trim() === "3" || frase.trim() === "tres") return "3";
   return "";
 }
-
-// 👇 LAS 3 URLS FIJAS TAL CUAL, BRO - MES 12 ANIO 2026, BRO 👇
 var URLS_IMAGEN = {
   "1": "https://luznet.com.mx/LUZ/grupo1.html?mes=12&anio=2026&ver=imagen",
   "2": "https://luznet.com.mx/LUZ/grupo2.html?mes=12&anio=2026&ver=imagen",
   "3": "https://luznet.com.mx/LUZ/grupo3.html?mes=12&anio=2026&ver=imagen"
 };
-
 function irAGrupoReporte(g){
-  // 👇 Agarra la URL fija tal cual, Bro. Ya trae mes=12 anio=2026 ver=imagen, Bro.
   var urlFinal = URLS_IMAGEN[g];
   hablarTTS("Claro ingeniero, abriendo su imagen del grupo " + g + ".", function(){});
   setTimeout(function(){
-    // 👇 EN LA APP - ABRE CHROME, BRO - IGUAL QUE MANUAL, BRO 👇
     if(window.AppInventor){
       try{ window.AppInventor.setWebViewString("ABRIR_CHROME|" + urlFinal); }catch(e){}
       return;
     }
-    // 👇 EN WEB, BRO 👇
     window.location.href = urlFinal;
   }, 1200);
 }
-
 function procesarReportePorVoz(fraseOriginal){
   var frase = normalizarVozReporte(fraseOriginal);
-
-  // 👇 Si le preguntamos grupo y responde solo "1" / "2" / "3", Bro.
   if(esperandoGrupoReporte){
     var g2 = sacarGrupoDeFrase(frase);
     esperandoGrupoReporte = false;
     if(g2 !== ""){ irAGrupoReporte(g2); return true; }
     else { hablarTTS("No le entendí ingeniero, ¿grupo 1, grupo 2 o grupo 3?", function(){ volverAConsultar(); }); esperandoGrupoReporte = true; return true; }
   }
-
-  // 👇 FRASE BREVE, BRO: "descarga imagen grupo 1" 👇
-  // 👇 Solo ocupa: descarga + imagen + grupo, Bro. Ya no ocupa decir "extras" ni "reporte", Bro.
   var diceDescarga = frase.includes("descarga") || frase.includes("descargame") || frase.includes("muestrame") || frase.includes("mostrame") || frase.includes("mandame") || frase.includes("dame") || frase.includes("quiero");
   var diceImagen = frase.includes("imagen");
   var diceGrupo = frase.includes("grupo");
   var esImagen = diceDescarga && diceImagen && diceGrupo;
-
   if(esImagen){
     var g = sacarGrupoDeFrase(frase);
     if(g !== ""){
