@@ -66,7 +66,7 @@ body[data-tema="mixto"] #progreso{ background:linear-gradient(90deg,#7c3aed 0%, 
 </style>
 </head>
 <body data-tema="morado">
-<div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ 11</h1><div id="texto"></div><div id="micCirculo">🎤</div><div id="miniReporte"></div></div>
+<div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ 12</h1><div id="texto"></div><div id="micCirculo">🎤</div><div id="miniReporte"></div></div>
 <div id="wrap"><canvas id="onda" width="1000" height="600"></canvas><div class="glow-center" id="nucleo"></div></div>
 <div class="controles"><button class="btn-luz estado-activar" id="btnAI" onclick="manejarBotonAI()"><span class="mic-ico">🎤</span> <span id="txtAI">ACTIVAR MODO IA</span></button><button class="btn-luz" id="btnManual" onclick="activarManual()"> MODO MANUAL</button></div>
 <div class="controles"><button class="btn-luz" onclick="abrirTemas()">🎨 SELECCIONA TEMA</button><button class="btn-luz" id="btnSalir" onclick="salirApp()">SALIR</button></div>
@@ -184,10 +184,12 @@ function escucharUnaVez(){if(!modoAIActivo)return;escuchando=true;esperandoVozKo
 function escuchar(){escucharUnaVez();}
 function recibirVozDesdeKodular(texto){if(!texto)return;if(texto===ultimoVozKodular)return;ultimoVozKodular=texto;procesarVoz(texto);}
 </script>
-<!-- 👇 REPORTE EN IMAGEN V6 - INDEX - FRASE BREVE, URL FIJA, BRO 👇 -->
+<!-- 👇 REPORTE EN IMAGEN V7 - INDEX - FRASE BREVE + URL FIJA + MIC LIBRE, BRO 👇 -->
 <script>
 var esperandoGrupoReporte = false;
+
 function normalizarVozReporte(f){ return (f||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," "); }
+
 function sacarGrupoDeFrase(frase){
   if(frase.includes("grupo 1") || frase.includes("grupo uno")) return "1";
   if(frase.includes("grupo 2") || frase.includes("grupo dos")) return "2";
@@ -197,15 +199,36 @@ function sacarGrupoDeFrase(frase){
   if(frase.trim() === "3" || frase.trim() === "tres") return "3";
   return "";
 }
+
+// 👇 LAS 3 URLS FIJAS TAL CUAL, BRO - MES 12 ANIO 2026, BRO 👇
 var URLS_IMAGEN = {
   "1": "https://luznet.com.mx/LUZ/grupo1.html?mes=12&anio=2026&ver=imagen",
   "2": "https://luznet.com.mx/LUZ/grupo2.html?mes=12&anio=2026&ver=imagen",
   "3": "https://luznet.com.mx/LUZ/grupo3.html?mes=12&anio=2026&ver=imagen"
 };
+
 function irAGrupoReporte(g){
   var urlFinal = URLS_IMAGEN[g];
   hablarTTS("Claro ingeniero, abriendo su imagen del grupo " + g + ".", function(){});
   setTimeout(function(){
+    // 👇 EXCEPCIÓN - APAGAR MIC ANTES DE ABRIR LINK, BRO 👇
+    // 👇 Para que no se quede pegado en CONSULTANDO, Bro.
+    try{ if(recActual) recActual.stop(); }catch(e){}
+    recActual = null;
+    escuchando = false;
+    esperandoVozKodular = false;
+    procesandoVoz = false;
+    mostrarCirculo(false);
+    // 👇 Lo dejamos libre en CONSULTAR para la siguiente, Bro.
+    if(modoAIActivo){
+      setBotonAI("listo");
+      estadoEl.innerText = "● PICA CONSULTAR PARA PREGUNTAR";
+      estadoEl.classList.remove('escuchando');
+    } else {
+      setBotonAI("off");
+    }
+
+    // 👇 Ahora sí abre el link, Bro. Ya con mic libre, Bro.
     if(window.AppInventor){
       try{ window.AppInventor.setWebViewString("ABRIR_CHROME|" + urlFinal); }catch(e){}
       return;
@@ -213,18 +236,24 @@ function irAGrupoReporte(g){
     window.location.href = urlFinal;
   }, 1200);
 }
+
 function procesarReportePorVoz(fraseOriginal){
   var frase = normalizarVozReporte(fraseOriginal);
+
+  // 👇 Si le preguntamos grupo y responde solo "1" / "2" / "3", Bro.
   if(esperandoGrupoReporte){
     var g2 = sacarGrupoDeFrase(frase);
     esperandoGrupoReporte = false;
     if(g2 !== ""){ irAGrupoReporte(g2); return true; }
     else { hablarTTS("No le entendí ingeniero, ¿grupo 1, grupo 2 o grupo 3?", function(){ volverAConsultar(); }); esperandoGrupoReporte = true; return true; }
   }
+
+  // 👇 FRASE BREVE, BRO: "descarga imagen grupo 1" 👇
   var diceDescarga = frase.includes("descarga") || frase.includes("descargame") || frase.includes("muestrame") || frase.includes("mostrame") || frase.includes("mandame") || frase.includes("dame") || frase.includes("quiero");
   var diceImagen = frase.includes("imagen");
   var diceGrupo = frase.includes("grupo");
   var esImagen = diceDescarga && diceImagen && diceGrupo;
+
   if(esImagen){
     var g = sacarGrupoDeFrase(frase);
     if(g !== ""){
