@@ -72,7 +72,7 @@ body[data-tema="mixto"] #progreso{ background:linear-gradient(90deg,#7c3aed 0%, 
 </style>
 </head>
 <body data-tema="morado">
-<div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ V5</h1><div id="texto"></div><div id="micCirculo">🎤</div><div id="miniReporte"></div></div>
+<div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ V6</h1><div id="texto"></div><div id="micCirculo">🎤</div><div id="miniReporte"></div></div>
 <div id="wrap"><canvas id="onda" width="1000" height="600"></canvas><div class="glow-center" id="nucleo"></div></div>
 <div class="controles"><button class="btn-luz estado-activar" id="btnAI" onclick="manejarBotonAI()"><span class="mic-ico">🎤</span> <span id="txtAI">ACTIVAR MODO IA</span></button><button class="btn-luz" id="btnManual" onclick="activarManual()"> MODO MANUAL</button></div>
 <div class="controles"><button class="btn-luz" onclick="abrirTemas()">🎨 SELECCIONA TEMA</button><button class="btn-luz" id="btnSalir" onclick="salirApp()">SALIR</button></div>
@@ -185,8 +185,7 @@ function escucharUnaVez(){if(!modoAIActivo)return;escuchando=true;esperandoVozKo
 function escuchar(){escucharUnaVez();}
 function recibirVozDesdeKodular(texto){if(!texto)return;if(texto===ultimoVozKodular)return;ultimoVozKodular=texto;procesarVoz(texto);}
 </script>
-
-<!-- 👇 REPORTE POR VOZ V2 - INDEX - BORRA EL ANTERIOR Y PEGA SOLO ESTE, BRO 👇 -->
+<!-- 👇 REPORTE EN IMAGEN V3 - INDEX - BORRA EL ANTERIOR, BRO 👇 -->
 <script>
 var esperandoGrupoReporte = false;
 var mesPedidoReporte = 0;
@@ -226,7 +225,7 @@ function sacarMesDeFrase(frase){
 function irAGrupoReporte(g, mes){
   var anio = new Date().getFullYear();
   var extraMes = (mes && mes !== 0) ? "&mes=" + mes + "&anio=" + anio : "";
-  hablarTexto("Claro ingeniero, generando su reporte en imagen del grupo " + g + ".");
+  hablarTexto("Claro ingeniero, generando su imagen de los extras del grupo " + g + ".");
   setTimeout(function(){
     window.location.href = "grupo" + g + ".html?voz=reporte-descargar" + extraMes;
   }, 1500);
@@ -235,7 +234,6 @@ function irAGrupoReporte(g, mes){
 function procesarReportePorVoz(fraseOriginal){
   var frase = normalizarVozReporte(fraseOriginal);
 
-  // 👇 SI YA LE PREGUNTÓ, ESTÁ ESPERANDO EL GRUPO, BRO 👇
   if(esperandoGrupoReporte){
     var g2 = sacarGrupoDeFrase(frase);
     esperandoGrupoReporte = false;
@@ -250,20 +248,24 @@ function procesarReportePorVoz(fraseOriginal){
     }
   }
 
-  // 👇 COMANDO: DESCARGAME EL REPORTE EN IMAGEN, BRO 👇
-  if(frase.includes("descargame") && frase.includes("reporte") && frase.includes("imagen")){
+  // 👇 NUEVA FRASE, BRO. SIN LA PALABRA "REPORTE", BRO. PARA QUE NO SE CONFUNDA, BRO. 👇
+  // Ej: "descargame la imagen de los extras del mes de diciembre grupo uno"
+  // Ej: "descargame la imagen de los extras del grupo dos"
+  // Ej: "descargame la imagen de los extras" (sin grupo, te pregunta)
+  var esImagenExtras = frase.includes("descargame") && frase.includes("imagen") && frase.includes("extras");
+
+  // 👇 También dejamos la vieja por si la usas, Bro. 👇
+  var esReporteImagenViejo = frase.includes("descargame") && frase.includes("reporte") && frase.includes("imagen");
+
+  if(esImagenExtras || esReporteImagenViejo){
     var g = sacarGrupoDeFrase(frase);
     var mes = sacarMesDeFrase(frase);
     mesPedidoReporte = mes;
-
     if(g !== ""){
-      // ¡COMPLETA, BRO! Ya dijo grupo, directo, Bro.
-      // Ej: "descárgame el reporte en imagen del grupo uno mes de diciembre"
       irAGrupoReporte(g, mes);
     } else {
-      // ¡CORTA, BRO! No dijo grupo, le pregunta, Bro.
       esperandoGrupoReporte = true;
-      hablarTexto("Claro ingeniero Felipe, ¿de qué grupo quiere su reporte? ¿Grupo 1, grupo 2 o grupo 3?");
+      hablarTexto("Claro ingeniero Felipe, ¿de qué grupo quiere su imagen de los extras? ¿Grupo 1, grupo 2 o grupo 3?");
     }
     return true;
   }
@@ -271,5 +273,6 @@ function procesarReportePorVoz(fraseOriginal){
   return false;
 }
 </script>
+
 </body>
 </html>
