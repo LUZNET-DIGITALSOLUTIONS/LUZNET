@@ -72,7 +72,7 @@ body[data-tema="mixto"] #progreso{ background:linear-gradient(90deg,#7c3aed 0%, 
 </style>
 </head>
 <body data-tema="morado">
-<div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ V8</h1><div id="texto"></div><div id="micCirculo">🎤</div><div id="miniReporte"></div></div>
+<div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ V9</h1><div id="texto"></div><div id="micCirculo">🎤</div><div id="miniReporte"></div></div>
 <div id="wrap"><canvas id="onda" width="1000" height="600"></canvas><div class="glow-center" id="nucleo"></div></div>
 <div class="controles"><button class="btn-luz estado-activar" id="btnAI" onclick="manejarBotonAI()"><span class="mic-ico">🎤</span> <span id="txtAI">ACTIVAR MODO IA</span></button><button class="btn-luz" id="btnManual" onclick="activarManual()"> MODO MANUAL</button></div>
 <div class="controles"><button class="btn-luz" onclick="abrirTemas()">🎨 SELECCIONA TEMA</button><button class="btn-luz" id="btnSalir" onclick="salirApp()">SALIR</button></div>
@@ -185,44 +185,97 @@ function escucharUnaVez(){if(!modoAIActivo)return;escuchando=true;esperandoVozKo
 function escuchar(){escucharUnaVez();}
 function recibirVozDesdeKodular(texto){if(!texto)return;if(texto===ultimoVozKodular)return;ultimoVozKodular=texto;procesarVoz(texto);}
 </script>
-<!-- 👇 REPORTE EN IMAGEN V4 - INDEX - LAS 2 FORMAS + ABRE CHROME, BRO 👇 -->
+<!-- 👇 REPORTE EN IMAGEN V5 - INDEX - SOLO INDEX, GRUPOS NO SE TOCAN, BRO 👇 -->
 <script>
 var esperandoGrupoReporte = false;
 var mesPedidoReporte = 0;
+
 function normalizarVozReporte(f){ return (f||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," "); }
-function sacarGrupoDeFrase(frase){ if(frase.includes("grupo 1") || frase.includes("grupo uno")) return "1"; if(frase.includes("grupo 2") || frase.includes("grupo dos")) return "2"; if(frase.includes("grupo 3") || frase.includes("grupo tres")) return "3"; if(frase.trim() === "1" || frase.trim() === "uno") return "1"; if(frase.trim() === "2" || frase.trim() === "dos") return "2"; if(frase.trim() === "3" || frase.trim() === "tres") return "3"; return ""; }
-function sacarMesDeFrase(frase){ if(frase.includes("enero")) return 1; if(frase.includes("febrero")) return 2; if(frase.includes("marzo")) return 3; if(frase.includes("abril")) return 4; if(frase.includes("mayo")) return 5; if(frase.includes("junio")) return 6; if(frase.includes("julio")) return 7; if(frase.includes("agosto")) return 8; if(frase.includes("septiembre")) return 9; if(frase.includes("octubre")) return 10; if(frase.includes("noviembre")) return 11; if(frase.includes("diciembre")) return 12; return 0; }
+
+function sacarGrupoDeFrase(frase){
+  if(frase.includes("grupo 1") || frase.includes("grupo uno")) return "1";
+  if(frase.includes("grupo 2") || frase.includes("grupo dos")) return "2";
+  if(frase.includes("grupo 3") || frase.includes("grupo tres")) return "3";
+  if(frase.trim() === "1" || frase.trim() === "uno") return "1";
+  if(frase.trim() === "2" || frase.trim() === "dos") return "2";
+  if(frase.trim() === "3" || frase.trim() === "tres") return "3";
+  return "";
+}
+
+function sacarMesDeFrase(frase){
+  if(frase.includes("enero")) return 1;
+  if(frase.includes("febrero")) return 2;
+  if(frase.includes("marzo")) return 3;
+  if(frase.includes("abril")) return 4;
+  if(frase.includes("mayo")) return 5;
+  if(frase.includes("junio")) return 6;
+  if(frase.includes("julio")) return 7;
+  if(frase.includes("agosto")) return 8;
+  if(frase.includes("septiembre")) return 9;
+  if(frase.includes("octubre")) return 10;
+  if(frase.includes("noviembre")) return 11;
+  if(frase.includes("diciembre")) return 12;
+  return 0;
+}
+
+// 👇 LAS 3 URLS FIJAS, BRO - NO CAMBIAN, BRO 👇
+var URLS_IMAGEN = {
+  "1": "https://luznet.com.mx/LUZ/grupo1.html",
+  "2": "https://luznet.com.mx/LUZ/grupo2.html",
+  "3": "https://luznet.com.mx/LUZ/grupo3.html"
+};
+
 function irAGrupoReporte(g, mes){
   var anio = new Date().getFullYear();
   var mesFinal = (mes && mes !== 0) ? mes : (new Date().getMonth()+1);
-  var urlGrupo = "grupo" + g + ".html?voz=reporte-descargar&mes=" + mesFinal + "&anio=" + anio;
+  // 👇 URL fija + mes + anio + ver=imagen, Bro. Igual que manual, Bro.
+  var urlFinal = URLS_IMAGEN[g] + "?mes=" + mesFinal + "&anio=" + anio + "&ver=imagen";
   hablarTTS("Claro ingeniero, abriendo su reporte en imagen del grupo " + g + ".", function(){});
   setTimeout(function(){
+    // 👇 EN LA APP - ABRE CHROME, BRO - IGUAL QUE MANUAL, BRO 👇
     if(window.AppInventor){
-      try{ window.AppInventor.setWebViewString("ABRIR_CHROME|" + urlGrupo); }catch(e){}
+      try{ window.AppInventor.setWebViewString("ABRIR_CHROME|" + urlFinal); }catch(e){}
       return;
     }
-    window.location.href = urlGrupo;
+    // 👇 EN WEB, BRO 👇
+    window.location.href = "grupo" + g + ".html?mes=" + mesFinal + "&anio=" + anio + "&ver=imagen";
   }, 1200);
 }
+
 function procesarReportePorVoz(fraseOriginal){
   var frase = normalizarVozReporte(fraseOriginal);
+
+  // 👇 Si ya le preguntamos grupo y ahora responde, Bro.
   if(esperandoGrupoReporte){
     var g2 = sacarGrupoDeFrase(frase);
     esperandoGrupoReporte = false;
-    if(g2 !== ""){ irAGrupoReporte(g2, mesPedidoReporte); mesPedidoReporte = 0; return true; }
-    else { hablarTTS("No le entendí ingeniero, ¿grupo 1, grupo 2 o grupo 3?", function(){ volverAConsultar(); }); esperandoGrupoReporte = true; return true; }
+    if(g2 !== ""){
+      irAGrupoReporte(g2, mesPedidoReporte);
+      mesPedidoReporte = 0;
+      return true;
+    } else {
+      hablarTTS("No le entendí ingeniero, ¿grupo 1, grupo 2 o grupo 3?", function(){ volverAConsultar(); });
+      esperandoGrupoReporte = true;
+      return true;
+    }
   }
+
+  // 👇 Detecta: "descargame / muestrame / mandame / dame + imagen + extras / reporte"
   var pideImagen = frase.includes("imagen");
-  var verboImagen = frase.includes("descargame") || frase.includes("muestrame") || frase.includes("mostrame") || frase.includes("mandame") || frase.includes("generame") || frase.includes("dame");
+  var verboImagen = frase.includes("descargame") || frase.includes("descarga") || frase.includes("muestrame") || frase.includes("mostrame") || frase.includes("mandame") || frase.includes("generame") || frase.includes("dame") || frase.includes("quiero");
   var temaImagen = frase.includes("extras") || frase.includes("reporte");
   var esImagen = pideImagen && verboImagen && temaImagen;
+
   if(esImagen){
     var g = sacarGrupoDeFrase(frase);
     var mes = sacarMesDeFrase(frase);
     mesPedidoReporte = mes;
-    if(g !== ""){ irAGrupoReporte(g, mes); }
-    else { esperandoGrupoReporte = true; hablarTTS("Claro ingeniero Felipe, ¿de qué grupo quiere su imagen de los extras? ¿Grupo 1, grupo 2 o grupo 3?", function(){ volverAConsultar(); }); }
+    if(g !== ""){
+      irAGrupoReporte(g, mes);
+    } else {
+      esperandoGrupoReporte = true;
+      hablarTTS("Claro ingeniero Felipe, ¿de qué grupo quiere su imagen de los extras? ¿Grupo 1, grupo 2 o grupo 3?", function(){ volverAConsultar(); });
+    }
     return true;
   }
   return false;
