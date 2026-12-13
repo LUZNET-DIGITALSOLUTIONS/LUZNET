@@ -111,7 +111,7 @@ td .hoy-tag{display:block;font-size:6px;background:#fff;color:#db2777;border-rad
 <div class="logo">✦ ASISTENTE PERSONAL ✦</div>
 <div class="luz-titulo">✦ LUZ ✦</div>
 <div class="luz-titulo">✦ GRUPO 1 ✦</div>
-<div class="luz-titulo">✦ V 4✦</div><h1 id="nombreConsulta"></h1>
+<div class="luz-titulo">✦ V 5✦</div><h1 id="nombreConsulta"></h1>
 <div class="titulo" id="titulo"></div>
 <div class="espectro-wrap"><div class="barra"><div id="progreso"></div></div><div id="textoLuz">Hola ingeniero Felipe, ¿qué extra guardamos hoy?</div></div>
 <div class="calendario" id="calendario"></div>
@@ -235,7 +235,7 @@ window.addEventListener("load", () => { cargarElementos(); cargarServicios(); ca
 window.cargarDatos=cargarDatos;window.cargarDeCloud=cargarDeCloud;
 document.addEventListener('touchmove',function(e){if(e.target.closest('#contenidoLista'))return;if(e.target.closest('.cs-lista'))return;if(e.target.closest('.modal-caja'))return;if(e.target.closest('.card'))return;e.preventDefault();},{passive:false});
 </script>
-<!-- 👇 REPORTE POR VOZ - GRUPOS - MISMO PARA LOS 3, BRO 👇 -->
+<!-- 👇 REPORTE POR VOZ V2 - GRUPOS - BORRA EL ANTERIOR Y PEGA SOLO ESTE, BRO - MISMO PARA LOS 3 👇 -->
 <script>
 window.addEventListener("load", function(){
   setTimeout(function(){
@@ -254,8 +254,45 @@ function reportePorVoz(accion){
   }
   hablarTexto("Generando su reporte en imagen, ingeniero Felipe.");
   setTimeout(function(){
-    descargarListaImagen();
-    setTimeout(function(){ descargarImagen(); }, 1200);
+    // 👇 Generamos la imagen AQUÍ MISMO, Bro. Sin ir a Chrome, Bro.
+    var canvas = document.createElement("canvas");
+    var ctx = canvas.getContext("2d");
+    canvas.width = 700;
+    canvas.height = 100 + keys.length * 88;
+    var grad = ctx.createLinearGradient(0, 0, 700, canvas.height);
+    grad.addColorStop(0, "#7c3aed");
+    grad.addColorStop(0.5, "#db2777");
+    grad.addColorStop(1, "#ea580c");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "white";
+    ctx.font = "bold 32px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("⭐ TIEMPOS EXTRAS", 350, 58);
+    ctx.textAlign = "left";
+    var y = 112;
+    keys.forEach(function(k){
+      ctx.fillStyle = "rgba(255,255,255,0.96)";
+      ctx.fillRect(20, y-28, 660, 72);
+      ctx.fillStyle = "black";
+      ctx.font = "bold 19px Arial";
+      ctx.fillText(k + "  -  " + textoDeExtra(extras[k]), 30, y+4);
+      ctx.font = "bold 17px Arial";
+      ctx.fillText(textoEstado(k, extras[k]), 30, y+28);
+      y += 88;
+    });
+    canvas.toBlob(function(blob){
+      // 👇 AQUÍ ESTÁ LA DESCARGA, BRO 👇
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "reporte_en_imagen.png";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      hablarTexto("Listo ingeniero, su reporte en imagen ya se descargó.");
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    }, "image/png");
   }, 800);
 }
 </script>
