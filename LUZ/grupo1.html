@@ -111,7 +111,7 @@ td .hoy-tag{display:block;font-size:6px;background:#fff;color:#db2777;border-rad
 <div class="logo">✦ ASISTENTE PERSONAL ✦</div>
 <div class="luz-titulo">✦ LUZ ✦</div>
 <div class="luz-titulo">✦ GRUPO 1 ✦</div>
-<div class="luz-titulo">✦ V 3 ✦</div><h1 id="nombreConsulta"></h1>
+<div class="luz-titulo">✦ V 4✦</div><h1 id="nombreConsulta"></h1>
 <div class="titulo" id="titulo"></div>
 <div class="espectro-wrap"><div class="barra"><div id="progreso"></div></div><div id="textoLuz">Hola ingeniero Felipe, ¿qué extra guardamos hoy?</div></div>
 <div class="calendario" id="calendario"></div>
@@ -234,6 +234,30 @@ async function compartirImagen() { if (!ultimaImagenBlob) { alert("Primero dale 
 window.addEventListener("load", () => { cargarElementos(); cargarServicios(); cargarDeCloud(); render(); setTimeout(render, 800); procesarCola(); setTimeout(function(){ decirHoyVoz(); }, 1500); if(window.location.search.includes("ver=imagen") && !window.AppInventor){ setTimeout(function(){ descargarListaImagen(); }, 2500); setTimeout(function(){ descargarListaImagen(); }, 4500); } });
 window.cargarDatos=cargarDatos;window.cargarDeCloud=cargarDeCloud;
 document.addEventListener('touchmove',function(e){if(e.target.closest('#contenidoLista'))return;if(e.target.closest('.cs-lista'))return;if(e.target.closest('.modal-caja'))return;if(e.target.closest('.card'))return;e.preventDefault();},{passive:false});
+</script>
+<!-- 👇 REPORTE POR VOZ - GRUPOS - MISMO PARA LOS 3, BRO 👇 -->
+<script>
+window.addEventListener("load", function(){
+  setTimeout(function(){
+    if(window.location.search.includes("voz=reporte-descargar")){
+      reportePorVoz("descargar");
+    }
+  }, 2200);
+});
+
+function reportePorVoz(accion){
+  var extras = filtrarPorConsulta(getExtras());
+  var keys = Object.keys(extras).sort();
+  if(!keys.length){
+    hablarTexto("Ingeniero, usted no tiene tiempos extras en este mes para generar reporte.");
+    return;
+  }
+  hablarTexto("Generando su reporte en imagen, ingeniero Felipe.");
+  setTimeout(function(){
+    descargarListaImagen();
+    setTimeout(function(){ descargarImagen(); }, 1200);
+  }, 800);
+}
 </script>
 </body>
 </html>
