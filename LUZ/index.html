@@ -40,8 +40,9 @@ h1.grande{ font-size:38px; }
 #estado, #estadoIA{ font-size:11px; letter-spacing:2px; color:#94a3b8; margin-top:6px; text-transform:uppercase; text-align:center; }
 #estadoIA.escuchando, #estado.escuchando{color:#22c55e !important;animation: estadoParpadeo 1s infinite;text-shadow:0 0 12px #22c55e;}
 @keyframes estadoParpadeo{ 0%,100%{opacity:1} 50%{opacity:.4} }
-.barra{ display:block; width:200px; height:7px; background:#1e293b; border-radius:99px; overflow:hidden; margin:6px auto 0; border:1px solid rgba(255,255,255,.15); }
-#progreso, #progresoIA{ height:100%; width:0%; background:linear-gradient(90deg,var(--deep),var(--mid),var(--light)); transition:width .12s; }
+.barra{ display:block; position:relative; width:220px; height:10px; background:#1e293b; border-radius:99px; overflow:hidden; margin:8px auto 0; border:1px solid rgba(255,255,255,.25); }
+#progreso, #progresoIA{ position:absolute; left:50%; top:0; transform:translateX(-50%); height:100%; width:0%; background:linear-gradient(90deg,var(--deep),var(--mid),var(--light),var(--mid),var(--deep)); box-shadow:0 0 12px var(--mid); transition:width .14s ease; border-radius:99px; }
+#progreso.activa, #progresoIA.activa{ box-shadow:0 0 18px var(--brillo), 0 0 25px var(--mid); }
 #tituloReporte{ font-size:18px; font-weight:900; letter-spacing:1px; text-align:center; margin-top:4px; }
 #miniReporte{ display:block; width:100%; flex:1; min-height:0; margin-top:8px; background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.28); padding:14px 14px; border-radius:18px; font-size:15px; line-height:1.55; text-align:left; overflow-y:auto; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
 #miniReporte b{color:#fff;}
@@ -76,7 +77,7 @@ h1.grande{ font-size:38px; }
 </head>
 <body data-tema="morado">
 <div id="pantallaMenu" class="pantalla activa">
-  <div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ V2</h1><div id="textoMenu"></div><div id="micCirculo">🎤</div></div>
+  <div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ V3</h1><div id="textoMenu"></div><div id="micCirculo">🎤</div></div>
   <div id="wrapMenu"><img id="luzImgMenu" class="luzImg" src="https://luznet.com.mx/LUZ/luz_cerrada.jpg" alt="LUZ"></div>
   <div class="controles"><button class="btn-luz" onclick="irAIA()">🎤 MODO IA</button><button class="btn-luz" id="btnManualMenu" onclick="activarManual()">✦ MODO MANUAL</button></div>
   <div class="controles"><button class="btn-luz" onclick="abrirTemas()">🎨 SELECCIONA TEMA</button><button class="btn-luz" onclick="salirApp()">👋 SALIR</button></div>
@@ -84,7 +85,7 @@ h1.grande{ font-size:38px; }
   <div class="barra"><div id="progreso"></div></div>
 </div>
 <div id="pantallaIA" class="pantalla">
-  <div class="top"><div class="logo">✦ MODO IA ✦</div><h1 class="grande">LUZ V2</h1><div id="textoIA"></div></div>
+  <div class="top"><div class="logo">✦ MODO IA ✦</div><h1 class="grande">LUZ V3</h1><div id="textoIA"></div></div>
   <div id="wrapIA"><img id="luzImgIA" class="luzImg" src="https://luznet.com.mx/LUZ/luz_cerrada.jpg" alt="LUZ"></div>
   <div class="controles"><button class="btn-luz grande estado-activar" id="btnAI" onclick="manejarBotonAI()"><span class="mic-ico">🎤</span> <span id="txtAI">CONSULTAR</span></button><button class="btn-luz grande" onclick="volverInicio()">🏠 INICIO</button></div>
   <div id="estadoIA">● PICA CONSULTAR PARA PREGUNTAR</div>
@@ -154,6 +155,23 @@ function cicloBocaHumana(){
   }
 }
 cicloBocaHumana();
+var barraTimer=null;
+function animarBarraSonido(){
+  clearTimeout(barraTimer);
+  var barras=[document.getElementById('progreso'),document.getElementById('progresoIA')];
+  if(hablando){
+    var nivel=30+Math.random()*65;
+    barras.forEach(function(b){ if(!b) return; b.classList.add('activa'); b.style.width=nivel+"%"; });
+    barraTimer=setTimeout(animarBarraSonido,140+Math.random()*90);
+  } else if(escuchando){
+    barras.forEach(function(b){ if(!b) return; b.classList.add('activa'); b.style.width=(18+Math.random()*18)+"%"; });
+    barraTimer=setTimeout(animarBarraSonido,300);
+  } else {
+    barras.forEach(function(b){ if(!b) return; b.classList.remove('activa'); b.style.width="0%"; });
+    barraTimer=setTimeout(animarBarraSonido,250);
+  }
+}
+animarBarraSonido();
 ["luz_abierta.jpg","luz_medio.jpg","luz_cerrada.jpg"].forEach(function(n){ var im=new Image(); im.src=LUZ_BASE+n; });
 function mesNombre(m){return ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][m-1];}
 async function cargarServiciosVoz(grupo){if(cacheServiciosVoz[grupo])return cacheServiciosVoz[grupo];try{let r=await fetch(SCRIPT_URL+"?action=registros&tipo=servicios&grupo="+grupo+"&t="+Date.now());let d=await r.json();let lista=d.registros||d.lista||[];let nombres=[];lista.forEach(function(el){let nom=(el.nombre||el.name||el[1]||el||"").toString().toUpperCase().trim();if(nom&&nom!=="NOMBRE")nombres.push(nom);});cacheServiciosVoz[grupo]=nombres;return nombres;}catch(e){return[];}}
