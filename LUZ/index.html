@@ -13,9 +13,9 @@ body[data-tema="naranja"]{ --deep:#431407; --mid:#ea580c; --light:#fde68a; --bri
 body[data-tema="rojo"]{ --deep:#450a0a; --mid:#dc2626; --light:#fca5a5; --brillo:#ef4444; --brillo2:#fecaca; --texto:#ffe4e6; --btn1:#450a0a; --btn2:#dc2626; --btn3:#fca5a5; --fondo1:#180202; --fondo2:#0a0202; }
 body[data-tema="mixto"]{ --deep:#4c1d95; --mid:#ec4899; --light:#06b6d4; --brillo:#a855f7; --brillo2:#a78bfa; --texto:#e9d5ff; --btn1:#7c3aed; --btn2:#db2777; --btn3:#ea580c; --fondo1:#0a0a25; --fondo2:#050510; }
 *{margin:0;padding:0;box-sizing:border-box}
-body{background: radial-gradient(ellipse at center, var(--fondo1) 0%, var(--fondo2) 40%, #000000 100%);color:white; font-family:'Segoe UI', Arial, sans-serif;height:100vh; height:100dvh; overflow:hidden; display:flex; flex-direction:column;align-items:center; justify-content:flex-start; padding-top:6px; padding-bottom:18px;}
-body::before{content:"✦  ⋆  ✦    ✧  ✦  ⋆";position:fixed;top:4px;left:0;right:0;text-align:center;letter-spacing:18px;color:rgba(255,255,255,.22);font-size:11px;pointer-events:none;z-index:1;}
-.pantalla{ display:none; width:100%; max-width:400px; height:100%; flex-direction:column; align-items:center; justify-content:flex-start; gap:4px; padding:0 14px; }
+body{background: radial-gradient(ellipse at center, var(--fondo1) 0%, var(--fondo2) 40%, #000000 100%);color:white; font-family:'Segoe UI', Arial, sans-serif;height:100vh; height:100dvh; overflow:hidden; display:flex; flex-direction:column;align-items:center; justify-content:flex-start; padding-top:11px; padding-bottom:18px;}
+body::before{content:"✦  ⋆  ✦    ✧  ✦  ⋆";position:fixed;top:9px;left:0;right:0;text-align:center;letter-spacing:18px;color:rgba(255,255,255,.22);font-size:11px;pointer-events:none;z-index:1;}
+.pantalla{ display:none; width:100%; max-width:400px; height:100%; flex-direction:column; align-items:center; justify-content:flex-start; gap:4px; padding:0 14px; padding-top:5px; }
 .pantalla.activa{ display:flex; }
 .top{ text-align:center; z-index:10; width:100%; }
 .logo{ font-size:9px; letter-spacing:6px; color:var(--brillo2); opacity:.8; }
@@ -23,11 +23,9 @@ h1{font-size:40px; font-weight:900; letter-spacing:4px; line-height:1; backgroun
 h1.grande{ font-size:38px; }
 #textoMenu, #textoIA{ min-height:34px; max-height:62px; overflow:hidden; font-size:13.5px; line-height:1.25; color:var(--texto); text-shadow:0 0 12px var(--brillo); padding:0 10px; text-align:center; }
 #textoIA{ min-height:40px; font-size:15px; }
-/* MENU - LUZ MAS GRANDE - APROVECHA ESPACIO */
 #wrapMenu{ width:100%; display:flex; align-items:center; justify-content:center; }
-#luzImgMenu{ width:300px; height:300px; object-fit:cover; object-position:top; border-radius:20px; border:2px solid rgba(255,255,255,.35); box-shadow:0 0 20px var(--mid); background:#0a0a25; }
+#luzImgMenu{ width:360px; height:390px; object-fit:cover; object-position:top; border-radius:20px; border:2px solid rgba(255,255,255,.35); box-shadow:0 0 20px var(--mid); background:#0a0a25; }
 #luzImgMenu.hablando{ box-shadow:0 0 28px #22c55e, 0 0 45px var(--mid); transform:scale(1.02); }
-/* IA - LUZ GRANDOTA */
 #wrapIA{ width:100%; display:flex; align-items:center; justify-content:center; flex:1; min-height:0; }
 #luzImgIA{ width:260px; height:340px; max-height:52vh; object-fit:cover; object-position:top; border-radius:26px; border:2px solid rgba(255,255,255,.35); box-shadow:0 0 28px var(--mid), 0 0 60px rgba(124,58,237,.4); background:#0a0a25; }
 #luzImgIA.hablando{ box-shadow:0 0 40px #22c55e, 0 0 80px var(--mid); transform:scale(1.02); }
@@ -78,7 +76,7 @@ h1.grande{ font-size:38px; }
 </head>
 <body data-tema="morado">
 <div id="pantallaMenu" class="pantalla activa">
-  <div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ V1</h1><div id="textoMenu"></div><div id="micCirculo">🎤</div></div>
+  <div class="top"><div class="logo">✦ ASISTENTE PERSONAL ✦</div><h1>LUZ V2</h1><div id="textoMenu"></div><div id="micCirculo">🎤</div></div>
   <div id="wrapMenu"><img id="luzImgMenu" class="luzImg" src="https://luznet.com.mx/LUZ/luz_cerrada.jpg" alt="LUZ"></div>
   <div class="controles"><button class="btn-luz" onclick="irAIA()">🎤 MODO IA</button><button class="btn-luz" id="btnManualMenu" onclick="activarManual()">✦ MODO MANUAL</button></div>
   <div class="controles"><button class="btn-luz" onclick="abrirTemas()">🎨 SELECCIONA TEMA</button><button class="btn-luz" onclick="salirApp()">👋 SALIR</button></div>
@@ -86,16 +84,16 @@ h1.grande{ font-size:38px; }
   <div class="barra"><div id="progreso"></div></div>
 </div>
 <div id="pantallaIA" class="pantalla">
-  <div class="top"><div class="logo">✦ MODO IA ✦</div><h1 class="grande">LUZ V1</h1><div id="textoIA"></div></div>
+  <div class="top"><div class="logo">✦ MODO IA ✦</div><h1 class="grande">LUZ V2</h1><div id="textoIA"></div></div>
   <div id="wrapIA"><img id="luzImgIA" class="luzImg" src="https://luznet.com.mx/LUZ/luz_cerrada.jpg" alt="LUZ"></div>
-  <div class="controles"><button class="btn-luz grande estado-activar" id="btnAI" onclick="manejarBotonAI()"><span class="mic-ico">🎤</span> <span id="txtAI">CONSULTAR</span></button><button class="btn-luz grande" onclick="volverMenu()">⬅️ MENÚ</button></div>
+  <div class="controles"><button class="btn-luz grande estado-activar" id="btnAI" onclick="manejarBotonAI()"><span class="mic-ico">🎤</span> <span id="txtAI">CONSULTAR</span></button><button class="btn-luz grande" onclick="volverInicio()">🏠 INICIO</button></div>
   <div id="estadoIA">● PICA CONSULTAR PARA PREGUNTAR</div>
   <div class="barra"><div id="progresoIA"></div></div>
 </div>
 <div id="pantallaReporte" class="pantalla">
   <div id="tituloReporte">📋 REPORTE</div>
   <div id="miniReporte"></div>
-  <div class="controles"><button class="btn-luz grande" onclick="volverIA()">⬅️ VOLVER A LUZ</button><button class="btn-luz grande" onclick="volverMenu()">🏠 MENÚ</button></div>
+  <div class="controles"><button class="btn-luz grande" onclick="volverIA()">⬅️ VOLVER A LUZ</button><button class="btn-luz grande" onclick="volverInicio()">🏠 INICIO</button></div>
 </div>
 <div class="footer">DISEÑADO PARA INGENIERO FELIPE • VERSIÓN PRO</div>
 <div id="fondoGlass" onclick="cerrarTemas()"></div>
@@ -117,12 +115,12 @@ function abrirTemas(){ document.getElementById("panelTemas").style.display="bloc
 function cerrarTemas(){ document.getElementById("panelTemas").style.display="none"; document.getElementById("fondoGlass").style.display="none"; }
 try{ var _temaGuardado = localStorage.getItem("LUZ_TEMA") || "morado"; if(COLORES_TEMA[_temaGuardado]){ COLORES_ONDA = COLORES_TEMA[_temaGuardado]; document.body.setAttribute("data-tema", _temaGuardado); } }catch(e){}
 function mostrarPantalla(id){ document.querySelectorAll('.pantalla').forEach(function(p){ p.classList.remove('activa'); }); document.getElementById(id).classList.add('activa'); }
-function volverMenu(){ mostrarPantalla('pantallaMenu'); }
+function volverMenu(){ hablarTTS("Volviendo al menú principal, ingeniero Felipe.",function(){ mostrarPantalla('pantallaMenu'); }); }
+function volverInicio(){ volverMenu(); }
 function volverIA(){ mostrarPantalla('pantallaIA'); }
 function irAIA(){ modoAIActivo=true; setBotonAI("listo"); mostrarPantalla('pantallaIA'); hablarTTS("Modo LUZ IA activado, ingeniero Felipe. Pica CONSULTAR cuando quieras preguntar.",function(){volverAConsultar();}); }
 const textoEl=document.getElementById('textoIA');const textoMenuEl=document.getElementById('textoMenu');const estadoEl=document.getElementById('estadoIA');const estadoMenuEl=document.getElementById('estado');const progresoEl=document.getElementById('progresoIA');const progresoMenuEl=document.getElementById('progreso');const reporteEl=document.getElementById('miniReporte');const btnManual=document.getElementById('btnManualMenu');const btnAI=document.getElementById('btnAI');const txtAI=document.getElementById('txtAI');
 const AUDIO_BIENVENIDA="https://dl.dropboxusercontent.com/scl/fi/qw7kd5vtgkph9hn4xan7m/luz-v1.mp3?rlkey=smha6lyidm512o1zfmpmy32k8&st=d2dqh09x";const AUDIO_MANUAL="https://dl.dropboxusercontent.com/scl/fi/3dsyg2ioourwroc5cmbnc/modo-manual.mp3?rlkey=9fdiff8tae3reoflux8gizrit&st=tmjnm5fc";const AUDIO_SALIDA="https://dl.dropboxusercontent.com/scl/fi/ou6jri7rk5jzkaxvc5l1r/despedida.mp3?rlkey=qyj1dbsnheawliodq55mz9fl1&st=afe8z010";
-const URL_INICIO="inicio.html";
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzvr06FZ7vATePu_41HVRH_aUPigg-V8rUrU8ZK7yeAOxv72PO1X65nEb6EGlZ67mA/exec";
 const ANCLAS_TURNO={1:new Date(2026,0,4),2:new Date(2026,0,2),3:new Date(2026,0,6)};
 const CICLO_TURNO=["dia","dia","noche","noche","descanso","descanso"];
@@ -139,14 +137,16 @@ var LUZ_BASE="https://luznet.com.mx/LUZ/";
 var luzImgs=[document.getElementById('luzImgMenu'),document.getElementById('luzImgIA')];
 var LUZ_FRAMES=[LUZ_BASE+"luz_abierta.jpg",LUZ_BASE+"luz_medio.jpg",LUZ_BASE+"luz_cerrada.jpg",LUZ_BASE+"luz_medio.jpg"];
 var luzIdx=0; var luzHumanoTimer=null;
-function luzHablaON(){} function luzHablaOFF(){}
 function cicloBocaHumana(){
   clearTimeout(luzHumanoTimer);
   if(hablando){
     luzImgs.forEach(function(im){ if(im) im.classList.add('hablando'); im.src=LUZ_FRAMES[luzIdx]; });
+    var frameActual = LUZ_FRAMES[luzIdx];
     luzIdx=(luzIdx+1)%LUZ_FRAMES.length;
-    var esCerrada=LUZ_FRAMES[luzIdx].indexOf("luz_cerrada.jpg")!==-1;
-    var tiempo=esCerrada?300+Math.random()*100:260+Math.random()*100;
+    var tiempo;
+    if(frameActual.indexOf("luz_cerrada")!==-1){ tiempo = Math.random() < 0.15 ? 380+Math.random()*120 : 110+Math.random()*90; }
+    else if(frameActual.indexOf("luz_abierta")!==-1){ tiempo = 210+Math.random()*90; }
+    else { tiempo = 150+Math.random()*70; }
     luzHumanoTimer=setTimeout(cicloBocaHumana,tiempo);
   } else {
     luzImgs.forEach(function(im){ if(!im) return; im.classList.remove('hablando'); if(im.src.indexOf("luz_cerrada.jpg")===-1) im.src=LUZ_BASE+"luz_cerrada.jpg"; });
