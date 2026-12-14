@@ -1,1 +1,117 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>LUZ - ALARMA POR HORA</title>
+<style>
+:root{ --deep:#2e1065; --mid:#7c3aed; --light:#e9d5ff; --brillo:#a855f7; --brillo2:#d8b4fe; --texto:#e9d5ff; --btn1:#2e1065; --btn2:#7c3aed; --btn3:#e9d5ff; --fondo1:#0a0a25; --fondo2:#050510; }
+body[data-tema="morado"]{ --deep:#2e1065; --mid:#7c3aed; --light:#e9d5ff; --brillo:#a855f7; --brillo2:#d8b4fe; --texto:#e9d5ff; --btn1:#2e1065; --btn2:#7c3aed; --btn3:#e9d5ff; --fondo1:#120826; --fondo2:#050510; }
+body[data-tema="azul"]{ --deep:#020617; --mid:#2563eb; --light:#7dd3fc; --brillo:#38bdf8; --brillo2:#bae6fd; --texto:#dbeafe; --btn1:#020617; --btn2:#2563eb; --btn3:#7dd3fc; --fondo1:#010318; --fondo2:#020617; }
+body[data-tema="verde"]{ --deep:#022c22; --mid:#16a34a; --light:#86efac; --brillo:#22c55e; --brillo2:#bbf7d0; --texto:#dcfce7; --btn1:#022c22; --btn2:#16a34a; --btn3:#86efac; --fondo1:#01150a; --fondo2:#020a05; }
+body[data-tema="naranja"]{ --deep:#431407; --mid:#ea580c; --light:#fde68a; --brillo:#fb923c; --brillo2:#ffedd5; --texto:#ffedd5; --btn1:#431407; --btn2:#ea580c; --btn3:#fde68a; --fondo1:#1a0a02; --fondo2:#0a0502; }
+body[data-tema="rojo"]{ --deep:#450a0a; --mid:#dc2626; --light:#fca5a5; --brillo:#ef4444; --brillo2:#fecaca; --texto:#ffe4e6; --btn1:#450a0a; --btn2:#dc2626; --btn3:#fca5a5; --fondo1:#180202; --fondo2:#0a0202; }
+body[data-tema="mixto"]{ --deep:#4c1d95; --mid:#ec4899; --light:#06b6d4; --brillo:#a855f7; --brillo2:#a78bfa; --texto:#e9d5ff; --btn1:#7c3aed; --btn2:#db2777; --btn3:#ea580c; --fondo1:#0a0a25; --fondo2:#050510; }
+*{margin:0;padding:0;box-sizing:border-box}
+body{background: radial-gradient(ellipse at center, var(--fondo1) 0%, var(--fondo2) 40%, #000000 100%);color:white; font-family:'Segoe UI', Arial, sans-serif;height:100vh; height:100dvh; overflow:hidden; display:flex; flex-direction:column;align-items:center; justify-content:flex-start; padding-top:11px; padding-bottom:18px;}
+body::before{content:"✦  ⋆  ✦    ✧  ✦  ⋆";position:fixed;top:9px;left:0;right:0;text-align:center;letter-spacing:18px;color:rgba(255,255,255,.22);font-size:11px;pointer-events:none;z-index:1;}
+.pantalla{ display:flex; width:100%; max-width:400px; height:100%; flex-direction:column; align-items:center; justify-content:flex-start; gap:4px; padding:0 14px; padding-top:5px; }
+.top{ text-align:center; z-index:10; width:100%; }
+.logo{ font-size:9px; letter-spacing:6px; color:var(--brillo2); opacity:.8; }
+h1{font-size:40px; font-weight:900; letter-spacing:4px; line-height:1; background: linear-gradient(90deg,var(--deep),var(--mid),var(--light));-webkit-background-clip:text; -webkit-text-fill-color:transparent;filter: drop-shadow(0 0 14px var(--mid));margin:1px 0 2px;}
+#textoHora{ min-height:62px; max-height:90px; overflow:hidden; font-size:22px; font-weight:800; line-height:1.25; color:var(--texto); text-shadow:0 0 12px var(--brillo); padding:6px 10px; text-align:center; }
+#wrapHora{ width:100%; display:flex; align-items:center; justify-content:center; flex:1; min-height:0; }
+#luzImgHora{ width:330px; height:400px; max-height:56vh; object-fit:cover; object-position:top; border-radius:26px; border:2px solid rgba(255,255,255,.35); box-shadow:0 0 28px var(--mid), 0 0 60px rgba(124,58,237,.4); background:#0a0a25; }
+#luzImgHora.hablando{ box-shadow:0 0 40px #22c55e, 0 0 80px var(--mid); transform:scale(1.02); }
+.luzImg{ transition:transform .2s, box-shadow .2s; }
+.controles{ display:flex; gap:8px; z-index:10; margin-top:6px; flex-wrap:wrap; justify-content:center; width:100%; max-width:360px; }
+.btn-luz{ flex:1 1 150px; min-width:150px; height:54px; border:2px solid rgba(255,255,255,.35); cursor:pointer; font-weight:800; color:white; padding:0 12px; border-radius:99px; font-size:15px; background: linear-gradient(135deg,var(--btn1) 0%, var(--btn2) 55%, var(--btn3) 120%); box-shadow:0 8px 18px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.35); display:flex; align-items:center; justify-content:center; gap:8px; white-space:nowrap; }
+.btn-luz:active{ transform:scale(.95); }
+#estadoHora{ font-size:11px; letter-spacing:2px; color:#94a3b8; margin-top:6px; text-transform:uppercase; text-align:center; }
+.barra{ display:block; position:relative; width:220px; height:10px; background:#1e293b; border-radius:99px; overflow:hidden; margin:8px auto 0; border:1px solid rgba(255,255,255,.25); }
+#progresoHora{ position:absolute; left:50%; top:0; transform:translateX(-50%); height:100%; width:0%; background:linear-gradient(90deg,var(--deep),var(--mid),var(--light),var(--mid),var(--deep)); box-shadow:0 0 12px var(--mid); transition:width .14s ease; border-radius:99px; }
+#progresoHora.activa{ box-shadow:0 0 18px var(--brillo), 0 0 25px var(--mid); }
+.footer{ position:fixed; bottom:4px; left:0; right:0; text-align:center; font-size:10px; color:#475569; letter-spacing:2px; }
+</style>
+</head>
+<body data-tema="morado">
+<div class="pantalla">
+<div class="top"><div class="logo"><br>✦ ALARMA POR HORA ✦</div>
+  <h1>LUZ V1</h1><div id="textoHora">Son las 8 de la mañana, ingeniero Felipe</div></div>
+  <div id="wrapHora"><img id="luzImgHora" class="luzImg" src="https://luznet.com.mx/LUZ/luz_cerrada.jpg" alt="LUZ"></div>
+  <div class="controles"><button class="btn-luz" onclick="seguirAlarma()">🔔 SEGUIR</button><button class="btn-luz" onclick="apagarAlarma()">🔕 APAGAR HORA</button></div>
+  <div id="estadoHora">● ALARMA POR HORA</div>
+  <div class="barra"><div id="progresoHora"></div></div>
+</div>
+<div class="footer">DISEÑADO PARA INGENIERO FELIPE • VERSIÓN PRO</div>
+<script>
+// ===== TEMA - RECICLADO DE INDEX =====
+try{ var _t = localStorage.getItem("LUZ_TEMA") || "morado"; document.body.setAttribute("data-tema", _t); }catch(e){}
+// ===== LUZ ANIMADA - RECICLADO DE INDEX =====
+var LUZ_BASE="https://luznet.com.mx/LUZ/";
+var luzImg=document.getElementById('luzImgHora');
+var LUZ_FRAMES=[LUZ_BASE+"luz_abierta.jpg",LUZ_BASE+"luz_medio.jpg",LUZ_BASE+"luz_cerrada.jpg",LUZ_BASE+"luz_medio.jpg"];
+var luzIdx=0; var luzHumanoTimer=null; var hablando=false;
+function cicloBocaHumana(){
+  clearTimeout(luzHumanoTimer);
+  if(hablando){
+    luzImg.classList.add('hablando'); luzImg.src=LUZ_FRAMES[luzIdx];
+    var f=LUZ_FRAMES[luzIdx]; luzIdx=(luzIdx+1)%LUZ_FRAMES.length;
+    var tiempo = f.indexOf("luz_cerrada")!==-1 ? (Math.random()<0.15?380+Math.random()*120:110+Math.random()*90) : f.indexOf("luz_abierta")!==-1 ? 210+Math.random()*90 : 150+Math.random()*70;
+    luzHumanoTimer=setTimeout(cicloBocaHumana,tiempo);
+  } else {
+    luzImg.classList.remove('hablando');
+    if(luzImg.src.indexOf("luz_cerrada.jpg")===-1) luzImg.src=LUZ_BASE+"luz_cerrada.jpg";
+    luzHumanoTimer=setTimeout(cicloBocaHumana,200);
+  }
+}
+cicloBocaHumana();
+["luz_abierta.jpg","luz_medio.jpg","luz_cerrada.jpg"].forEach(function(n){ var im=new Image(); im.src=LUZ_BASE+n; });
+// ===== BARRA ESTEREO - RECICLADO DE INDEX =====
+var barraTimer=null;
+function animarBarraSonido(){
+  clearTimeout(barraTimer);
+  var b=document.getElementById('progresoHora');
+  if(hablando){ b.classList.add('activa'); b.style.width=(30+Math.random()*65)+"%"; barraTimer=setTimeout(animarBarraSonido,140+Math.random()*90); }
+  else{ b.classList.remove('activa'); b.style.width="0%"; barraTimer=setTimeout(animarBarraSonido,250); }
+}
+animarBarraSonido();
+// ===== FRASE DE LA HORA - 8AM A 8PM =====
+function fraseHora(h){
+  var mapa={8:"Son las 8 de la mañana, ingeniero Felipe",9:"Son las 9 de la mañana, ingeniero Felipe",10:"Son las 10 de la mañana, ingeniero Felipe",11:"Son las 11 de la mañana, ingeniero Felipe",12:"Son las 12 del mediodía, ingeniero Felipe",13:"Es la 1 de la tarde, ingeniero Felipe",14:"Son las 2 de la tarde, ingeniero Felipe",15:"Son las 3 de la tarde, ingeniero Felipe",16:"Son las 4 de la tarde, ingeniero Felipe",17:"Son las 5 de la tarde, ingeniero Felipe",18:"Son las 6 de la tarde, ingeniero Felipe",19:"Son las 7 de la noche, ingeniero Felipe",20:"Son las 8 de la noche, ingeniero Felipe"};
+  return mapa[h] || ("Son las "+h+", ingeniero Felipe");
+}
+function getHoraParam(){
+  try{
+    var p=new URLSearchParams(window.location.search);
+    var h=parseInt(p.get("hora"));
+    if(h>=0 && h<=23) return h;
+  }catch(e){}
+  return new Date().getHours();
+}
+// ===== TEXT AUDIO - HABLAR| =====
+var textoEl=document.getElementById('textoHora');
+function hablarHora(){
+  var h=getHoraParam();
+  var frase=fraseHora(h);
+  textoEl.innerText=frase;
+  document.getElementById('estadoHora').innerText="● SON LAS "+h+":00";
+  hablando=true;
+  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("HABLAR|"+frase); }catch(e){} setTimeout(function(){ hablando=false; }, Math.min(8000, Math.max(2000, frase.length*70))); return; }
+  try{ speechSynthesis.cancel(); var v=new SpeechSynthesisUtterance(frase); v.lang="es-MX"; v.onend=function(){ hablando=false; }; speechSynthesis.speak(v); }catch(e){ hablando=false; }
+}
+function seguirAlarma(){
+  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("CERRAR_HORA"); }catch(e){} }
+  try{ window.close(); }catch(e){}
+}
+function apagarAlarma(){
+  try{ localStorage.setItem("LUZ_ALARMA_HORA","OFF"); }catch(e){}
+  if(window.AppInventor){ try{ window.AppInventor.setWebViewString("ALARMA_HORA_OFF"); }catch(e){} try{ window.AppInventor.setWebViewString("CERRAR_HORA"); }catch(e){} }
+  try{ window.close(); }catch(e){}
+}
+window.addEventListener('load', function(){ setTimeout(hablarHora, 600); });
+setTimeout(hablarHora, 1200);
+</script>
+</body>
+</html>
