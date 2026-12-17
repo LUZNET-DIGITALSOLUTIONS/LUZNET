@@ -209,10 +209,14 @@ function hablarTTS(texto,alTerminar){if(audioActual){audioActual.pause();audioAc
 function hablarReporte(textoHablar,textoMostrar,alTerminar){if(bloqueoReporteActivo()){if(alTerminar)alTerminar();return;}if(audioActual){audioActual.pause();audioActual=null;}textoEl.innerText=textoMostrar;if(textoMenuEl) textoMenuEl.innerText=textoMostrar;estadoEl.innerText="● MODO LUZ IA ACTIVADO";estadoEl.style.color="#22c55e";estadoEl.classList.remove('escuchando');hablando=true;escuchando=false;mostrarCirculo(false);if(window.AppInventor){try{window.AppInventor.setWebViewString("HABLAR|"+textoHablar);}catch(e){}let tiempo=Math.min(30000,Math.max(4000,textoHablar.length*70));setTimeout(function(){hablando=false;if(alTerminar)alTerminar();},tiempo);return;}try{speechSynthesis.cancel();var voz=new SpeechSynthesisUtterance(textoHablar);voz.lang="es-MX";voz.rate=1;voz.onend=function(){hablando=false;if(alTerminar)alTerminar();};speechSynthesis.speak(voz);}catch(e){hablando=false;if(alTerminar)alTerminar();}}
 function mostrarReporte(html,tiempo){ var t=temaActual(); var avatar=luzAvatar(t); var conAvatar='<div class="msg-luz"><img class="avatar-luz" src="'+avatar+'" alt="LUZ"><div class="burbuja"><div class="nombre-luz">LUZ • MODO '+t.toUpperCase()+'</div>'+html+'</div></div>'; reporteEl.innerHTML=conAvatar; mostrarPantalla('pantallaReporte'); }
 function ocultarReporte(){reporteEl.innerHTML='';}
-// ✅ MEJORA 2 - CONSULTA AUTOMATICA GRUPO 2 DESPUES DE BIENVENIDA, 10000ms, AVATAR HABLANDO SINCRONIZADO CON TEXTAUDIO
-var yaConsultoAgendaAuto=false;
+// ✅ MEJORA 2 - CANDADO: SOLO 1 VEZ POR APERTURA
+var yaConsultoAgendaAuto = false;
+try{ if(sessionStorage.getItem("LUZ_AGENDA_AUTO_YA")==="1"){ yaConsultoAgendaAuto = true; } }catch(e){}
+
 async function consultarAgendaGrupo2Auto(){
-  if(yaConsultoAgendaAuto) return; yaConsultoAgendaAuto=true;
+  if(yaConsultoAgendaAuto) return;
+  yaConsultoAgendaAuto = true;
+  try{ sessionStorage.setItem("LUZ_AGENDA_AUTO_YA","1"); }catch(e){}
   var hoy=new Date(); var dia=hoy.getDate(),mes=hoy.getMonth()+1,anio=hoy.getFullYear();
   var iso=anio+"-"+String(mes).padStart(2,'0')+"-"+String(dia).padStart(2,'0');
   try{
