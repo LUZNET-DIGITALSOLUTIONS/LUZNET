@@ -177,7 +177,36 @@ function esPreguntaHoy(bajo){ let b=sinAcentos(bajo); return b.includes("hoy")||
 function esPreguntaManana(bajo){ let b=sinAcentos(bajo); return b.includes("manana") && !b.includes("pasado manana"); }
 function esPreguntaPasadoManana(bajo){ let b=sinAcentos(bajo); return b.includes("pasado manana"); }
 async function consultarAgendaHoyYHablar(){ let hoy=new Date(); let dia=hoy.getDate(),mes=hoy.getMonth()+1,anio=hoy.getFullYear(); let iso=anio+"-"+String(mes).padStart(2,'0')+"-"+String(dia).padStart(2,'0'); try{ let r=await fetch(SCRIPT_URL+"?action=list&grupo="+encodeURIComponent("Calendario2")+"&t="+Date.now()); let data=await r.json(); let extras=(data&&data.extras)?data.extras:{}; let ex=extras[iso]; let frase=""; if(ex){ let servicio=(ex.servicio||"").toString(); let motivo=String(ex.motivo||ex.cantidad||"").toUpperCase(); let turno=(ex.turno||"").toLowerCase()==="dia"?"día":(ex.turno||""); if(motivo.includes("ADELANTO")){ frase="El día de hoy usted tiene un adelanto agendado, servicio "+servicio+", turno "+turno+", ingeniero Felipe."; } else if(motivo.includes("ARREGLO")){ frase="El día de hoy usted tiene un arreglo agendado, servicio "+servicio+", turno "+turno+", ingeniero Felipe."; } else { frase="El día de hoy usted tiene un tiempo extra agendado, servicio "+servicio+", turno "+turno+", motivo "+(motivo==="500"?"quinientos":motivo.toLowerCase())+", ingeniero Felipe."; } } else { frase="El día de hoy usted no tiene nada agendado, ingeniero Felipe."; } hablarTTS(frase,function(){volverAConsultar();}); }catch(e){ hablarTTS("El día de hoy usted no tiene nada agendado, ingeniero Felipe.",function(){volverAConsultar();}); } }
-function bienvenida(){if(bienvenidaSonada)return;bienvenidaSonada=true;hablando=true;var t="Hola, soy Luz, su asistente virtual. Bienvenido, ingeniero Felipe. Es un gusto saludarlo. ¿En qué le puedo ayudar el día de hoy?";textoEl.innerText=t;if(textoMenuEl) textoMenuEl.innerText=t;estadoEl.innerText="● LUZ EN ESPERA";if(audioActual){try{audioActual.pause();}catch(e){}audioActual=null;}try{speechSynthesis.cancel();}catch(e){}try{audioActual=new Audio(AUDIO_BIENVENIDA);audioActual.play().catch(()=>{});audioActual.onended=()=>{hablando=false; setTimeout(()=>{ consultarAgendaHoyYHablar(); },500);};}catch(e){}setTimeout(()=>{hablando=false;},9000);}
+function bienvenida(){
+  if(bienvenidaSonada) return;
+  bienvenidaSonada = true;
+  var t = "Hola, soy Luz, su asistente virtual. Bienvenido, ingeniero Felipe. Es un gusto saludarlo. ¿En qué le puedo ayudar el día de hoy?";
+  textoEl.innerText = t;
+  if(textoMenuEl) textoMenuEl.innerText = t;
+  estadoEl.innerText = "● LUZ EN ESPERA";
+  if(audioActual){ try{ audioActual.pause(); }catch(e){} audioActual = null; }
+  try{ speechSynthesis.cancel(); }catch(e){}
+  var yaSaltoAAgenda = false;
+  function saltarAConsultaAgenda(){
+    if(yaSaltoAAgenda) return;
+    yaSaltoAAgenda = true;
+    hablando = false;
+    setTimeout(function(){ consultarAgendaHoyYHablar(); }, 800);
+  }
+  if(window.AppInventor){
+    hablando = true;
+    hablarTTS(t, function(){ saltarAConsultaAgenda(); });
+    setTimeout(function(){ saltarAConsultaAgenda(); }, 12000);
+    return;
+  }
+  hablando = true;
+  try{
+    audioActual = new Audio(AUDIO_BIENVENIDA);
+    audioActual.play().catch(function(){ saltarAConsultaAgenda(); });
+    audioActual.onended = function(){ saltarAConsultaAgenda(); };
+  }catch(e){ saltarAConsultaAgenda(); }
+  setTimeout(function(){ saltarAConsultaAgenda(); }, 9000);
+}
 window.addEventListener('load',()=>{setTimeout(bienvenida,300);});setTimeout(()=>{if(!bienvenidaSonada)bienvenida();},800);
 function setBotonAI(estado){estadoBotonAI=estado;btnAI.className="btn-luz grande estado-"+(estado==="off"?"activar":estado==="listo"?"consultar":estado==="continuar"?"continuar":"consultando");if(estado==="off"){txtAI.innerText="ACTIVAR MODO IA";btnAI.classList.remove('activo');}if(estado==="listo"){txtAI.innerText="CONSULTAR";btnAI.classList.add('activo');}if(estado==="consultando"){txtAI.innerText="CONSULTANDO...";btnAI.classList.add('activo');}if(estado==="continuar"){txtAI.innerText="CONTINUAR";btnAI.classList.add('activo');}}
 function manejarBotonAI(){if(estadoBotonAI==="off"){modoAIActivo=true;setBotonAI("listo");estadoEl.classList.add('escuchando');if(window.AppInventor){try{window.AppInventor.setWebViewString("MODO_AI_ON");}catch(e){}}hablarTTS("Modo LUZ IA activado, ingeniero Felipe. Pica CONSULTAR cuando quieras preguntar.",function(){volverAConsultar();});return;}if(estadoBotonAI==="listo"){setBotonAI("consultando");escucharUnaVez();return;}if(estadoBotonAI==="continuar"){setBotonAI("consultando");escucharUnaVez();return;}}
