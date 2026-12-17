@@ -167,8 +167,21 @@ async function procesarPasoRegistro(dicho,bajo){if(!registroEnCurso)return false
 async function guardarExtraPasoAPaso(p){let iso=p.anio+"-"+String(p.mes).padStart(2,'0')+"-"+String(p.dia).padStart(2,'0');textoEl.innerText="Guardando extra "+iso+" grupo "+p.grupo+"...";try{let r=await fetch(SCRIPT_URL+"?action=list&grupo="+encodeURIComponent("Calendario"+p.grupo)+"&t="+Date.now());let data=await r.json();let extras=(data&&data.extras)?data.extras:{};let anterior=extras[iso]||{};extras[iso]={servicio:p.servicio,turno:p.turno,cantidad:p.motivo,motivo:p.motivo,dato1:p.servicio+" turno "+p.turno,dato2:p.motivo,pagado:anterior.pagado||false,estado:anterior.estado||""};await fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",body:JSON.stringify({action:"saveAll",grupo:"Calendario"+p.grupo,extras:extras})});hablarTTS("Listo, ingeniero Felipe. Extra guardado el "+p.dia+" de "+mesNombre(p.mes)+" grupo "+p.grupo+", servicio "+p.servicio+", turno "+(p.turno==="dia"?"día":"noche")+", motivo "+(p.motivo==="500"?"quinientos":p.motivo.toLowerCase())+".",function(){abrirCalendario(p.grupo,p.mes,p.anio);});}catch(e){hablarTTS("No pude guardar el extra, ingeniero Felipe. Intenta de nuevo.",function(){volverAConsultar();});}}
 function mostrarCirculo(si){var c=document.getElementById("micCirculo");if(c)c.style.display=si?"block":"none";}
 function reproducirAudio(url,texto,estadoTexto,alTerminar){if(audioActual){audioActual.pause();audioActual=null;}try{speechSynthesis.cancel();}catch(e){}textoEl.innerText=texto;if(textoMenuEl) textoMenuEl.innerText=texto;estadoEl.innerText=estadoTexto;estadoEl.style.color="#f59e0b";estadoEl.classList.remove('escuchando');hablando=true;escuchando=false;mostrarCirculo(false);if(url&&!url.includes("XXXXXX")){audioActual=new Audio(url);audioActual.play().catch(()=>{hablando=false;if(alTerminar)alTerminar();});audioActual.onended=()=>{hablando=false;estadoEl.innerText="● LUZ TE ESCUCHA";estadoEl.style.color="#22c55e";if(alTerminar)alTerminar();};return;}if(window.AppInventor){try{window.AppInventor.setWebViewString("HABLAR|"+texto);}catch(e){}setTimeout(function(){hablando=false;if(alTerminar)alTerminar();},Math.min(8000,Math.max(2000,texto.length*70)));return;}let v=new SpeechSynthesisUtterance(texto);v.lang='es-MX';v.onend=()=>{hablando=false;if(alTerminar)alTerminar();};speechSynthesis.speak(v);}
-function hablarTTS(texto,alTerminar){if(audioActual){audioActual.pause();audioActual=null;}textoEl.innerText=texto;if(textoMenuEl) textoMenuEl.innerText=texto;estadoEl.innerText="● MODO LUZ IA ACTIVADO";estadoEl.style.color="#22c55e";estadoEl.classList.remove('escuchando');hablando=true;escuchando=false;mostrarCirculo(false);if(window.AppInventor){try{window.AppInventor.setWebViewString("HABLAR|"+texto);}catch(e){}let tiempo=Math.min(12000,Math.max(2000,texto.length*70));setTimeout(function(){hablando=false;if(alTerminar)alTerminar();},tiempo);return;}try{speechSynthesis.cancel();var voz=new SpeechSynthesisUtterance(texto);voz.lang="es-MX";voz.rate=1;voz.onend=function(){hablando=false;if(alTerminar)alTerminar();};speechSynthesis.speak(voz);}catch(e){hablando=false;if(alTerminar)alTerminar();}}
-function hablarReporte(textoHablar,textoMostrar,alTerminar){if(bloqueoReporteActivo()){if(alTerminar)alTerminar();return;}if(audioActual){audioActual.pause();audioActual=null;}textoEl.innerText=textoMostrar;if(textoMenuEl) textoMenuEl.innerText=textoMostrar;estadoEl.innerText="● MODO LUZ IA ACTIVADO";estadoEl.style.color="#22c55e";estadoEl.classList.remove('escuchando');hablando=true;escuchando=false;mostrarCirculo(false);if(window.AppInventor){try{window.AppInventor.setWebViewString("HABLAR|"+textoHablar);}catch(e){}let tiempo=Math.min(30000,Math.max(4000,textoHablar.length*70));setTimeout(function(){hablando=false;if(alTerminar)alTerminar();},tiempo);return;}try{speechSynthesis.cancel();var voz=new SpeechSynthesisUtterance(textoHablar);voz.lang="es-MX";voz.rate=1;voz.onend=function(){hablando=false;if(alTerminar)alTerminar();};speechSynthesis.speak(voz);}catch(e){hablando=false;if(alTerminar)alTerminar();}}
+function hablarTTS(texto,alTerminar){
+  if(audioActual){audioActual.pause();audioActual=null;}
+  textoEl.innerText=texto;if(textoMenuEl) textoMenuEl.innerText=texto;
+  estadoEl.innerText="● MODO LUZ IA ACTIVADO";estadoEl.style.color="#22c55e";estadoEl.classList.remove('escuchando');
+  hablando=true;escuchando=false;mostrarCirculo(false);
+  if(window.AppInventor){
+    try{window.AppInventor.setWebViewString("HABLAR|"+texto);}catch(e){}
+    // TIEMPO EXACTO: 95ms por caracter + 1200ms de colchón, hasta 25s. Antes cortaba a 12s y se paraba antes.
+    let tiempo=Math.min(25000,Math.max(3500, texto.length*95 + 1200));
+    setTimeout(function(){hablando=false;if(alTerminar)alTerminar();},tiempo);
+    return;
+  }
+  try{speechSynthesis.cancel();var voz=new SpeechSynthesisUtterance(texto);voz.lang="es-MX";voz.rate=1;voz.onend=function(){hablando=false;if(alTerminar)alTerminar();};speechSynthesis.speak(voz);}catch(e){hablando=false;if(alTerminar)alTerminar();}
+}
+function hablarReporte(textoHablar,textoMostrar,alTerminar){if(bloqueoReporteActivo()){if(alTerminar)alTerminar();return;}if(audioActual){audioActual.pause();audioActual=null;}textoEl.innerText=textoMostrar;if(textoMenuEl) textoMenuEl.innerText=textoMostrar;estadoEl.innerText="● MODO LUZ IA ACTIVADO";estadoEl.style.color="#22c55e";estadoEl.classList.remove('escuchando');hablando=true;escuchando=false;mostrarCirculo(false);if(window.AppInventor){try{window.AppInventor.setWebViewString("HABLAR|"+textoHablar);}catch(e){}let tiempo=Math.min(40000,Math.max(4000,textoHablar.length*95 + 1200));setTimeout(function(){hablando=false;if(alTerminar)alTerminar();},tiempo);return;}try{speechSynthesis.cancel();var voz=new SpeechSynthesisUtterance(textoHablar);voz.lang="es-MX";voz.rate=1;voz.onend=function(){hablando=false;if(alTerminar)alTerminar();};speechSynthesis.speak(voz);}catch(e){hablando=false;if(alTerminar)alTerminar();}}
 function mostrarReporte(html,tiempo){ var t=temaActual(); var avatar=luzAvatar(t); var conAvatar='<div class="msg-luz"><img class="avatar-luz" src="'+avatar+'" alt="LUZ"><div class="burbuja"><div class="nombre-luz">LUZ • MODO '+t.toUpperCase()+'</div>'+html+'</div></div>'; reporteEl.innerHTML=conAvatar; mostrarPantalla('pantallaReporte'); }
 function ocultarReporte(){reporteEl.innerHTML='';}
 function diaSemanaAFecha(diaNombre){ let mapa={"domingo":0,"lunes":1,"martes":2,"miercoles":3,"jueves":4,"viernes":5,"sabado":6}; let b=sinAcentos(diaNombre); for(let k in mapa){ if(b.includes(k)) return mapa[k]; } return -1; }
@@ -176,8 +189,26 @@ function fechaDeEstaSemana(diaSemanaNum){ let hoy=new Date(); let diaActual=hoy.
 function esPreguntaHoy(bajo){ let b=sinAcentos(bajo); return b.includes("hoy")||b.includes("el dia de hoy")||b.includes("este dia"); }
 function esPreguntaManana(bajo){ let b=sinAcentos(bajo); return b.includes("manana") && !b.includes("pasado manana"); }
 function esPreguntaPasadoManana(bajo){ let b=sinAcentos(bajo); return b.includes("pasado manana"); }
-async function consultarAgendaHoyYHablar(){ let hoy=new Date(); let dia=hoy.getDate(),mes=hoy.getMonth()+1,anio=hoy.getFullYear(); let iso=anio+"-"+String(mes).padStart(2,'0')+"-"+String(dia).padStart(2,'0'); try{ let r=await fetch(SCRIPT_URL+"?action=list&grupo="+encodeURIComponent("Calendario2")+"&t="+Date.now()); let data=await r.json(); let extras=(data&&data.extras)?data.extras:{}; let ex=extras[iso]; let frase=""; if(ex){ let servicio=(ex.servicio||"").toString(); let motivo=String(ex.motivo||ex.cantidad||"").toUpperCase(); let turno=(ex.turno||"").toLowerCase()==="dia"?"día":(ex.turno||""); if(motivo.includes("ADELANTO")){ frase="El día de hoy usted tiene un adelanto agendado, servicio "+servicio+", turno "+turno+", ingeniero Felipe."; } else if(motivo.includes("ARREGLO")){ frase="El día de hoy usted tiene un arreglo agendado, servicio "+servicio+", turno "+turno+", ingeniero Felipe."; } else { frase="El día de hoy usted tiene un tiempo extra agendado, servicio "+servicio+", turno "+turno+", motivo "+(motivo==="500"?"quinientos":motivo.toLowerCase())+", ingeniero Felipe."; } } else { frase="El día de hoy usted no tiene nada agendado, ingeniero Felipe."; } hablarTTS(frase,function(){volverAConsultar();}); }catch(e){ hablarTTS("El día de hoy usted no tiene nada agendado, ingeniero Felipe.",function(){volverAConsultar();}); } }
-// === BIENVENIDA SOLO KODULAR PLAYER - LA WEB NO SUENA NADA ===
+async function consultarAgendaHoyYHablar(){
+  let hoy=new Date(); let dia=hoy.getDate(),mes=hoy.getMonth()+1,anio=hoy.getFullYear();
+  let iso=anio+"-"+String(mes).padStart(2,'0')+"-"+String(dia).padStart(2,'0');
+  try{
+    let r=await fetch(SCRIPT_URL+"?action=list&grupo="+encodeURIComponent("Calendario2")+"&t="+Date.now());
+    let data=await r.json(); let extras=(data&&data.extras)?data.extras:{};
+    let ex=extras[iso]; let frase="";
+    if(ex){
+      let servicio=(ex.servicio||"").toString();
+      let motivo=String(ex.motivo||ex.cantidad||"").toUpperCase();
+      let turno=(ex.turno||"").toLowerCase()==="dia"?"día":(ex.turno||"");
+      if(motivo.includes("ADELANTO")){ frase="El día de hoy usted tiene un adelanto agendado, servicio "+servicio+", turno "+turno+", ingeniero Felipe."; }
+      else if(motivo.includes("ARREGLO")){ frase="El día de hoy usted tiene un arreglo agendado, servicio "+servicio+", turno "+turno+", ingeniero Felipe."; }
+      else { frase="El día de hoy usted tiene un tiempo extra agendado, servicio "+servicio+", turno "+turno+", motivo "+(motivo==="500"?"quinientos":motivo.toLowerCase())+", ingeniero Felipe."; }
+    } else { frase="El día de hoy usted no tiene nada agendado, ingeniero Felipe."; }
+    // hablarTTS ya trae tiempo exacto, no corta antes
+    hablarTTS(frase,function(){volverAConsultar();});
+  }catch(e){ hablarTTS("El día de hoy usted no tiene nada agendado, ingeniero Felipe.",function(){volverAConsultar();}); }
+}
+// === BIENVENIDA SOLO KODULAR PLAYER - LA WEB NO SUENA .dl, PERO LUZ SI SE VE HABLANDO ===
 var yaSaltoAAgenda = false;
 function saltarAConsultaAgenda(){
   if(yaSaltoAAgenda) return;
@@ -185,7 +216,6 @@ function saltarAConsultaAgenda(){
   hablando = false;
   setTimeout(function(){ consultarAgendaHoyYHablar(); }, 800);
 }
-// Esta la llama Kodular cuando su Player termina la bienvenida
 function bienvenidaKodularTerminada(){ saltarAConsultaAgenda(); }
 function bienvenida(){
   if(bienvenidaSonada) return;
@@ -194,16 +224,19 @@ function bienvenida(){
   textoEl.innerText = t;
   if(textoMenuEl) textoMenuEl.innerText = t;
   estadoEl.innerText = "● LUZ EN ESPERA";
-  // NO reproducir AUDIO_BIENVENIDA .dl aquí. La bienvenida la pone Kodular con su Player.
-  // La web se queda callada esperando a que Kodular avise que terminó.
-  hablando = false;
+  // NO reproducir AUDIO_BIENVENIDA .dl. Solo suena Player de Kodular.
+  // PERO LUZ SI SE VE HABLANDO todo lo que dura ese audio:
+  hablando = true;
+  escuchando = false;
+  mostrarCirculo(false);
   if(audioActual){ try{ audioActual.pause(); }catch(e){} audioActual = null; }
   try{ speechSynthesis.cancel(); }catch(e){}
+  // Activar imagen hablando + barra mientras dura bienvenida Kodular
+  luzImgs.forEach(function(im){ if(im) im.classList.add('hablando'); });
   if(window.AppInventor){
-    // Respaldo por si Kodular no manda el aviso: 12s callado y luego agenda
+    // Respaldo callado: si Kodular no avisa, a los 12s salta a agenda
     setTimeout(function(){ saltarAConsultaAgenda(); }, 12000);
   } else {
-    // En navegador sin Kodular, no hay Player, directo a agenda en 800ms
     setTimeout(function(){ saltarAConsultaAgenda(); }, 800);
   }
 }
@@ -255,7 +288,6 @@ function escucharUnaVez(){if(!modoAIActivo)return;escuchando=true;esperandoVozKo
 function escuchar(){escucharUnaVez();}
 function recibirVozDesdeKodular(texto){
   if(!texto) return;
-  // Si Kodular avisa que su Player terminó la bienvenida, saltamos a la agenda
   if(texto==="BIENVENIDA_TERMINADA" || texto==="BIENVENIDA_FIN" || texto==="BIENVENIDA_TERMINO"){
     bienvenidaKodularTerminada();
     return;
