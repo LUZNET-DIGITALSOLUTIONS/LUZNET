@@ -177,6 +177,16 @@ function esPreguntaHoy(bajo){ let b=sinAcentos(bajo); return b.includes("hoy")||
 function esPreguntaManana(bajo){ let b=sinAcentos(bajo); return b.includes("manana") && !b.includes("pasado manana"); }
 function esPreguntaPasadoManana(bajo){ let b=sinAcentos(bajo); return b.includes("pasado manana"); }
 async function consultarAgendaHoyYHablar(){ let hoy=new Date(); let dia=hoy.getDate(),mes=hoy.getMonth()+1,anio=hoy.getFullYear(); let iso=anio+"-"+String(mes).padStart(2,'0')+"-"+String(dia).padStart(2,'0'); try{ let r=await fetch(SCRIPT_URL+"?action=list&grupo="+encodeURIComponent("Calendario2")+"&t="+Date.now()); let data=await r.json(); let extras=(data&&data.extras)?data.extras:{}; let ex=extras[iso]; let frase=""; if(ex){ let servicio=(ex.servicio||"").toString(); let motivo=String(ex.motivo||ex.cantidad||"").toUpperCase(); let turno=(ex.turno||"").toLowerCase()==="dia"?"día":(ex.turno||""); if(motivo.includes("ADELANTO")){ frase="El día de hoy usted tiene un adelanto agendado, servicio "+servicio+", turno "+turno+", ingeniero Felipe."; } else if(motivo.includes("ARREGLO")){ frase="El día de hoy usted tiene un arreglo agendado, servicio "+servicio+", turno "+turno+", ingeniero Felipe."; } else { frase="El día de hoy usted tiene un tiempo extra agendado, servicio "+servicio+", turno "+turno+", motivo "+(motivo==="500"?"quinientos":motivo.toLowerCase())+", ingeniero Felipe."; } } else { frase="El día de hoy usted no tiene nada agendado, ingeniero Felipe."; } hablarTTS(frase,function(){volverAConsultar();}); }catch(e){ hablarTTS("El día de hoy usted no tiene nada agendado, ingeniero Felipe.",function(){volverAConsultar();}); } }
+// === BIENVENIDA SOLO KODULAR PLAYER - LA WEB NO SUENA NADA ===
+var yaSaltoAAgenda = false;
+function saltarAConsultaAgenda(){
+  if(yaSaltoAAgenda) return;
+  yaSaltoAAgenda = true;
+  hablando = false;
+  setTimeout(function(){ consultarAgendaHoyYHablar(); }, 800);
+}
+// Esta la llama Kodular cuando su Player termina la bienvenida
+function bienvenidaKodularTerminada(){ saltarAConsultaAgenda(); }
 function bienvenida(){
   if(bienvenidaSonada) return;
   bienvenidaSonada = true;
@@ -184,28 +194,18 @@ function bienvenida(){
   textoEl.innerText = t;
   if(textoMenuEl) textoMenuEl.innerText = t;
   estadoEl.innerText = "● LUZ EN ESPERA";
+  // NO reproducir AUDIO_BIENVENIDA .dl aquí. La bienvenida la pone Kodular con su Player.
+  // La web se queda callada esperando a que Kodular avise que terminó.
+  hablando = false;
   if(audioActual){ try{ audioActual.pause(); }catch(e){} audioActual = null; }
   try{ speechSynthesis.cancel(); }catch(e){}
-  var yaSaltoAAgenda = false;
-  function saltarAConsultaAgenda(){
-    if(yaSaltoAAgenda) return;
-    yaSaltoAAgenda = true;
-    hablando = false;
-    setTimeout(function(){ consultarAgendaHoyYHablar(); }, 800);
-  }
   if(window.AppInventor){
-    hablando = true;
-    hablarTTS(t, function(){ saltarAConsultaAgenda(); });
+    // Respaldo por si Kodular no manda el aviso: 12s callado y luego agenda
     setTimeout(function(){ saltarAConsultaAgenda(); }, 12000);
-    return;
+  } else {
+    // En navegador sin Kodular, no hay Player, directo a agenda en 800ms
+    setTimeout(function(){ saltarAConsultaAgenda(); }, 800);
   }
-  hablando = true;
-  try{
-    audioActual = new Audio(AUDIO_BIENVENIDA);
-    audioActual.play().catch(function(){ saltarAConsultaAgenda(); });
-    audioActual.onended = function(){ saltarAConsultaAgenda(); };
-  }catch(e){ saltarAConsultaAgenda(); }
-  setTimeout(function(){ saltarAConsultaAgenda(); }, 9000);
 }
 window.addEventListener('load',()=>{setTimeout(bienvenida,300);});setTimeout(()=>{if(!bienvenidaSonada)bienvenida();},800);
 function setBotonAI(estado){estadoBotonAI=estado;btnAI.className="btn-luz grande estado-"+(estado==="off"?"activar":estado==="listo"?"consultar":estado==="continuar"?"continuar":"consultando");if(estado==="off"){txtAI.innerText="ACTIVAR MODO IA";btnAI.classList.remove('activo');}if(estado==="listo"){txtAI.innerText="CONSULTAR";btnAI.classList.add('activo');}if(estado==="consultando"){txtAI.innerText="CONSULTANDO...";btnAI.classList.add('activo');}if(estado==="continuar"){txtAI.innerText="CONTINUAR";btnAI.classList.add('activo');}}
@@ -253,7 +253,17 @@ async function eliminarServicioUnaLinea(dicho, bajo){ let p = parseServicioRegis
 function procesarVoz(dicho){ if(typeof procesarReportePorVoz === "function" && procesarReportePorVoz(dicho)){ procesandoVoz = false; return; } if(procesandoVoz)return;procesandoVoz=true;mostrarCirculo(false);esperandoVozKodular=false;escuchando=false;textoEl.innerText="Dijiste: "+dicho;let bajo=String(dicho||"").toLowerCase();if(bajo.includes("manual")){procesandoVoz=false;activarManual();return;}if(bajo.includes("salir")||bajo.includes("cerrar")){procesandoVoz=false;salirApp();return;}if(esRegistroServicio(bajo)){registrarServicioUnaLinea(dicho,bajo);return;}if(esEliminarServicio(bajo)){eliminarServicioUnaLinea(dicho,bajo);return;}if(esRegistroElemento(bajo)){registrarElementoUnaLinea(dicho,bajo);return;}if(esEliminarElemento(bajo)){eliminarElementoUnaLinea(dicho,bajo);return;}if(registroEnCurso){procesarPasoRegistro(dicho,bajo);return;}if(esActivacionRegistro(bajo)){iniciarRegistroExtra();return;}if(bajo.includes("reporte")){consultarReporteMensual(dicho,bajo);return;}if(bajo.includes("semana")){consultarTurnosPorSemana(dicho,bajo);return;}let mesesLista=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];let tieneMes=false;for(let mm of mesesLista){if(bajo.includes(mm))tieneMes=true;}let tieneMesPalabra=bajo.includes("mes");let tieneGrupo=bajo.includes("grupo 1")||bajo.includes("grupo uno")||bajo.includes("grupo 2")||bajo.includes("grupo dos")||bajo.includes("grupo 3")||bajo.includes("grupo tres");if((tieneMes||tieneMesPalabra)&&tieneGrupo){consultarMesConCalendario(dicho,bajo);return;}if(bajo.includes("turno")||bajo.includes("turnos")){consultarTurnoIndividual(dicho,bajo);return;}if(bajo.includes("tema")||bajo.includes("color")||bajo.includes("cambia de color")||bajo.includes("mixto")||bajo.includes("rosa")){procesandoVoz=false;abrirTemas();hablarTTS("Elige un tema, ingeniero Felipe. Tienes morado, azul, verde, rosa, rojo y mixto.",function(){volverAConsultar();});return;}procesandoVoz=false;hablarTTS("No te entendí, ingeniero Felipe. Dime registra extra, muéstrame el mes de diciembre grupo 1, o reporte mensual grupo 1.",function(){volverAConsultar();});}
 function escucharUnaVez(){if(!modoAIActivo)return;escuchando=true;esperandoVozKodular=true;mostrarCirculo(true);estadoEl.innerText="● LUZ TE ESCUCHA";estadoEl.style.color="#22c55e";estadoEl.classList.add('escuchando');textoEl.innerText="Te estoy escuchando, ingeniero Felipe...";if(window.AppInventor){try{window.AppInventor.setWebViewString("ESCUCHAR");}catch(e){}return;}try{var Rec=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Rec)return;if(recActual){try{recActual.stop();}catch(e){}}recActual=new Rec();recActual.lang="es-MX";recActual.interimResults=false;recActual.onresult=function(ev){var txt=ev.results[0][0].transcript;procesarVoz(txt);};recActual.onerror=function(){if(registroEnCurso){esperarContinuarPaso();}else{volverAConsultar();}};recActual.onend=function(){};recActual.start();}catch(e){if(registroEnCurso){esperarContinuarPaso();}else{volverAConsultar();}}}
 function escuchar(){escucharUnaVez();}
-function recibirVozDesdeKodular(texto){if(!texto)return;if(texto===ultimoVozKodular)return;ultimoVozKodular=texto;procesarVoz(texto);}
+function recibirVozDesdeKodular(texto){
+  if(!texto) return;
+  // Si Kodular avisa que su Player terminó la bienvenida, saltamos a la agenda
+  if(texto==="BIENVENIDA_TERMINADA" || texto==="BIENVENIDA_FIN" || texto==="BIENVENIDA_TERMINO"){
+    bienvenidaKodularTerminada();
+    return;
+  }
+  if(texto===ultimoVozKodular) return;
+  ultimoVozKodular=texto;
+  procesarVoz(texto);
+}
 </script>
 <script>
 var esperandoGrupoReporte = false;
