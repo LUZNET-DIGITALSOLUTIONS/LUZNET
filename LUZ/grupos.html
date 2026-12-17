@@ -14,7 +14,7 @@
 </head>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  /* TEMAS - MISMO QUE INDEX / INICIO */
+  /* TEMAS - MISMO QUE INDEX / INICIO - 6 TEMAS, SIN NARANJA */
   :root{ --deep:#2e1065; --mid:#7c3aed; --light:#e9d5ff; --brillo:#a855f7; --brillo2:#a78bfa; --texto:#e9d5ff; --btn1:#2e1065; --btn2:#7c3aed; --btn3:#e9d5ff; --fondo1:#120826; --fondo2:#050510; }
   body[data-tema="morado"]{ --deep:#2e1065; --mid:#7c3aed; --light:#e9d5ff; --brillo:#a855f7; --brillo2:#a78bfa; --texto:#e9d5ff; --btn1:#2e1065; --btn2:#7c3aed; --btn3:#e9d5ff; --fondo1:#120826; --fondo2:#050510; }
   body[data-tema="azul"]{ --deep:#020617; --mid:#2563eb; --light:#7dd3fc; --brillo:#38bdf8; --brillo2:#bae6fd; --texto:#dbeafe; --btn1:#020617; --btn2:#2563eb; --btn3:#7dd3fc; --fondo1:#010318; --fondo2:#020617; }
@@ -68,17 +68,20 @@
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     margin: 6px 0 18px;
   }
+  /* 🔊 ESPECTRO EN ESTÉREO EN ESPEJO - CRECE DEL CENTRO A LOS DOS LADOS */
   .barra{
-    width:270px; max-width:85vw; height:5px;
+    width:270px; max-width:85vw; height:14px;
     background:#1e293b; border-radius:99px; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    border:1px solid rgba(255,255,255,.15);
   }
   #progreso{
-    height:100%; width:0%;
-    background:linear-gradient(90deg,var(--deep),var(--mid),var(--light));
+    height:100%; width:0%; margin:0 auto; border-radius:99px;
     transition:width .12s;
-    margin:0 auto;
+    background:linear-gradient(90deg, transparent 0%, var(--deep) 8%, var(--mid) 28%, var(--brillo) 42%, var(--light) 50%, var(--brillo) 58%, var(--mid) 72%, var(--deep) 92%, transparent 100%);
+    box-shadow:0 0 14px var(--brillo), 0 0 14px var(--light);
   }
-  body[data-tema="mixto"] #progreso{ background:linear-gradient(90deg,#7c3aed 0%, #2563eb 25%, #22c55e 50%, #ea580c 75%, #dc2626 100%); background-size:200% 100%; animation:barraMixta 2.2s linear infinite; }
+  body[data-tema="mixto"] #progreso{ background:linear-gradient(90deg, transparent 0%, #7c3aed 10%, #2563eb 25%, #22c55e 40%, #fde68a 50%, #22c55e 60%, #2563eb 75%, #7c3aed 90%, transparent 100%); background-size:200% 100%; animation:barraMixta 2.2s linear infinite; }
   @keyframes barraMixta{ 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
   #textoLuz{
     font-size:13px; color:#fff; text-shadow:0 0 15px var(--brillo);
